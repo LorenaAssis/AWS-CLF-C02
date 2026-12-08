@@ -190,6 +190,7 @@ ul.refs li{margin:6px 0}
 
 <script src="dados/banco.js"></script>
 <script src="dados/docs.js"></script>
+<script src="dados/meus.js"></script>
 <script>
 "use strict";
 /* ---------- constantes ---------- */
@@ -205,6 +206,7 @@ const CORTE = 700;          // de 1000
 const KEY_ATT = "clf02.tentativa.v1";
 const KEY_HIST = "clf02.historico.v1";
 const BANCO = window.BANCO || {};
+Object.assign(BANCO, window.BANCO_MEUS || {});
 
 /* ---------- utilitários ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -263,12 +265,18 @@ function dialogo(titulo, corpo, botoes) {
 let aba = "resumo";
 const DOCS = window.DOCS || {};
 const DOCTABS = {resumo: "Guia de estudos", det: "Guia detalhado", aula1: "Aula 1", aula2: "Aula 2"};
-const ABAS = ["resumo", "aula1", "aula2", "1", "2", "3", "4", "det"];
+const ABAS = ["resumo", "aula1", "aula2", "1", "2", "3", "4", "meus", "det"];
 function desenhaAbas() {
   const hist = historico(), tem = ls("get", KEY_ATT);
   $("#tabs").innerHTML = ABAS.map((a) => {
     const sel = a === aba;
     if (DOCTABS[a]) return `<button class="tab" role="tab" aria-selected="${sel}" data-aba="${a}">${DOCTABS[a]}</button>`;
+    if (a === "meus") {
+      const ids = Object.keys(BANCO).map(Number).filter((n) => n >= 10 && n < 30);
+      const feitos = ids.filter((n) => hist.some((x) => x.sim === n)).length;
+      const and = tem && !tem.fim && ehMeus(tem.sim);
+      return `<button class="tab" role="tab" aria-selected="${sel}" data-aba="meus" ${ids.length ? "" : "disabled"}>Meus simulados${and ? '<span class="dot" title="em andamento"></span>' : ""}<span class="best" title="refeitos">${feitos}/${ids.length}</span></button>`;
+    }
     const n = +a, meus = hist.filter((x) => x.sim === n);
     const best = meus.length ? Math.round(Math.max(...meus.map((x) => x.pct)) * 100) : null;
     const andamento = tem && !tem.fim && tem.sim === n;
@@ -281,7 +289,7 @@ function trocaAba(a) {
   clearInterval(timerId); timerId = null;
   att = null;
   aba = a;
-  try { history.replaceState(null, "", "#" + (DOCTABS[a] ? (a === "det" ? "detalhado" : a) : "simulado" + a)); } catch (e) { /* sem histórico */ }
+  try { history.replaceState(null, "", "#" + (DOCTABS[a] ? (a === "det" ? "detalhado" : a) : a === "meus" ? "meus" : "simulado" + a)); } catch (e) { /* sem histórico */ }
   home(); window.scrollTo(0, 0);
 }
 function ir(view) {
@@ -296,18 +304,63 @@ $("#goHome").onclick = () => trocaAba("resumo");
 
 /* ---------- páginas das abas ---------- */
 const KEY_CK = "clf02.checklist.v1";
+/* ---------- assuntos (classificação por palavras-chave) ---------- */
+const ASSUNTOS = [
+  {k: "beneficios", d: 1, nome: "Benefícios e modelos da nuvem", re: /elasticidade|escalabilidade|alta disponibilidade|toler[aâ]ncia a falhas|capex|opex|pague (apenas )?(pelo|conforme)|economia de escala|agilidade|iaas|paas|saas|nuvem p[uú]blica|nuvem h[ií]brida|on-premises|local \(on|implanta[cç][aã]o global em minutos|benef[ií]cios? da (nuvem|aws)|modelo(s)? de (implanta|servi)/gi},
+  {k: "global", d: 1, nome: "Infraestrutura global (Regiões, AZs, Edge)", re: /regi[aã]o|regi[oõ]es|zona(s)? de disponibilidade|availability zone|edge location|local zone|wavelength|outposts|data ?center|infraestrutura global|lat[eê]ncia/gi},
+  {k: "waf-caf", d: 1, nome: "Well-Architected e CAF", re: /well-architected|framework de (arquitetura|adoção)|caf\b|pilares?|excel[eê]ncia operacional|efici[eê]ncia de desempenho|sustentabilidade|adoption framework|migra[cç][aã]o|migration|6 r|rehost|replatform|snow(ball|cone|mobile)|dms\b|application discovery/gi},
+  {k: "resp", d: 2, nome: "Responsabilidade compartilhada", re: /responsabilidade compartilhada|shared responsibility|responsabilidade do cliente|responsabilidade da aws|seguran[cç]a \"?da\"? nuvem|seguran[cç]a \"?na\"? nuvem|patch(es)? do (sistema|so)|sistema operacional convidado/gi},
+  {k: "iam", d: 2, nome: "IAM e controle de acesso", re: /\biam\b|usu[aá]rio raiz|root|mfa|multifator|pol[ií]tica(s)? (de|do) (iam|acesso)|\brole\b|fun[cç][aã]o do iam|privil[eé]gio m[ií]nimo|least privilege|identity center|\bsso\b|cognito|credenciais|access key|chaves de acesso|grupos? do iam|\bsts\b|federa[cç]/gi},
+  {k: "protecao", d: 2, nome: "Proteção, criptografia e detecção", re: /\bkms\b|criptograf|\bshield\b|\bwaf\b|guardduty|inspector|macie|firewall|ddos|secrets manager|\bhsm\b|network acl|security group|grupo(s)? de seguran[cç]a|detective|security hub|certificate manager|\bacm\b|vulnerabilidade|amea[cç]a|firewall manager/gi},
+  {k: "conformidade", d: 2, nome: "Conformidade e auditoria", re: /\bartifact\b|cloudtrail|\bconfig\b|conformidade|compliance|auditoria|audit|lgpd|gdpr|hipaa|pci|soc \d|iso \d|relat[oó]rios? de (conformidade|seguran)|trusted advisor|log(s)? de (api|atividade)|registr(a|o)s? (de )?(chamadas|api|atividade)/gi},
+  {k: "computacao", d: 3, nome: "Computação (EC2, Lambda, contêineres)", re: /\bec2\b|lambda|\becs\b|\beks\b|fargate|elastic beanstalk|lightsail|inst[aâ][nñ]cia|auto scaling|load balancer|balanceador|elb\b|\bbatch\b|serverless|sem servidor|cont[eê]iner|container|\bami\b|app runner/gi},
+  {k: "armazenamento", d: 3, nome: "Armazenamento (S3, EBS, EFS, Glacier)", re: /\bs3\b|\bebs\b|\befs\b|glacier|storage gateway|fsx|armazenamento|bucket|objeto|snowball|backup|\bsnow|data sync|datasync|volume/gi},
+  {k: "bancos", d: 3, nome: "Bancos de dados", re: /\brds\b|aurora|dynamodb|redshift|elasticache|neptune|documentdb|banco(s)? de dados|nosql|relacional|\bsql\b|memcached|redis|timestream|keyspaces|data warehouse/gi},
+  {k: "redes", d: 3, nome: "Redes e entrega de conteúdo", re: /\bvpc\b|route ?53|cloudfront|direct connect|\bvpn\b|api gateway|subnet|sub-rede|internet gateway|nat gateway|global accelerator|peering|transit gateway|\bdns\b|cdn|rede(s)? (virtual|privada)/gi},
+  {k: "ia", d: 3, nome: "IA, ML e análise de dados", re: /sagemaker|rekognition|comprehend|polly|transcribe|translate|lex\b|bedrock|textract|forecast|personalize|athena|\bemr\b|kinesis|quicksight|glue|machine learning|aprendizado de m[aá]quina|intelig[eê]ncia artificial|\bia\b|\bml\b|big data|analytics|an[aá]lise de dados|llm|generativ/gi},
+  {k: "gestao", d: 3, nome: "Gerenciamento, monitoramento e integração", re: /cloudwatch|cloudformation|systems manager|\bssm\b|opsworks|control tower|service catalog|\bsqs\b|\bsns\b|eventbridge|step functions|\bcli\b|\bsdk\b|console de gerenciamento|infraestrutura como c[oó]digo|\biac\b|health dashboard|personal health|codepipeline|codebuild|codedeploy|codecommit|x-ray|appsync|\bses\b|workspaces|appstream|connect\b|monitor/gi},
+  {k: "precos", d: 4, nome: "Modelos de preço (On-Demand, Reservada, Spot)", re: /on-demand|sob demanda|reservad[ao]|reserved|spot\b|savings plan|\bpre[cç]o|pricing|tarifa|desconto|op[cç][aã]o de compra|op[cç][oõ]es de compra|dedicated host|capacidade reservada|pague pelo uso|camada gratuita|free tier|cobrado|cobran[cç]a|transfer[eê]ncia de dados|custo por/gi},
+  {k: "custos", d: 4, nome: "Gestão e ferramentas de custo", re: /compute optimizer|cost explorer|budgets|cost and usage|cur\b|calculadora|calculator|organizations|faturamento consolidado|billing|tags? de (aloca|custo)|aloca[cç][aã]o de custo|marketplace|otimiza[cç][aã]o de custo|reduzir custos|tco|compute optimizer|conta(s)? (de )?(gerenciamento|membro)/gi},
+  {k: "suporte", d: 4, nome: "Planos de suporte e recursos de ajuda", re: /plano(s)? de suporte|\bsuporte\b|support|technical account manager|\btam\b|business support|enterprise|developer support|\bbasic\b|iq\b|re:?post|professional services|partner network|\bapn\b|trusted advisor|concierge|ajuda/gi},
+];
+const ASSUNTO_POR_K = Object.fromEntries(ASSUNTOS.map((a) => [a.k, a]));
+function assuntoDe(q) {
+  if (q._a) return q._a;
+  const certas = (q.answer || []).map((i) => q.options[i]).join(" ");
+  let melhor = null, ms = 0;
+  ASSUNTOS.forEach((a) => {
+    const p = (q.question.match(a.re) || []).length * 2 + (certas.match(a.re) || []).length * 3 + (q.options.join(" ").match(a.re) || []).length * 0.5;
+    if (p > ms) { ms = p; melhor = a; }
+  });
+  // se o simulado traz domínio, respeita (escolhe o melhor assunto dentro dele)
+  if (q.domain) {
+    let m2 = null, s2 = -1;
+    ASSUNTOS.filter((a) => a.d === q.domain).forEach((a) => {
+      const p = (q.question.match(a.re) || []).length * 2 + (certas.match(a.re) || []).length * 3 + (q.options.join(" ").match(a.re) || []).length * 0.5;
+      if (p > s2) { s2 = p; m2 = a; }
+    });
+    melhor = m2;
+  }
+  q._a = melhor || ASSUNTO_POR_K.gestao;
+  return q._a;
+}
+const domDe = (q) => q.domain || assuntoDe(q).d;
+function ehMeus(n) { return +n >= 10; }
+function nomeSim(n) { return ehMeus(n) ? ((BANCO[n] && BANCO[n].titulo) || "Simulado " + n) : "Simulado " + n; }
+function tempoDe(a) { return Math.round(TEMPO_PROVA * a.ordem.length / 65); }
+function abaDe(n) { return ehMeus(n) ? "meus" : String(n); }
 function home() {
   clearInterval(timerId); timerId = null;
   $("#topInfo").innerHTML = "";
   desenhaAbas();
-  if (DOCTABS[aba]) docTab(aba); else simTab(+aba);
+  if (DOCTABS[aba]) docTab(aba); else if (aba === "meus") meusTab(); else simTab(+aba);
 }
 
 function cardContinuar(a) {
   const resp = Object.keys(a.resp).length;
   return `<div class="card" style="margin:18px 0;border-color:var(--brand)">
-    <h3>Você tem uma tentativa em andamento no Simulado ${a.sim}</h3>
-    <p class="note">${a.modo === "prova" ? "Modo prova" : "Modo estudo"} · ${resp} de ${a.ordem.length} respondidas${a.modo === "prova" ? " · tempo restante " + fmtT(TEMPO_PROVA - a.gasto) : ""}</p>
+    <h3>Você tem uma tentativa em andamento: ${nomeSim(a.sim)}</h3>
+    <p class="note">${a.modo === "prova" ? "Modo prova" : "Modo estudo"} · ${resp} de ${a.ordem.length} respondidas${a.modo === "prova" ? " · tempo restante " + fmtT(tempoDe(a) - a.gasto) : ""}</p>
     <div class="row"><button class="btn primary" id="cont">Continuar</button><button class="btn ghost" id="desc">Descartar</button></div></div>`;
 }
 function ligaContinuar(a) {
@@ -398,6 +451,61 @@ function docTab(k) {
   });
 }
 
+/* soma os acertos por assunto; cada item de "listas" é {assunto:{ok,n}} */
+function painelAssuntos(listas) {
+  const tot = {};
+  listas.forEach((t) => Object.keys(t || {}).forEach((k) => { tot[k] = tot[k] || {ok: 0, n: 0}; tot[k].ok += t[k].ok; tot[k].n += t[k].n; }));
+  const ks = Object.keys(tot).filter((k) => ASSUNTO_POR_K[k] && tot[k].n).sort((a, b) => tot[a].ok / tot[a].n - tot[b].ok / tot[b].n);
+  if (!ks.length) return '<p class="note">Faça um simulado para ver seus pontos fracos.</p>';
+  let h = "";
+  ks.forEach((k) => {
+    const x = tot[k], p = x.ok / x.n, c = p >= 0.75 ? "ok" : p >= 0.6 ? "warn" : "bad";
+    h += `<div class="dom"><span>${esc(ASSUNTO_POR_K[k].nome)}</span><div class="bar"><i class="${c}" style="width:${Math.round(p * 100)}%"></i></div><span class="num">${x.ok}/${x.n} · ${Math.round(p * 100)}%</span></div>`;
+  });
+  const fracos = ks.filter((k) => tot[k].ok / tot[k].n < 0.75 && tot[k].n >= 3).slice(0, 3).map((k) => ASSUNTO_POR_K[k].nome);
+  h += `<p class="note" style="margin:10px 0 0">${fracos.length ? "Priorize: <b>" + fracos.map(esc).join("</b>, <b>") + "</b>." : "Sem pontos fracos claros. Siga refazendo para manter."} Ordenado do mais fraco para o mais forte. Assuntos com poucas questões variam muito.</p>`;
+  return h;
+}
+function meusTab() {
+  const ids = Object.keys(BANCO).map(Number).filter((n) => n >= 10 && n < 30).sort((a, b) => a - b);
+  const erros = BANCO[30];
+  const hist = historico();
+  const emAnd = ls("get", KEY_ATT), meu = emAnd && !emAnd.fim && ehMeus(emAnd.sim) ? emAnd : null;
+  const feitos = ids.filter((n) => hist.some((x) => x.sim === n)).length;
+  const totalQ = ids.reduce((a, n) => a + BANCO[n].questions.length, 0);
+  let h = `<h1>Meus simulados</h1>
+  <p class="lead">Os ${ids.length} simulados que você fez no ano passado (${totalQ} questões), com o gabarito. Refaça todos e acompanhe o que melhorou. As questões que você errou antes vêm marcadas.</p>
+  <div class="stats"><span class="pill">${feitos} de ${ids.length} refeitos</span><span class="pill mut">Modo prova: tempo proporcional (90 min para 65 questões)</span></div>
+  <div class="bar" aria-hidden="true" style="margin:10px 0 4px"><i style="width:${Math.round((feitos / (ids.length || 1)) * 100)}%"></i></div>`;
+  if (meu) h += cardContinuar(meu);
+  if (erros && erros.questions.length) {
+    const hh = hist.filter((x) => x.sim === 30), b = hh.length ? Math.round(Math.max(...hh.map((x) => x.pct)) * 100) : null;
+    h += `<section class="card" style="margin-top:16px;border-color:var(--bad)"><h3>Só os erros do ano passado</h3>
+    <p class="note">${erros.questions.length} questões que você errou nos simulados com nota. Comece por aqui para fechar os buracos.${b !== null ? " Melhor resultado: " + b + "%." : ""}</p>
+    <div class="row"><button class="btn primary" data-sim="30" data-modo="estudo">Modo estudo</button><button class="btn" data-sim="30" data-modo="prova">Modo prova</button></div></section>`;
+  }
+  // situação atual: usa só a tentativa mais recente de cada simulado (inclui os do site, para ver o conjunto)
+  const ultimas = {};
+  hist.forEach((x) => { if (x.top) ultimas[x.sim] = x; });
+  h += `<h2>Onde você precisa melhorar</h2><div class="card">${painelAssuntos(Object.values(ultimas).map((x) => x.top))}<p class="note" style="margin:6px 0 0">Soma a tentativa mais recente de cada simulado que você fez (${Object.keys(ultimas).length}).</p></div>`;
+  h += `<h2>Todos os simulados</h2><div class="grid g2">`;
+  ids.forEach((n) => {
+    const b = BANCO[n], hh = hist.filter((x) => x.sim === n);
+    const best = hh.length ? Math.round(Math.max(...hh.map((x) => x.pct)) * 100) : null;
+    const last = hh.length ? Math.round(hh[hh.length - 1].pct * 100) : null;
+    const errou = b.questions.filter((q) => q.errou).length;
+    h += `<section class="card sim"><h3>${esc(b.titulo)}</h3>
+      <div class="meta">${b.questions.length} questões${b.nota ? " · nota que você tirou: " + esc(b.nota) : ""}${errou ? " · errou " + errou + " antes" : ""}</div>
+      <div class="meta" style="margin-top:-6px">${hh.length ? "Refeito " + hh.length + "x · última: " + last + "% · melhor: " + best + "%" : "Ainda não refeito"}</div>
+      ${best !== null ? `<div class="bar" aria-hidden="true" style="margin-bottom:12px"><i style="width:${best}%"></i></div>` : ""}
+      <div class="row"><button class="btn primary" data-sim="${n}" data-modo="prova">Modo prova</button><button class="btn" data-sim="${n}" data-modo="estudo">Modo estudo</button></div></section>`;
+  });
+  h += `</div><p class="note" style="margin-top:18px">Material do curso, só para o seu estudo pessoal: não publique nem compartilhe este site com estas questões. As respostas vêm do gabarito dos próprios arquivos.</p>`;
+  $("#app").innerHTML = h;
+  ligaContinuar(meu || {sim: 0});
+  document.querySelectorAll("[data-sim]").forEach((b) => b.onclick = () => comecar(+b.dataset.sim, b.dataset.modo));
+}
+
 function simTab(n) {
   const b = BANCO[n];
   if (!b) { $("#app").innerHTML = `<h1>Simulado ${n}</h1><p class="empty">Este simulado ainda não está disponível.</p>`; return; }
@@ -412,7 +520,7 @@ function simTab(n) {
   <p class="lead">${qs.length} questões no formato da prova: ${qs.length - multi} de múltipla escolha (uma resposta) e ${multi} de múltipla resposta (as questões dizem "Escolha duas" ou "Escolha três"). Sem penalidade por chute, então responda todas.</p>
   <div class="stats"><span class="pill">${qs.length} questões</span><span class="pill">90 minutos</span><span class="pill">Corte: 700 de 1.000</span>${best !== null ? `<span class="pill ok">Melhor: ${best}%</span>` : ""}</div>`;
   if (meu) h += cardContinuar(meu);
-  if (outro) h += `<p class="note" style="margin-top:14px">Há uma tentativa em andamento no Simulado ${outro.sim}. Começar uma nova aqui substitui aquela.</p>`;
+  if (outro) h += `<p class="note" style="margin-top:14px">Há uma tentativa em andamento: ${esc(nomeSim(outro.sim))}. Começar uma nova aqui substitui aquela.</p>`;
   h += `<h2>Como quer fazer?</h2><div class="grid g2">
     <section class="card"><h3>Modo prova</h3><p class="note">Cronômetro de 90 minutos, sem gabarito durante o simulado. Você pode marcar questões para revisar e vê o resultado completo no fim.</p><button class="btn primary" id="mProva">Começar em modo prova</button></section>
     <section class="card"><h3>Modo estudo</h3><p class="note">Sem limite de tempo. Depois de cada questão, você confere a resposta e lê a explicação na hora.</p><button class="btn" id="mEstudo">Começar em modo estudo</button></section></div>
@@ -458,11 +566,11 @@ function salvar() { if (att) ls("set", KEY_ATT, att); }
 
 /* ---------- QUIZ ---------- */
 function Q(i) { return BANCO[att.sim].questions[att.ordem[i]]; }
-function restante() { return TEMPO_PROVA - att.gasto; }
+function restante() { return tempoDe(att) - att.gasto; }
 
 function quiz() {
   if (!att) return ir("home");
-  aba = String(att.sim); desenhaAbas();
+  aba = abaDe(att.sim); desenhaAbas();
   att.t0 = Date.now(); const base = att.gasto;
   timerId = setInterval(() => {
     att.gasto = base + Math.floor((Date.now() - att.t0) / 1000);
@@ -477,7 +585,7 @@ function desenha() {
   const total = att.ordem.length, i = att.pos, q = Q(i), modo = att.modo;
   const sel = att.resp[i] || [];
   const verificada = modo === "estudo" && att.ver[i];
-  $("#topInfo").innerHTML = `<span class="pill">Simulado ${att.sim} · ${modo === "prova" ? "Prova" : "Estudo"}</span>`;
+  $("#topInfo").innerHTML = `<span class="pill">${esc(nomeSim(att.sim))} · ${modo === "prova" ? "Prova" : "Estudo"}</span>`;
   const nresp = Object.keys(att.resp).length;
   let h = `<div class="qhead">
     <div><b>Questão ${i + 1}</b> <span class="note">de ${total}</span></div>
@@ -489,7 +597,7 @@ function desenha() {
   <div class="bar" aria-hidden="true"><i style="width:${Math.round(((i + 1) / total) * 100)}%"></i></div>
   <div class="qlayout" style="margin-top:16px"><div>
   <article class="card qcard" aria-live="polite">
-    <div class="qmeta"><span class="pill mut">Domínio ${q.domain} · ${esc(DOMS[q.domain])}</span>${att.marca[i] ? '<span class="pill warn">Marcada para revisão</span>' : ""}</div>
+    <div class="qmeta"><span class="pill mut">${q.domain ? "Domínio " + q.domain + " · " + esc(DOMS[q.domain]) : esc(assuntoDe(q).nome)}</span>${q.errou ? '<span class="pill bad">Você errou esta no ano passado</span>' : ""}${att.marca[i] ? '<span class="pill warn">Marcada para revisão</span>' : ""}</div>
     <div class="qtext">${esc(q.question)}</div>
     <div class="hint">${q.type === "multi" ? `Escolha ${q.answer.length}. Selecione todas as respostas corretas.` : "Escolha uma resposta."}</div>
     <div class="opts" role="${q.type === "multi" ? "group" : "radiogroup"}" aria-label="Opções de resposta">`;
@@ -576,33 +684,33 @@ async function finalizar(auto) {
   att.fim = true; att.fimEm = new Date().toISOString();
   const r = calcula(att);
   const h = historico();
-  h.push({sim: att.sim, modo: att.modo, data: att.fimEm, pct: r.pct, acertos: r.acertos, total: r.total, seg: att.gasto, dom: r.dom});
+  h.push({sim: att.sim, modo: att.modo, data: att.fimEm, pct: r.pct, acertos: r.acertos, total: r.total, seg: att.gasto, dom: r.dom, top: r.top});
   ls("set", KEY_HIST, h.slice(-60));
   ls("del", KEY_ATT);
   ir("result");
 }
 function calcula(a) {
-  const dom = {}; let acertos = 0;
+  const dom = {}, top = {}; let acertos = 0;
   a.ordem.forEach((qi, i) => {
-    const q = BANCO[a.sim].questions[qi];
-    dom[q.domain] = dom[q.domain] || {ok: 0, n: 0};
-    dom[q.domain].n++;
-    if (certa(q, a.resp[i])) { acertos++; dom[q.domain].ok++; }
+    const q = BANCO[a.sim].questions[qi], d = domDe(q), k = assuntoDe(q).k, ok = certa(q, a.resp[i]);
+    dom[d] = dom[d] || {ok: 0, n: 0}; top[k] = top[k] || {ok: 0, n: 0};
+    dom[d].n++; top[k].n++;
+    if (ok) { acertos++; dom[d].ok++; top[k].ok++; }
   });
-  return {acertos, total: a.ordem.length, pct: acertos / a.ordem.length, dom};
+  return {acertos, total: a.ordem.length, pct: acertos / a.ordem.length, dom, top};
 }
 function resultado(a, filtro = "todas") {
-  aba = String(a.sim); desenhaAbas();
+  aba = abaDe(a.sim); desenhaAbas();
   const r = calcula(a), nota = escala(r.pct), passou = nota >= CORTE;
-  $("#topInfo").innerHTML = `<span class="pill">Simulado ${a.sim} · ${a.modo === "prova" ? "Prova" : "Estudo"}</span>`;
+  $("#topInfo").innerHTML = `<span class="pill">${esc(nomeSim(a.sim))} · ${a.modo === "prova" ? "Prova" : "Estudo"}</span>`;
   const cor = passou ? "var(--ok)" : "var(--bad)";
-  let h = `<h1>Resultado do Simulado ${a.sim}</h1>
+  let h = `<h1>Resultado: ${esc(nomeSim(a.sim))}</h1>
   <div class="card"><div class="score">
     <div class="ring" style="background:conic-gradient(${cor} ${Math.round(r.pct * 360)}deg,var(--line) 0)" role="img" aria-label="${Math.round(r.pct * 100)}% de acerto"><div><span><b>${Math.round(r.pct * 100)}%</b><small>${r.acertos} de ${r.total}</small></span></div></div>
     <div>
       <p style="margin:0 0 6px"><span class="pill ${passou ? "ok" : "bad"}">${passou ? "Acima da nota de corte (estimativa)" : "Abaixo da nota de corte (estimativa)"}</span></p>
       <p style="font-size:22px;margin:6px 0"><b>${nota}</b> <span class="note">de 1.000 · corte 700 (≈ 67% de acerto)</span></p>
-      <p class="note">Tempo gasto: ${fmtT(a.gasto)}${a.modo === "prova" ? " de 90:00" : ""}. A nota é uma estimativa simples; a AWS usa escala própria.</p>
+      <p class="note">Tempo gasto: ${fmtT(a.gasto)}${a.modo === "prova" ? " de " + fmtT(tempoDe(a)) : ""}. A nota é uma estimativa simples; a AWS usa escala própria.</p>
     </div></div></div>
   <h2>Desempenho por domínio</h2><div class="card">`;
   [1, 2, 3, 4].forEach((d) => {
@@ -611,6 +719,7 @@ function resultado(a, filtro = "todas") {
     h += `<div class="dom"><span>${d}. ${esc(DOMS[d])} <span class="note">(${PESO[d]}%)</span></span><div class="bar"><i class="${c}" style="width:${Math.round(p * 100)}%"></i></div><span class="num">${x.ok}/${x.n} · ${Math.round(p * 100)}%</span></div>`;
   });
   h += `<p class="note" style="margin:10px 0 0">Verde: 75% ou mais · laranja: 60 a 74% · vermelho: abaixo de 60%. Priorize os vermelhos, ponderando pelo peso do domínio.</p></div>
+  <h2>Por assunto: onde melhorar</h2><div class="card">${painelAssuntos([r.top])}</div>
   <h2>Revisão das questões</h2>
   <div class="filters" role="group" aria-label="Filtrar questões">`;
   [["todas", "Todas"], ["erradas", "Erradas e em branco"], ["marcadas", "Marcadas"], ["certas", "Certas"]].forEach(([k, l]) => {
@@ -624,7 +733,7 @@ function resultado(a, filtro = "todas") {
     if (filtro === "certas" && !ok) return;
     if (filtro === "marcadas" && !a.marca[i]) return;
     mostradas++;
-    h += `<details class="card rev"><summary><span class="pill ${ok ? "ok" : "bad"}">${i + 1}</span><span style="flex:1"><b>${ok ? "Certa" : sel.length ? "Errada" : "Em branco"}</b> · <span class="note">Dom. ${q.domain}, tarefa ${esc(q.task)}</span><br>${esc(q.question.length > 160 ? q.question.slice(0, 160) + "…" : q.question)}</span></summary>
+    h += `<details class="card rev"><summary><span class="pill ${ok ? "ok" : "bad"}">${i + 1}</span><span style="flex:1"><b>${ok ? "Certa" : sel.length ? "Errada" : "Em branco"}</b> · <span class="note">${esc(assuntoDe(q).nome)}${q.errou ? " · você errou esta no ano passado" : ""}</span><br>${esc(q.question.length > 160 ? q.question.slice(0, 160) + "…" : q.question)}</span></summary>
       <div class="body"><div class="qtext" style="font-size:16px">${esc(q.question)}</div><div class="opts">`;
     q.options.forEach((o, k) => {
       let cls = "opt" + (q.type === "multi" ? " multi" : ""), tag = "";
@@ -638,7 +747,7 @@ function resultado(a, filtro = "todas") {
   h += `</div><div class="row" style="margin-top:20px">
     <button class="btn primary" id="again">Refazer este simulado</button>
     <button class="btn" id="errs">Estudar só as erradas</button>
-    <button class="btn ghost" id="back">Voltar ao Simulado ${a.sim}</button></div>`;
+    <button class="btn ghost" id="back">Voltar</button></div>`;
   $("#app").innerHTML = h;
   document.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => resultado(a, b.dataset.f));
   $("#again").onclick = () => comecar(a.sim, a.modo);
@@ -654,9 +763,9 @@ function resultado(a, filtro = "todas") {
 /* ---------- início ---------- */
 window.addEventListener("beforeunload", () => { if (att && !att.fim) { att.gasto = att.gasto || 0; salvar(); } });
 function inicio() {
-  const m = location.hash.match(/^#(resumo|detalhado|aula[12]|simulado[1-4])$/);
+  const m = location.hash.match(/^#(resumo|detalhado|aula[12]|simulado[1-4]|meus)$/);
   const k = m ? m[1].replace("simulado", "").replace("detalhado", "det") : "resumo";
-  aba = (DOCTABS[k] && DOCS[k]) || BANCO[k] ? k : "resumo";
+  aba = (DOCTABS[k] && DOCS[k]) || BANCO[k] || (k === "meus" && BANCO[11]) ? k : "resumo";
   home();
 }
 inicio();

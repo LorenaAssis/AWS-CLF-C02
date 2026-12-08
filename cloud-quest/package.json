@@ -1,0 +1,13 @@
+{
+  "name": "cloud-quest",
+  "version": "1.0.0",
+  "description": "AWS Cloud Quest CLF-C02: site de estudo com login e progresso por usuário (Node, zero dependências)",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js",
+    "redefinir-senha": "node scripts/redefinir-senha.js"
+  }
+}

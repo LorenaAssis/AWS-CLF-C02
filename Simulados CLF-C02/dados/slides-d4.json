@@ -1,0 +1,341 @@
+{
+    "dom":  4,
+    "titulo":  "Cobrança, preços e suporte",
+    "assuntos":  [
+                     {
+                         "titulo":  "Nível gratuito da AWS",
+                         "resumo":  "Três tipos de oferta: testes gratuitos (curto prazo, começam ao ativar o serviço), créditos iniciais para novos clientes (até US$ 200 por 6 a 12 meses, substituindo o modelo antigo de 12 meses gratuitos) e sempre gratuito (não expira).",
+                         "servicos":  [
+
+                                      ]
+                     },
+                     {
+                         "titulo":  "Planos de suporte da AWS",
+                         "resumo":  "Comparação de Basic, Developer, Business, Enterprise On-Ramp e Enterprise (custo, Trusted Advisor, canais, SLA, concierge, TAM). O quadro novo (dez/2025) traz Business Support+, Enterprise e Unified Operations; os planos antigos saem em 1º/01/2027. Dicas: case técnico não existe no Basic; Trusted Advisor completo só em Business, On-Ramp e Enterprise; 15 minutos e TAM só no Enterprise; Concierge só nos Enterprise.",
+                         "servicos":  [
+                                          "AWS Support",
+                                          "AWS Trusted Advisor"
+                                      ]
+                     },
+                     {
+                         "titulo":  "AWS Budgets",
+                         "resumo":  "Define orçamentos personalizados para rastrear custo e uso. Envia alerta por e-mail ou SNS quando o custo ou uso real ou previsto passa do limite.",
+                         "servicos":  [
+                                          "AWS Budgets",
+                                          "Amazon SNS"
+                                      ]
+                     },
+                     {
+                         "titulo":  "AWS Cost Explorer",
+                         "resumo":  "Interface para visualizar, entender e gerenciar custos e uso ao longo do tempo (histórico e projeção). Exemplo mostrado: custos mensais por tipo de instância EC2.",
+                         "servicos":  [
+                                          "AWS Cost Explorer"
+                                      ]
+                     },
+                     {
+                         "titulo":  "AWS Pricing Calculator",
+                         "resumo":  "Estima o custo de serviços antes de usar: 1) adicionar o serviço, 2) configurar uso, 3) obter a estimativa por serviço, grupo ou total (calculator.aws).",
+                         "servicos":  [
+                                          "AWS Pricing Calculator"
+                                      ]
+                     },
+                     {
+                         "titulo":  "Opções de compra do Amazon EC2: Sob Demanda",
+                         "resumo":  "Paga pelo que usa (por hora ou segundo), sem compromisso nem pagamento adiantado. Caro no longo prazo; bom para curto prazo, testes e picos imprevisíveis.",
+                         "servicos":  [
+                                          "Amazon EC2"
+                                      ]
+                     },
+                     {
+                         "titulo":  "Instâncias Reservadas e Savings Plans",
+                         "resumo":  "Até 72% de desconto sobre sob demanda, com compromisso de 1 ou 3 anos. Reservadas comprometem a instância (NURI, PURI, AURI); Savings Plans comprometem gasto por hora. Bons para produção estável e carga 24x7.",
+                         "servicos":  [
+                                          "Amazon EC2",
+                                          "Savings Plans"
+                                      ]
+                     },
+                     {
+                         "titulo":  "Host Dedicado e Instância Dedicada",
+                         "resumo":  "Hardware dedicado para conformidade. Host Dedicado dá visibilidade de soquetes, núcleos e IDs e permite vincular licenças (Windows Server, SQL Server, SUSE); até 70% de desconto se reservado. Instância Dedicada fatura por instância.",
+                         "servicos":  [
+                                          "Amazon EC2"
+                                      ]
+                     },
+                     {
+                         "titulo":  "Instâncias Spot",
+                         "resumo":  "Até 90% de desconto usando capacidade ociosa da AWS. Podem ser interrompidas (terminate, stop ou hibernate) quando a AWS precisa da capacidade. Para cargas tolerantes a falhas e em lote; não usar em trabalho crítico nem banco de dados.",
+                         "servicos":  [
+                                          "Amazon EC2"
+                                      ]
+                     },
+                     {
+                         "titulo":  "Amazon S3: conceitos, objetos e URL",
+                         "resumo":  "Armazenamento de objetos com durabilidade de 11 noves. Bucket = armazenamento (nome único global), prefixo = subpasta, objeto = arquivo. Objeto até 50 TB (upload acima de 5 GB usa multipart). Memorizar a ordem da URL: nome-unico.s3-website-região.amazonaws.com/prefixo/objeto. Cenário: notas fiscais com guarda de 5 anos (Standard, 30 dias Standard-IA, 90 dias Glacier Flexible, 180 dias Deep Archive, exclusão após 5 anos).",
+                         "servicos":  [
+                                          "Amazon S3"
+                                      ]
+                     },
+                     {
+                         "titulo":  "Classes de armazenamento do S3 e ciclo de vida",
+                         "resumo":  "Classes: Standard, Intelligent-Tiering, Standard-IA, One Zone-IA, Express One Zone, Glacier Instant Retrieval, Glacier Flexible Retrieval e Glacier Deep Archive. Com política de ciclo de vida os dados migram sozinhos entre classes, reduzindo custo.",
+                         "servicos":  [
+                                          "Amazon S3",
+                                          "Amazon S3 Glacier"
+                                      ]
+                     }
+                 ],
+    "servicos":  [
+                     "AWS Support",
+                     "AWS Trusted Advisor",
+                     "AWS Budgets",
+                     "AWS Cost Explorer",
+                     "AWS Pricing Calculator",
+                     "AWS Cost and Usage Report",
+                     "AWS Cost Allocation Tags",
+                     "AWS Organizations",
+                     "AWS Shield Standard",
+                     "AWS Shield Advanced",
+                     "AWS WAF",
+                     "AWS Compute Optimizer",
+                     "AWS Application Migration Service",
+                     "AWS Well-Architected Tool",
+                     "Amazon CloudWatch",
+                     "Amazon SNS",
+                     "Amazon EC2",
+                     "Savings Plans",
+                     "Amazon S3",
+                     "Amazon S3 Intelligent-Tiering",
+                     "Amazon S3 Standard-IA",
+                     "Amazon S3 One Zone-IA",
+                     "Amazon S3 Express One Zone",
+                     "Amazon S3 Glacier Instant Retrieval",
+                     "Amazon S3 Glacier Flexible Retrieval",
+                     "Amazon S3 Glacier Deep Archive",
+                     "Amazon S3 Outposts",
+                     "Amazon S3 Analytics"
+                 ],
+    "macetes":  [
+                    "Case de suporte técnico NÃO existe no plano Basic.",
+                    "Trusted Advisor completo: Business, Enterprise On-Ramp e Enterprise.",
+                    "Resposta em até 15 minutos: só Enterprise. Concierge: só planos Enterprise.",
+                    "TAM: só Enterprise (no On-Ramp indicam um parceiro).",
+                    "Cost EXplorer = visualizar e entender custos; Budgets = orçamento personalizado e alerta.",
+                    "Pricing Calculator = estimar custo ANTES de usar.",
+                    "Sob demanda: testes, picos e homologação. Reservada e Savings Plans: produção. Spot: computação extra.",
+                    "Spot = capacidade OCIOSA da AWS, até 90% de desconto, pode ser interrompida.",
+                    "Reservada e Savings Plans: até 72%. Host Dedicado reservado: até 70%.",
+                    "Licença por soquete, núcleo ou VM: Host Dedicado.",
+                    "S3: armazenamento = buckets, subpastas = prefixos, arquivos = objetos.",
+                    "S3 tem 11 noves de durabilidade; objeto até 50 TB; acima de 5 GB use multipart upload.",
+                    "Memorize a URL do S3: ID global, serviço, região, domínio, prefixo e objeto.",
+                    "Padrão de acesso desconhecido: S3 Intelligent-Tiering.",
+                    "Acesso raro e dado regenerável: S3 One Zone-IA."
+                ],
+    "questoes":  [
+                     {
+                         "q":  "Empresa com Business Support avalia o Enterprise Support. Qual benefício adicional ela recebe?",
+                         "opcoes":  [
+                                        "A) Conjunto completo de verificações do AWS Trusted Advisor",
+                                        "B) Suporte por telefone, e-mail e chat 24x7",
+                                        "C) Um gerente técnico de contas (TAM) designado",
+                                        "D) Revisão consultiva e orientação de arquitetura"
+                                    ],
+                         "resposta":  "C) Um gerente técnico de contas (TAM) designado",
+                         "porque":  "O TAM designado só vem no Enterprise; Trusted Advisor completo e suporte 24x7 já existem no Business.",
+                         "noSlide":  true
+                     },
+                     {
+                         "q":  "Empresa com Business Support precisa acessar o AWS DDoS Response Team (DRT). Qual serviço ou recurso usar?",
+                         "opcoes":  [
+                                        "A) AWS Shield Standard",
+                                        "B) AWS Enterprise Support",
+                                        "C) AWS WAF",
+                                        "D) AWS Shield Advanced"
+                                    ],
+                         "resposta":  "D) AWS Shield Advanced",
+                         "porque":  "O acesso ao DRT é um benefício do Shield Advanced.",
+                         "noSlide":  true
+                     },
+                     {
+                         "q":  "Planejando a migração, a empresa quer o custo total de propriedade previsto mensalmente para futuras instâncias EC2 e armazenamento. Qual ferramenta?",
+                         "opcoes":  [
+                                        "A) AWS Pricing Calculator",
+                                        "B) AWS Compute Optimizer",
+                                        "C) AWS Trusted Advisor",
+                                        "D) AWS Application Migration Service"
+                                    ],
+                         "resposta":  "A) AWS Pricing Calculator",
+                         "porque":  "Estima o custo de serviços antes de usá-los.",
+                         "noSlide":  true
+                     },
+                     {
+                         "q":  "Qual plano de suporte fornece o conjunto completo de verificações do Trusted Advisor pelo MENOR custo?",
+                         "opcoes":  [
+                                        "A) Developer",
+                                        "B) Business",
+                                        "C) Enterprise On-Ramp",
+                                        "D) Enterprise"
+                                    ],
+                         "resposta":  "B) AWS Business Support",
+                         "porque":  "É o plano mais barato com Trusted Advisor completo.",
+                         "noSlide":  true
+                     },
+                     {
+                         "q":  "Qual serviço mostra os padrões históricos de gastos e projeções de custos futuros?",
+                         "opcoes":  [
+                                        "A) AWS Cost and Usage Report",
+                                        "B) AWS Budgets",
+                                        "C) Amazon CloudWatch",
+                                        "D) Cost Explorer"
+                                    ],
+                         "resposta":  "D) Cost Explorer",
+                         "porque":  "Visualiza custo e uso ao longo do tempo, com projeção.",
+                         "noSlide":  true
+                     },
+                     {
+                         "q":  "Carga de produção na AWS: qual plano de suporte atende com o MENOR custo?",
+                         "opcoes":  [
+                                        "A) Developer",
+                                        "B) Business",
+                                        "C) Enterprise On-Ramp",
+                                        "D) Enterprise"
+                                    ],
+                         "resposta":  "B) AWS Business Support",
+                         "porque":  "Business é o plano indicado para produção; o Developer é para experimentação.",
+                         "noSlide":  true
+                     },
+                     {
+                         "q":  "Qual serviço ou ferramenta dá recomendações de redimensionamento para recursos EC2 sem custo adicional?",
+                         "opcoes":  [
+                                        "A) AWS Well-Architected Tool",
+                                        "B) Amazon CloudWatch",
+                                        "C) AWS Cost Explorer",
+                                        "D) Amazon S3 analytics"
+                                    ],
+                         "resposta":  "C) AWS Cost Explorer",
+                         "porque":  "O Cost Explorer traz recomendações de rightsizing de EC2 sem custo extra.",
+                         "noSlide":  true
+                     },
+                     {
+                         "q":  "Quais planos de suporte dão acesso a um TAM? (Escolha duas.)",
+                         "opcoes":  [
+                                        "A) Basic",
+                                        "B) Developer",
+                                        "C) Business",
+                                        "D) Enterprise On-Ramp",
+                                        "E) Enterprise"
+                                    ],
+                         "resposta":  "D) Enterprise On-Ramp e E) Enterprise",
+                         "porque":  "TAM (ou pool de TAMs no On-Ramp) só nos planos Enterprise.",
+                         "noSlide":  true
+                     },
+                     {
+                         "q":  "Qual serviço envia alertas quando limites de gastos personalizados são excedidos?",
+                         "opcoes":  [
+                                        "A) AWS Budgets",
+                                        "B) AWS Cost Explorer",
+                                        "C) AWS Cost Allocation Tags",
+                                        "D) AWS Organizations"
+                                    ],
+                         "resposta":  "A) AWS Budgets",
+                         "porque":  "Budgets define orçamentos personalizados e alerta por e-mail ou SNS.",
+                         "noSlide":  true
+                     },
+                     {
+                         "q":  "Empresa não usa toda a capacidade EC2 em cargas sem estado e quer otimizar custos. Qual tipo de instância?",
+                         "opcoes":  [
+                                        "A) Spot",
+                                        "B) Dedicadas",
+                                        "C) Reservadas",
+                                        "D) Sob Demanda"
+                                    ],
+                         "resposta":  "A) Instâncias Spot",
+                         "porque":  "Carga sem estado tolera interrupção e a Spot é a mais barata.",
+                         "noSlide":  true
+                     },
+                     {
+                         "q":  "Usuário quer usar licenças existentes por soquete, núcleo ou VM para Windows Server na AWS. Qual tipo de instância?",
+                         "opcoes":  [
+                                        "A) Spot",
+                                        "B) Dedicadas",
+                                        "C) Hosts Dedicados",
+                                        "D) Reservadas"
+                                    ],
+                         "resposta":  "C) Hosts Dedicados",
+                         "porque":  "Dão visibilidade de soquetes e núcleos e permitem vincular licenças.",
+                         "noSlide":  true
+                     },
+                     {
+                         "q":  "Cargas em lote por curtos períodos no EC2, que toleram interrupção e retomam de onde pararam. Opção de compra MAIS econômica?",
+                         "opcoes":  [
+                                        "A) Spot",
+                                        "B) Dedicadas",
+                                        "C) Reservadas",
+                                        "D) Sob Demanda"
+                                    ],
+                         "resposta":  "A) Instâncias Spot",
+                         "porque":  "Tolerante a falhas e em lote é o caso típico da Spot.",
+                         "noSlide":  true
+                     },
+                     {
+                         "q":  "Carga com estado no EC2 pelos próximos três anos. Modelo de preços MAIS econômico?",
+                         "opcoes":  [
+                                        "A) Spot",
+                                        "B) Dedicadas",
+                                        "C) Reservadas",
+                                        "D) Sob Demanda"
+                                    ],
+                         "resposta":  "C) Instâncias Reservadas",
+                         "porque":  "Uso estável e previsível por 3 anos permite compromisso e desconto de até 72%.",
+                         "noSlide":  true
+                     },
+                     {
+                         "q":  "Qual recurso do S3 rastreia tags, buckets e prefixos dos objetos?",
+                         "opcoes":  [
+                                        "A) Relatório de inventário S3",
+                                        "B) Ciclo de vida S3",
+                                        "C) Versionamento S3",
+                                        "D) ACLs S3"
+                                    ],
+                         "resposta":  "A) Relatório de inventário S3",
+                         "porque":  "O inventário lista objetos com seus metadados, tags e prefixos.",
+                         "noSlide":  true
+                     },
+                     {
+                         "q":  "Qual classe do S3 é MAIS econômica para padrões de acesso desconhecidos?",
+                         "opcoes":  [
+                                        "A) S3 Intelligent-Tiering",
+                                        "B) S3 One Zone-IA",
+                                        "C) S3 Standard-IA",
+                                        "D) S3 Standard"
+                                    ],
+                         "resposta":  "A) S3 Intelligent-Tiering",
+                         "porque":  "Move os dados automaticamente entre camadas conforme o acesso.",
+                         "noSlide":  true
+                     },
+                     {
+                         "q":  "Dados raramente acessados e que podem ser regenerados: qual classe S3 é a mais econômica?",
+                         "opcoes":  [
+                                        "A) S3 Intelligent-Tiering",
+                                        "B) S3 Standard-IA",
+                                        "C) S3 One Zone-IA",
+                                        "D) S3 Standard"
+                                    ],
+                         "resposta":  "C) S3 One Zone-IA",
+                         "porque":  "Fica em uma única zona de disponibilidade, mais barata, aceitável se o dado é regenerável.",
+                         "noSlide":  true
+                     },
+                     {
+                         "q":  "Grande volume de dados acessado pelos auditores só duas vezes por ano. Qual classe S3 tem o MENOR custo?",
+                         "opcoes":  [
+                                        "A) Amazon S3 Outposts",
+                                        "B) Amazon S3 Glacier Instant Retrieval",
+                                        "C) Amazon S3 Standard",
+                                        "D) Amazon S3 Intelligent-Tiering"
+                                    ],
+                         "resposta":  "B) Amazon S3 Glacier Instant Retrieval",
+                         "porque":  "Pensada para dado raro com acesso imediato; é a de menor custo entre as opções.",
+                         "noSlide":  true
+                     }
+                 ]
+}

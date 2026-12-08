@@ -1,0 +1,164 @@
+
+    // =========================================================================
+    // VARIANTE COM SERVIDOR: o login é feito pelo servidor (/login) e o progresso fica na conta,
+    // gravado por /api/estado. O navegador não guarda mais nada do progresso.
+    // =========================================================================
+    const CQS = { pronto: false, timer: null, sujo: false, enviando: false, usuario: '', v: 0 };
+    function loadState() { return JSON.parse(JSON.stringify(defaultState)); }
+    function saveState() {
+      updateHeaderUI();
+      if (!CQS.pronto) return;
+      CQS.sujo = true;
+      clearTimeout(CQS.timer);
+      CQS.timer = setTimeout(() => cqsEnviar(false), 600);
+    }
+    // junta o estado que outra aba salvou com o desta aba, sem perder nada de nenhuma
+    function cqsMescla(remoto, local) {
+      const r = JSON.parse(JSON.stringify(remoto || {})), l = local || {}, out = { ...r, ...l };
+      Object.keys({ ...r, ...l }).forEach((k) => {
+        if (k === '_v') return;
+        const a = r[k], b = l[k];
+        if (Array.isArray(a) && Array.isArray(b)) {
+          out[k] = k === 'simHist'
+            ? [...a, ...b.filter((x) => !a.some((y) => y.data === x.data && y.titulo === x.titulo))].sort((x, y) => String(x.data).localeCompare(String(y.data))).slice(-80)
+            : [...new Set([...a, ...b])];
+        } else if (typeof a === 'number' && typeof b === 'number' && k === 'xp') out[k] = Math.max(a, b);
+        else if (a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a)) out[k] = k === 'simErr' ? Object.fromEntries(Object.keys({ ...a, ...b }).map((id) => [id, Math.max(a[id] || 0, b[id] || 0)])) : { ...a, ...b };
+      });
+      return out;
+    }
+    function cqsStatus(txt, ruim) {
+      let e = document.getElementById('cqs-status');
+      if (!e) { e = document.createElement('div'); e.id = 'cqs-status'; e.className = 'fixed bottom-2 left-3 z-40 text-[11px] font-bold px-2 py-1 rounded-lg bg-[#0f172a]/90 border pointer-events-none'; document.body.appendChild(e); }
+      e.textContent = txt; e.style.borderColor = ruim ? '#f43f5e' : '#334155'; e.style.color = ruim ? '#fda4af' : '#94a3b8';
+    }
+    async function cqsEnviar(saindo) {
+      if (!CQS.sujo) return;
+      if (CQS.enviando) { CQS.timer = setTimeout(() => cqsEnviar(saindo), 400); return; }
+      CQS.sujo = false; CQS.enviando = true;
+      try {
+        if (!saindo) cqsStatus('salvando…');
+        const envia = () => fetch('/api/estado', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ estado: state, base: CQS.v }), keepalive: !!saindo, credentials: 'same-origin' });
+        let r = await envia();
+        if (r.status === 401) { location.href = '/login'; return; }
+        if (r.status === 409) {
+          // outra aba salvou antes: junta o progresso das duas e grava de novo
+          const j = await r.json();
+          state = cqsMescla(j.estado, state); CQS.v = j.v;
+          r = await envia();
+          if (r.status === 409) { CQS.sujo = true; return; }
+        }
+        if (!r.ok) throw new Error('falha ao salvar');
+        const ok = await r.json().catch(() => ({}));
+        if (ok.v !== undefined) CQS.v = ok.v;
+        if (!saindo) { const d = new Date(); cqsStatus('✓ salvo às ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')); }
+      } catch (e) {
+        CQS.sujo = true;
+        if (!saindo) cqsStatus('⚠ não salvou, tentando de novo', true);
+        if (!saindo) { showToast('Não consegui salvar no servidor. Tentando de novo…', 'amber'); CQS.timer = setTimeout(() => cqsEnviar(false), 5000); }
+      } finally { CQS.enviando = false; }
+    }
+    async function iniciaServidor() {
+      try {
+        const r = await fetch('/api/estado', { credentials: 'same-origin' });
+        if (r.status === 401) { location.href = '/login'; return; }
+        const j = await r.json();
+        CQS.usuario = j.usuario || '';
+        if (j.estado) { state = { ...JSON.parse(JSON.stringify(defaultState)), ...j.estado }; CQS.v = j.estado._v || 0; cqsStatus('✓ progresso carregado'); }
+        else {
+          // primeira vez nesta conta: aproveita o progresso que estava só no navegador, se houver
+          try { const antigo = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); if (antigo) { state = { ...JSON.parse(JSON.stringify(defaultState)), ...antigo }; CQS.sujo = true; } } catch (e) { /* ignora */ }
+        }
+        CQS.pronto = true;
+        if (CQS.sujo) cqsEnviar(false);
+        renderActiveMainTab();
+      } catch (e) {
+        document.getElementById('app-main').innerHTML = '<div class="max-w-md mx-auto p-6 rounded-2xl bg-[#1e293b] border border-rose-500/40 text-sm text-slate-200">Não consegui falar com o servidor. Confira se ele está rodando e recarregue a página.</div>';
+      }
+    }
+    async function cqsAtualiza() {
+      if (!CQS.pronto || CQS.enviando) return;
+      try {
+        const r = await fetch('/api/estado', { credentials: 'same-origin' });
+        if (!r.ok) return;
+        const j = await r.json();
+        if (!j.estado || (j.estado._v || 0) === CQS.v) return;
+        state = cqsMescla(j.estado, state); CQS.v = j.estado._v || 0; CQS.sujo = true;
+        const lm = document.getElementById('lesson-modal');
+        const ocupado = (typeof examState !== 'undefined' && examState.active) || document.getElementById('aula-overlay') || (lm && !lm.classList.contains('hidden'));
+        if (!ocupado) renderActiveMainTab();
+        cqsEnviar(false);
+      } catch (e) { /* sem rede: tenta na próxima vez */ }
+    }
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') cqsEnviar(true); else cqsAtualiza(); });
+    window.addEventListener('pagehide', () => cqsEnviar(true));
+
+    // ---- menu da conta ----
+    function cqsOverlay(titulo, sub, corpo) {
+      let r = document.getElementById('cqs-overlay');
+      if (r) r.remove();
+      r = document.createElement('div'); r.id = 'cqs-overlay';
+      r.className = 'fixed inset-0 z-[100] bg-[#0f172a]/95 overflow-y-auto';
+      r.onclick = (e) => { if (e.target === r.firstChild) cqsFecha(); };
+      const caixa = document.createElement('div'); caixa.className = 'min-h-full flex items-center justify-center p-4';
+      const card = document.createElement('div'); card.className = 'w-full max-w-md bg-[#1e293b] border border-[#334155] rounded-3xl p-6 shadow-2xl space-y-4';
+      card.innerHTML = `<div><h2 class="text-xl font-black text-white">${titulo}</h2><p class="text-sm text-slate-400 mt-1">${sub}</p></div>`;
+      card.appendChild(corpo); caixa.appendChild(card); r.appendChild(caixa); document.body.appendChild(r);
+      const i = r.querySelector('input'); if (i) setTimeout(() => i.focus(), 50);
+    }
+    function cqsFecha() { const r = document.getElementById('cqs-overlay'); if (r) r.remove(); }
+    async function cqsApi(url, corpo) {
+      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo || {}), credentials: 'same-origin' });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 401 && !/incorret/i.test(j.erro || '')) { location.href = '/login'; throw new Error('Sessão expirada.'); }
+      if (!r.ok) throw new Error(j.erro || 'Algo deu errado.');
+      return j;
+    }
+    const CQS_IN = 'w-full px-4 py-3 rounded-xl bg-[#0f172a] border border-[#334155] focus:border-amber-400 outline-none text-white text-base';
+    const CQS_BTN = 'w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black text-base disabled:opacity-50';
+    const CQS_SEC = 'w-full py-3 rounded-xl bg-[#0f172a] border border-[#334155] hover:border-amber-400 text-sm font-bold text-slate-200';
+    function cqsForm(campos, texto, ocupado, aoEnviar) {
+      const f = document.createElement('form'); f.className = 'space-y-4'; f.noValidate = true;
+      f.innerHTML = campos.map(([rot, tipo, auto]) => `<label class="block space-y-1.5"><span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">${rot}</span><input type="${tipo}" autocomplete="${auto}" class="${CQS_IN}"></label>`).join('')
+        + `<button type="submit" class="${CQS_BTN}">${texto}</button><div class="text-sm text-rose-300 min-h-[1.25rem]" role="alert"></div>`;
+      const btn = f.querySelector('button'), err = f.querySelector('[role=alert]');
+      f.onsubmit = async (e) => {
+        e.preventDefault(); err.textContent = ''; btn.disabled = true; btn.textContent = ocupado;
+        try { await aoEnviar([...f.querySelectorAll('input')].map((i) => i.value)); } catch (x) { err.textContent = x.message; }
+        btn.disabled = false; btn.textContent = texto;
+      };
+      return f;
+    }
+    function cqsConta() {
+      const corpo = document.createElement('div'); corpo.className = 'space-y-3';
+      corpo.innerHTML = `<button type="button" id="cqs-senha" class="${CQS_SEC}">🔑 Trocar senha</button>
+        <button type="button" id="cqs-cod" class="${CQS_SEC}">🧾 Gerar novo código de recuperação</button>
+        <button type="button" id="cqs-sair" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-sm font-extrabold text-white">Sair</button>
+        <button type="button" id="cqs-fecha" class="block mx-auto text-xs text-cyan-300 underline">Voltar ao site</button>`;
+      cqsOverlay('Conta', `Você está como <b class="text-white">${String(CQS.usuario).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</b>.`, corpo);
+      document.getElementById('cqs-fecha').onclick = cqsFecha;
+      document.getElementById('cqs-sair').onclick = async () => { await cqsEnviar(false); try { await cqsApi('/api/logout'); } finally { location.href = '/login'; } };
+      document.getElementById('cqs-senha').onclick = () => {
+        const c = document.createElement('div'); c.className = 'space-y-3';
+        c.appendChild(cqsForm([['Senha atual', 'password', 'current-password'], ['Nova senha (mínimo 10)', 'password', 'new-password'], ['Confirme a nova senha', 'password', 'new-password']], 'Trocar senha', 'Trocando…', async (v) => {
+          if (v[1].length < 10) throw new Error('A nova senha precisa ter pelo menos 10 caracteres.');
+          if (v[1] !== v[2]) throw new Error('As senhas não conferem.');
+          await cqsApi('/api/senha', { atual: v[0], nova: v[1] });
+          cqsFecha(); showToast('Senha trocada. Outros dispositivos foram desconectados.', 'emerald');
+        }));
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'block mx-auto text-xs text-cyan-300 underline'; b.textContent = 'Voltar'; b.onclick = cqsConta; c.appendChild(b);
+        cqsOverlay('Trocar senha', 'Informe a senha atual e escolha a nova.', c);
+      };
+      document.getElementById('cqs-cod').onclick = () => {
+        const c = document.createElement('div'); c.className = 'space-y-3';
+        c.appendChild(cqsForm([['Sua senha', 'password', 'current-password']], 'Gerar código', 'Gerando…', async (v) => {
+          const r = await cqsApi('/api/novo-codigo', { senha: v[0] });
+          const k = document.createElement('div'); k.className = 'space-y-3';
+          k.innerHTML = `<div class="font-mono text-center text-lg font-black tracking-wider text-amber-300 bg-[#0f172a] border border-amber-500/40 rounded-xl p-4 select-all break-all">${r.codigoRecuperacao}</div><p class="text-xs text-amber-200">Guarde no seu e-mail pessoal ou num gerenciador de senhas. O código antigo deixou de valer.</p><button type="button" class="${CQS_SEC}" id="cqs-ok">Já guardei</button>`;
+          cqsOverlay('Novo código', 'Ele aparece só agora.', k);
+          document.getElementById('cqs-ok').onclick = cqsFecha;
+        }));
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'block mx-auto text-xs text-cyan-300 underline'; b.textContent = 'Voltar'; b.onclick = cqsConta; c.appendChild(b);
+        cqsOverlay('Novo código', 'O código antigo deixa de valer.', c);
+      };
+    }

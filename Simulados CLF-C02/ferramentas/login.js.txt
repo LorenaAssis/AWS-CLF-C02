@@ -1,0 +1,350 @@
+
+    // =========================================================================
+    // LOGIN E COFRE (no navegador): usuário + senha, código de recuperação e progresso criptografado
+    // Mesma ideia do FinanceMe: a senha deriva uma chave (PBKDF2), a chave abre uma chave de dados (AES-256-GCM)
+    // e o progresso só é gravado cifrado. Não há servidor: tudo fica neste navegador.
+    // =========================================================================
+    const CQ_VAULT = 'cq_cofre_v1', CQ_DATA = 'cq_dados_v1', CQ_SESS = 'cq_sessao_v1';
+    const CQ_ITER = 600000, CQ_ITER_REC = 200000, CQ_MIN_SENHA = 8, CQ_SESSAO_MIN = 60;
+    const cq = { dek: null, pronto: false, gravando: false, pendente: null, falhas: 0 };
+    const cqEnc = new TextEncoder(), cqDec = new TextDecoder();
+
+    function cqB64(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+    const cqUb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+    async function cqKek(segredo, salt, iter) {
+      const base = await crypto.subtle.importKey('raw', cqEnc.encode(String(segredo).normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    }
+    async function cqSela(chave, bytes) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, chave, bytes));
+      const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12);
+      return cqB64(out);
+    }
+    async function cqAbre(chave, b64) {
+      const b = cqUb64(b64);
+      return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, chave, b.slice(12)));
+    }
+    const cqImportaDek = (raw) => crypto.subtle.importKey('raw', raw, { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+    const cqUsuarioNorm = (u) => String(u).trim().toLowerCase();
+    const cqSegredo = (u, s) => cqUsuarioNorm(u) + '\u0000' + s;
+    const cqLerCofre = () => { try { return JSON.parse(localStorage.getItem(CQ_VAULT) || 'null'); } catch (e) { return null; } };
+    const cqGravaCofre = (v) => localStorage.setItem(CQ_VAULT, JSON.stringify(v));
+    const cqNovoCodigo = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; return [...crypto.getRandomValues(new Uint8Array(24))].map((b) => A[b & 31]).join('').match(/.{4}/g).join('-'); };
+    const cqNormCodigo = (c) => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    function cqEstadoPadrao() { return JSON.parse(JSON.stringify(defaultState)); }
+
+    // ---- gravação do progresso (sempre cifrado) ----
+    function cqPersistir() {
+      if (!cq.pronto || !cq.dek) return;
+      cq.pendente = JSON.stringify(state);
+      if (cq.gravando) return;
+      cq.gravando = true;
+      (async () => {
+        try {
+          while (cq.pendente !== null && cq.dek) {
+            const txt = cq.pendente; cq.pendente = null;
+            localStorage.setItem(CQ_DATA, await cqSela(cq.dek, cqEnc.encode(txt)));
+          }
+        } catch (e) { console.warn('Erro ao salvar o progresso:', e); }
+        cq.gravando = false;
+      })();
+      cqRenovaSessao();
+    }
+    function saveState() { cqPersistir(); updateHeaderUI(); }
+    function loadState() { return cqEstadoPadrao(); }
+
+    // ---- sessão curta na aba (sobrevive a recarregar a página; some ao fechar a aba) ----
+    async function cqGuardaSessao() {
+      try { const raw = new Uint8Array(await crypto.subtle.exportKey('raw', cq.dek)); sessionStorage.setItem(CQ_SESS, JSON.stringify({ k: cqB64(raw), t: Date.now() })); } catch (e) { /* sem sessionStorage */ }
+    }
+    let cqUltimaRenovacao = 0;
+    function cqRenovaSessao() {
+      if (Date.now() - cqUltimaRenovacao < 15000) return;
+      cqUltimaRenovacao = Date.now();
+      try { const s = JSON.parse(sessionStorage.getItem(CQ_SESS) || 'null'); if (s) { s.t = Date.now(); sessionStorage.setItem(CQ_SESS, JSON.stringify(s)); } } catch (e) { /* ignora */ }
+    }
+    async function cqTentaSessao() {
+      try {
+        const s = JSON.parse(sessionStorage.getItem(CQ_SESS) || 'null');
+        if (!s || Date.now() - s.t > CQ_SESSAO_MIN * 60000) { sessionStorage.removeItem(CQ_SESS); return false; }
+        cq.dek = await cqImportaDek(cqUb64(s.k));
+        await cqCarregaDados();
+        cq.pronto = true; cqRenovaSessao();
+        return true;
+      } catch (e) { sessionStorage.removeItem(CQ_SESS); cq.dek = null; return false; }
+    }
+    async function cqCarregaDados() {
+      const blob = localStorage.getItem(CQ_DATA);
+      state = cqEstadoPadrao();
+      if (blob) state = { ...cqEstadoPadrao(), ...JSON.parse(cqDec.decode(await cqAbre(cq.dek, blob))) };
+    }
+
+    // ---- operações do cofre ----
+    async function cqCriarConta(usuario, senha) {
+      const dek = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+      const raw = new Uint8Array(await crypto.subtle.exportKey('raw', dek));
+      const salt = crypto.getRandomValues(new Uint8Array(16)), recSalt = crypto.getRandomValues(new Uint8Array(16));
+      const codigo = cqNovoCodigo();
+      const pw = await cqSela(await cqKek(cqSegredo(usuario, senha), salt, CQ_ITER), raw);
+      const rec = await cqSela(await cqKek(cqNormCodigo(codigo), recSalt, CQ_ITER_REC), raw);
+      cqGravaCofre({ v: 1, user: usuario.trim(), iter: CQ_ITER, salt: cqB64(salt), pw, recSalt: cqB64(recSalt), rec });
+      cq.dek = dek;
+      // aproveita o progresso antigo (que estava sem senha), se existir
+      let antigo = null;
+      try { antigo = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (e) { /* ignora */ }
+      state = { ...cqEstadoPadrao(), ...(antigo || {}) };
+      cq.pronto = true;
+      localStorage.removeItem(STORAGE_KEY);
+      cqPersistir(); await cqGuardaSessao();
+      return codigo;
+    }
+    async function cqEntrar(usuario, senha) {
+      const v = cqLerCofre();
+      if (!v) throw new Error('Nenhuma conta neste navegador.');
+      let raw;
+      await cqAtraso();
+      try { raw = await cqAbre(await cqKek(cqSegredo(usuario, senha), cqUb64(v.salt), v.iter), v.pw); }
+      catch (e) { cq.falhas++; throw new Error('Usuário ou senha incorretos.'); }
+      cq.falhas = 0;
+      cq.dek = await cqImportaDek(raw);
+      await cqCarregaDados();
+      cq.pronto = true;
+      await cqGuardaSessao();
+    }
+    const cqAtraso = () => new Promise((r) => setTimeout(r, Math.min(4000, cq.falhas * 800)));   // atraso crescente após erros
+    async function cqRecuperar(codigo, novaSenha) {
+      const v = cqLerCofre();
+      let raw;
+      await cqAtraso();
+      try { raw = await cqAbre(await cqKek(cqNormCodigo(codigo), cqUb64(v.recSalt), CQ_ITER_REC), v.rec); }
+      catch (e) { cq.falhas++; throw new Error('Código de recuperação incorreto.'); }
+      cq.falhas = 0;
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      v.salt = cqB64(salt); v.iter = CQ_ITER;
+      v.pw = await cqSela(await cqKek(cqSegredo(v.user, novaSenha), salt, CQ_ITER), raw);
+      cqGravaCofre(v);
+      cq.dek = await cqImportaDek(raw);
+      await cqCarregaDados(); cq.pronto = true; await cqGuardaSessao();
+      return v.user;
+    }
+    async function cqConfereSenha(senha) {
+      const v = cqLerCofre();
+      try { return await cqAbre(await cqKek(cqSegredo(v.user, senha), cqUb64(v.salt), v.iter), v.pw); }
+      catch (e) { throw new Error('Senha atual incorreta.'); }
+    }
+    async function cqTrocarSenha(atual, nova) {
+      const raw = await cqConfereSenha(atual), v = cqLerCofre(), salt = crypto.getRandomValues(new Uint8Array(16));
+      v.salt = cqB64(salt); v.pw = await cqSela(await cqKek(cqSegredo(v.user, nova), salt, CQ_ITER), raw);
+      cqGravaCofre(v);
+    }
+    async function cqGerarNovoCodigo(senha) {
+      const raw = await cqConfereSenha(senha), v = cqLerCofre(), codigo = cqNovoCodigo(), recSalt = crypto.getRandomValues(new Uint8Array(16));
+      v.recSalt = cqB64(recSalt); v.rec = await cqSela(await cqKek(cqNormCodigo(codigo), recSalt, CQ_ITER_REC), raw);
+      cqGravaCofre(v);
+      return codigo;
+    }
+    function cqSair() {
+      try { sessionStorage.removeItem(CQ_SESS); } catch (e) { /* ignora */ }
+      cq.dek = null; cq.pronto = false; cq.pendente = null;
+      state = cqEstadoPadrao();
+      renderActiveMainTab();
+      cqMostra('entrar');
+    }
+
+    // ---- interface ----
+    let cqAnimou = false;
+    const cqEl = (t, cls, html) => { const e = document.createElement(t); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
+    const cqEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const CQ_IN = 'w-full px-4 py-3 rounded-xl bg-[#0f172a] border border-[#334155] focus:border-amber-400 outline-none text-white text-base';
+    const CQ_BTN = 'w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-base disabled:opacity-50 transition';
+    const CQ_LINK = 'text-xs text-cyan-300 hover:text-cyan-200 underline';
+    function cqRaiz() {
+      let r = document.getElementById('cq-login');
+      if (!r) { r = cqEl('div', 'fixed inset-0 z-[100] bg-[#0f172a] overflow-y-auto'); r.id = 'cq-login'; document.body.appendChild(r); }
+      return r;
+    }
+    function cqFecha() { const r = document.getElementById('cq-login'); if (r) r.remove(); document.body.style.overflow = ''; }
+    const cqPausa = (ms) => new Promise((r) => setTimeout(r, ms));
+    function cqHero(conta) {
+      const w = cqEl('div', 'text-center space-y-3 mb-6');
+      w.innerHTML = `<div class="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20"><svg class="w-9 h-9 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg></div>
+        <div class="text-2xl font-black text-white">AWS Cloud Quest <span class="text-amber-400">• CLF-C02</span></div>
+        <div class="font-mono text-sm sm:text-base text-cyan-300 h-6"><span id="cq-digita"></span><span class="animate-pulse">|</span></div>
+        <div id="cq-ops" class="font-mono text-xs text-slate-500 h-4"></div>`;
+      const final = 'Bem-vinda ao Cloud Quest.';
+      setTimeout(async () => {
+        const t = document.getElementById('cq-digita'), o = document.getElementById('cq-ops');
+        if (!t) return;
+        if (cqAnimou || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { t.textContent = final; return; }
+        cqAnimou = true;
+        const digita = async (s, ms) => { for (const c of s) { if (!document.getElementById('cq-digita')) return; t.textContent += c; await cqPausa(ms + Math.random() * ms * 0.8); } };
+        await cqPausa(500); await digita('Hello, Word.', 65); await cqPausa(600);
+        o.textContent = '// ops. o dev errou o código...'; await cqPausa(1300);
+        while (t.textContent.length) { t.textContent = t.textContent.slice(0, -1); await cqPausa(30); }
+        await digita(final, 50); o.textContent = '// corrigido ✓';
+      }, 0);
+      return w;
+    }
+    function cqCartao(titulo, sub, corpo) {
+      const raiz = cqRaiz(); document.body.style.overflow = 'hidden';
+      raiz.innerHTML = '';
+      const caixa = cqEl('div', 'min-h-full flex items-center justify-center p-4');
+      const col = cqEl('div', 'w-full max-w-md');
+      col.appendChild(cqHero());
+      const card = cqEl('div', 'bg-[#1e293b] border border-[#334155] rounded-3xl p-6 sm:p-7 shadow-2xl space-y-4');
+      card.innerHTML = `<div><h2 class="text-xl font-black text-white">${titulo}</h2><p class="text-sm text-slate-400 mt-1">${sub}</p></div>`;
+      card.appendChild(corpo);
+      col.appendChild(card); caixa.appendChild(col); raiz.appendChild(caixa);
+      const p = raiz.querySelector('input:not([type=checkbox])'); if (p) setTimeout(() => p.focus(), 50);
+    }
+    function cqCampo(rotulo, attrs) {
+      const w = cqEl('label', 'block space-y-1.5');
+      w.innerHTML = `<span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">${rotulo}</span><input class="${CQ_IN}" ${attrs}>`;
+      return w;
+    }
+    function cqForm(campos, textoBtn, ocupado, aoEnviar, extra) {
+      const f = cqEl('form', 'space-y-4'); f.noValidate = true;
+      campos.forEach((c) => f.appendChild(c));
+      if (extra) f.appendChild(extra);
+      const btn = cqEl('button', CQ_BTN, textoBtn); btn.type = 'submit';
+      const err = cqEl('div', 'text-sm text-rose-300 min-h-[1.25rem]'); err.setAttribute('role', 'alert');
+      f.append(btn, err);
+      f.onsubmit = async (e) => {
+        e.preventDefault(); err.textContent = ''; btn.disabled = true; btn.textContent = ocupado;
+        try { await aoEnviar(f, err); } catch (x) { err.textContent = x.message || String(x); }
+        btn.disabled = false; btn.textContent = textoBtn;
+      };
+      return f;
+    }
+    const cqVal = (f, i) => f.querySelectorAll('input')[i].value;
+    function cqValidaUsuario(u) {
+      u = u.trim();
+      if (u.length < 3) throw new Error('O usuário precisa ter pelo menos 3 caracteres.');
+      if (!/^[\p{L}\p{N}._@-]+$/u.test(u)) throw new Error('Use só letras, números, ponto, hífen, sublinhado ou @, sem espaços.');
+    }
+    function cqValidaSenha(s, s2) {
+      if (s.length < CQ_MIN_SENHA) throw new Error(`A senha precisa ter pelo menos ${CQ_MIN_SENHA} caracteres.`);
+      if (s2 !== undefined && s !== s2) throw new Error('As senhas não conferem.');
+    }
+    function cqMostra(tela) {
+      if (!(window.crypto && crypto.subtle)) {
+        cqCartao('Abra de outro jeito', 'Este navegador bloqueia a criptografia nesta forma de abrir a página.', cqEl('p', 'text-sm text-slate-300', 'Abra o arquivo direto do computador (clique duas vezes no cloud-quest.html) ou por um endereço https.'));
+        return;
+      }
+      const v = cqLerCofre();
+      if (tela === 'criar' || (!v && tela !== 'esqueci')) return cqTelaCriar();
+      if (tela === 'esqueci') return cqTelaEsqueci();
+      return cqTelaEntrar();
+    }
+    function cqTelaCriar() {
+      const form = cqForm([
+        cqCampo('Usuário', 'type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40"'),
+        cqCampo('Senha', 'type="password" autocomplete="new-password"'),
+        cqCampo('Confirme a senha', 'type="password" autocomplete="new-password"')
+      ], 'Criar conta', 'Criando…', async (f) => {
+        cqValidaUsuario(cqVal(f, 0)); cqValidaSenha(cqVal(f, 1), cqVal(f, 2));
+        const codigo = await cqCriarConta(cqVal(f, 0), cqVal(f, 1));
+        cqTelaCodigo(codigo, () => { cqFecha(); renderActiveMainTab(); });
+      }, cqEl('div', 'text-xs text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3', 'Seu progresso é criptografado com usuário e senha e fica só neste navegador. No próximo passo você recebe um <b>código de recuperação</b> para usar em "Esqueci minha senha". Se já tinha progresso aqui, ele é mantido.'));
+      cqCartao('Criar conta', 'Escolha um usuário e uma senha para guardar seu progresso.', form);
+    }
+    function cqTelaEntrar() {
+      const v = cqLerCofre();
+      const corpo = cqEl('div', 'space-y-4');
+      const form = cqForm([
+        cqCampo('Usuário', `type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" value="${cqEsc(v ? v.user : '')}"`),
+        cqCampo('Senha', 'type="password" autocomplete="current-password"')
+      ], 'Entrar', 'Verificando…', async (f) => {
+        const u = cqVal(f, 0), s = cqVal(f, 1);
+        if (!u.trim() || !s) throw new Error('Digite usuário e senha.');
+        try { await cqEntrar(u, s); } finally { f.querySelectorAll('input')[1].value = ''; }
+        cqFecha(); renderActiveMainTab();
+      });
+      corpo.appendChild(form);
+      const lk = cqEl('div', 'text-center'); const b = cqEl('button', CQ_LINK, 'Esqueci minha senha'); b.type = 'button'; b.onclick = () => cqMostra('esqueci'); lk.appendChild(b); corpo.appendChild(lk);
+      cqCartao('Entrar', 'Use seu usuário e senha.', corpo);
+      const s = document.querySelector('#cq-login input[type=password]'); if (v && s) s.focus();
+    }
+    function cqTelaEsqueci() {
+      const corpo = cqEl('div', 'space-y-4');
+      const form = cqForm([
+        cqCampo('Código de recuperação', 'type="text" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"'),
+        cqCampo('Nova senha', 'type="password" autocomplete="new-password"'),
+        cqCampo('Confirme a nova senha', 'type="password" autocomplete="new-password"')
+      ], 'Redefinir senha', 'Verificando…', async (f) => {
+        if (cqNormCodigo(cqVal(f, 0)).length !== 24) throw new Error('O código tem 24 letras e números (6 grupos de 4).');
+        cqValidaSenha(cqVal(f, 1), cqVal(f, 2));
+        const usuario = await cqRecuperar(cqVal(f, 0), cqVal(f, 1));
+        cqFecha(); renderActiveMainTab(); showToast(`Senha redefinida. Seu usuário é: ${usuario}`, 'cyan');
+      });
+      corpo.appendChild(form);
+      const lk = cqEl('div', 'text-center'); const b = cqEl('button', CQ_LINK, 'Voltar'); b.type = 'button'; b.onclick = () => cqMostra('entrar'); lk.appendChild(b); corpo.appendChild(lk);
+      cqCartao('Esqueci minha senha', 'Cole o código de recuperação que você guardou e escolha uma nova senha. Seu usuário aparece depois.', corpo);
+    }
+    function cqTelaCodigo(codigo, depois) {
+      const corpo = cqEl('div', 'space-y-4');
+      corpo.innerHTML = `<div class="font-mono text-center text-lg sm:text-xl font-black tracking-wider text-amber-300 bg-[#0f172a] border border-amber-500/40 rounded-xl p-4 select-all break-all">${codigo}</div>
+        <div class="flex gap-2"><button type="button" id="cq-copia" class="flex-1 py-2.5 rounded-xl bg-[#0f172a] border border-[#334155] hover:border-amber-400 text-sm font-bold text-slate-200">Copiar código</button></div>
+        <input id="cq-email" type="email" autocomplete="email" placeholder="seuemail@exemplo.com" class="${CQ_IN}">
+        <button type="button" id="cq-mail" class="w-full py-2.5 rounded-xl bg-[#0f172a] border border-[#334155] hover:border-amber-400 text-sm font-bold text-slate-200">Enviar para meu e-mail</button>
+        <div id="cq-msg" class="text-xs text-cyan-300 min-h-[1rem]"></div>
+        <div class="text-xs text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">Quem tiver este código redefine sua senha. Guarde no seu e-mail pessoal ou num gerenciador de senhas, nunca no e-mail da empresa. Ele aparece só agora.</div>
+        <label class="flex items-center gap-2 text-sm text-slate-200"><input type="checkbox" id="cq-ok"> Já guardei o código em lugar seguro</label>
+        <button type="button" id="cq-cont" disabled class="${CQ_BTN}">Continuar</button>`;
+      cqCartao('Código de recuperação', 'Com ele você redefine a senha se esquecer.', corpo);
+      const msg = document.getElementById('cq-msg');
+      document.getElementById('cq-copia').onclick = async () => { try { await navigator.clipboard.writeText(codigo); msg.textContent = 'Código copiado.'; } catch (e) { msg.textContent = 'Não consegui copiar; selecione e copie à mão.'; } };
+      document.getElementById('cq-mail').onclick = () => {
+        const para = document.getElementById('cq-email').value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(para)) { msg.textContent = 'Digite um e-mail válido.'; return; }
+        const corpoMail = `Código de recuperação do meu AWS Cloud Quest:\n\n${codigo}\n\nPara redefinir a senha: abra o site, clique em "Esqueci minha senha", cole este código e escolha uma nova senha. Não compartilhe este código.`;
+        location.href = `mailto:${encodeURIComponent(para)}?subject=${encodeURIComponent('Código de recuperação - AWS Cloud Quest')}&body=${encodeURIComponent(corpoMail)}`;
+        msg.textContent = 'Seu programa de e-mail abriu com a mensagem pronta. Confira e envie.';
+      };
+      const ok = document.getElementById('cq-ok'), cont = document.getElementById('cq-cont');
+      ok.onchange = () => { cont.disabled = !ok.checked; };
+      cont.onclick = depois;
+    }
+    // menu da conta (botão no topo)
+    function cqAbrirConta() {
+      if (!cq.pronto) return;
+      const v = cqLerCofre();
+      const corpo = cqEl('div', 'space-y-3');
+      corpo.innerHTML = `<button type="button" id="cq-a-senha" class="w-full py-3 rounded-xl bg-[#0f172a] border border-[#334155] hover:border-amber-400 text-sm font-bold text-slate-200">🔑 Trocar senha</button>
+        <button type="button" id="cq-a-cod" class="w-full py-3 rounded-xl bg-[#0f172a] border border-[#334155] hover:border-amber-400 text-sm font-bold text-slate-200">🧾 Gerar novo código de recuperação</button>
+        <button type="button" id="cq-a-sair" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-sm font-extrabold text-white">Sair</button>
+        <button type="button" id="cq-a-fecha" class="${CQ_LINK} block mx-auto">Voltar ao site</button>`;
+      cqCartao('Conta', `Você está como <b class="text-white">${cqEsc(v.user)}</b>.`, corpo);
+      const voltar = () => cqAbrirConta();
+      document.getElementById('cq-a-fecha').onclick = cqFecha;
+      document.getElementById('cq-a-sair').onclick = () => { cqFecha(); cqSair(); };
+      document.getElementById('cq-a-senha').onclick = () => {
+        const c = cqEl('div', 'space-y-4');
+        c.appendChild(cqForm([
+          cqCampo('Senha atual', 'type="password" autocomplete="current-password"'),
+          cqCampo('Nova senha', 'type="password" autocomplete="new-password"'),
+          cqCampo('Confirme a nova senha', 'type="password" autocomplete="new-password"')
+        ], 'Trocar senha', 'Trocando…', async (f) => {
+          cqValidaSenha(cqVal(f, 1), cqVal(f, 2));
+          await cqTrocarSenha(cqVal(f, 0), cqVal(f, 1));
+          cqFecha(); showToast('Senha trocada.', 'emerald');
+        }));
+        const b = cqEl('button', CQ_LINK + ' block mx-auto', 'Voltar'); b.type = 'button'; b.onclick = voltar; c.appendChild(b);
+        cqCartao('Trocar senha', 'Informe a senha atual e escolha a nova.', c);
+      };
+      document.getElementById('cq-a-cod').onclick = () => {
+        const c = cqEl('div', 'space-y-4');
+        c.appendChild(cqForm([cqCampo('Sua senha', 'type="password" autocomplete="current-password"')], 'Gerar código', 'Gerando…', async (f) => {
+          const codigo = await cqGerarNovoCodigo(cqVal(f, 0));
+          cqTelaCodigo(codigo, cqFecha);
+        }));
+        const b = cqEl('button', CQ_LINK + ' block mx-auto', 'Voltar'); b.type = 'button'; b.onclick = voltar; c.appendChild(b);
+        cqCartao('Novo código', 'O código antigo deixa de valer.', c);
+      };
+    }
+    async function iniciaLogin() {
+      document.addEventListener('click', cqRenovaSessao, { passive: true });
+      if (window.crypto && crypto.subtle && cqLerCofre() && await cqTentaSessao()) { renderActiveMainTab(); return; }
+      cqMostra('entrar');
+    }

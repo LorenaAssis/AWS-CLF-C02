@@ -1,0 +1,218 @@
+    // =========================================================================
+    // PLANO INTENSIVO COM DATAS: prova em 17/12/2026 (reserva em 18/12). Substitui o "Plano de 14 dias".
+    // Cada dia aponta para as aulas, os simulados e os treinos que já existem no site.
+    // =========================================================================
+    const PL_D1 = 'D1-conceitos-da-nuvem/', PL_D2 = 'D2-seguranca-e-conformidade/', PL_A = 'D3-tecnologia/a-acesso-e-computacao/', PL_B = 'D3-tecnologia/b-armazenamento-e-bancos/',
+      PL_C = 'D3-tecnologia/c-redes-integracao-analise/', PL_E = 'D3-tecnologia/d-ia-dev-e-gestao/', PL_F = 'D4-cobranca-e-suporte/';
+    const PLANO_PROVA = '2026-12-17';
+    // Temas de estudo: aulas (pasta + faixa de números), assuntos do banco de questões e nome.
+    const PLANO_TEMAS = {
+      t1: { nome: 'Conceitos da nuvem', keys: ['beneficios', 'global', 'waf-caf'], aulas: [[PL_D1, 1, 19]] },
+      t2: { nome: 'Responsabilidade compartilhada e IAM', keys: ['resp', 'iam'], aulas: [[PL_D2, 1, 10]] },
+      t3: { nome: 'Proteção, criptografia e auditoria', keys: ['protecao', 'conformidade'], aulas: [[PL_D2, 11, 33]] },
+      t4: { nome: 'Computação', keys: ['computacao'], aulas: [[PL_A, 1, 20]] },
+      t5: { nome: 'Armazenamento e bancos de dados', keys: ['armazenamento', 'bancos'], aulas: [[PL_B, 1, 22]] },
+      t6: { nome: 'Redes e entrega de conteúdo', keys: ['redes'], aulas: [[PL_C, 1, 11]] },
+      t7: { nome: 'IA, análise de dados e gestão', keys: ['ia', 'gestao'], aulas: [[PL_C, 12, 25], [PL_E, 1, 20]] },
+      t8: { nome: 'Cobrança, preços e suporte', keys: ['precos', 'custos', 'suporte'], aulas: [[PL_F, 1, 25]] },
+    };
+    const PL_TEMA_BLOCOS = (t) => [
+      { h: '20min', t: 'Palavras-chave DESTE tema: leia a lista e repita em voz alta o "se falar isso, pense naquilo"', ac: [['palTemaLista', t, 'Ver as palavras-chave do tema']] },
+      { h: '15min', t: 'Quiz das palavras-chave deste tema, até acertar quase tudo', ac: [['palTemaQuiz', t, 'Quiz do tema']] },
+      { h: '1h', t: 'Simulado temático de 65 questões: as que mais caem nos seus simulados, com serviços variados. Feedback a cada resposta', ac: [['tema', t, 'Começar o simulado temático']] },
+      { h: '30min', t: 'Revisar CADA erro: abra a aula do serviço e refaça a pergunta em voz alta', ac: [['erros', '', 'Caderno de erros']] },
+    ];
+    const PLANO = [
+      { d: 1, data: '2026-12-05', dow: 'Sáb', h: '6h', t: 'Tema 1 completo e Tema 2 (leitura)', meta: 'Conceitos da nuvem (24%) fechado hoje, com leitura, palavras-chave e simulado temático. Depois a base de segurança.', blocos: [
+        { h: '1h30', t: 'TEMA 1 · Conceitos: nuvem, vantagens, CapEx x OpEx, elasticidade, alta disponibilidade, infraestrutura global', aulas: [PL_D1, '01', '03', '04', '05', '06', '07'] },
+        { h: '45min', t: 'TEMA 1 · Well-Architected (6 pilares), CAF (6 perspectivas) e migração', aulas: [PL_D1, '08', '10', '11', '15', '16', '17'] },
+      ].concat(PL_TEMA_BLOCOS('t1'), [
+        { h: '1h30', t: 'TEMA 2 · Responsabilidade compartilhada, IAM, políticas, root e MFA, STS, Identity Center', aulas: [PL_D2, '01', '02', '03', '04', '05', '06', '07'] },
+      ]) },
+      { d: 2, data: '2026-12-06', dow: 'Dom', h: '6h', t: 'Tema 2 completo e Tema 3', meta: 'Segurança e conformidade pesa 30%. Hoje: quem é responsável e quem pode fazer o quê, e depois os serviços de proteção.', blocos: [
+        { h: '30min', t: 'TEMA 2 · Organizations, Control Tower, Security Groups x NACL', aulas: [PL_D2, '08', '09', '10'] },
+      ].concat(PL_TEMA_BLOCOS('t2'), [
+        { h: '1h45', t: 'TEMA 3 · Comparativo primeiro, depois Shield, WAF, GuardDuty, Inspector, Macie, KMS, CloudTrail, Config, CloudWatch, Artifact, Trusted Advisor', aulas: [PL_D2, '19', '11', '12', '14', '15', '16', '20', '27', '24', '26', '28', '30'] },
+        { h: '20min', t: 'TEMA 3 · Palavras-chave de proteção e auditoria: leia a lista e repita em voz alta', ac: [['palTemaLista', 't3', 'Ver as palavras-chave do tema']] },
+        { h: '1h15', t: 'Reforço livre: treino de responsabilidade compartilhada e IAM', ac: [['treino', 'resp', 'Responsabilidade compartilhada', 20], ['treino', 'iam', 'IAM e acesso', 20]] },
+      ]) },
+      { d: 3, data: '2026-12-07', dow: 'Seg', h: '3h', t: 'Tema 3 (treino) e Tema 4: Computação', meta: 'Fecha segurança e começa o tema mais cobrado do banco: EC2 aparece em quase metade das questões.', blocos: [
+        { h: '15min', t: 'TEMA 3 · Quiz das palavras-chave de proteção e auditoria', ac: [['palTemaQuiz', 't3', 'Quiz do tema']] },
+        { h: '1h', t: 'TEMA 3 · Simulado temático de 65 questões', ac: [['tema', 't3', 'Começar o simulado temático']] },
+        { h: '30min', t: 'Revisar cada erro', ac: [['erros', '', 'Caderno de erros']] },
+        { h: '1h15', t: 'TEMA 4 · EC2, famílias, modelos de compra, Auto Scaling, ELB, Lambda, contêineres, Beanstalk (leitura)', aulas: [PL_A, '04', '05', '08', '09', '10', '11', '13', '14'] },
+      ] },
+      { d: 4, data: '2026-12-08', dow: 'Ter', h: '3h', t: 'Tema 4 (treino) e MARCAR A PROVA', meta: 'Computação e hoje a prova precisa estar marcada (seu prazo vai até 10/12).', blocos: [
+        { h: '15min', t: 'MARCAR O EXAME para 17/12, de manhã. Na marcação: idioma do exame em português e do fiscal em inglês' },
+        { h: '30min', t: 'TEMA 4 · Aulas que faltam: como escolher, serverless, Outposts', aulas: [PL_A, '12', '20', '18'] },
+      ].concat(PL_TEMA_BLOCOS('t4')) },
+      { d: 5, data: '2026-12-09', dow: 'Qua', h: '3h', t: 'Tema 5: Armazenamento e bancos', meta: 'S3 e suas classes caem sempre. Bancos: saber qual escolher pela palavra do enunciado.', blocos: [
+        { h: '1h15', t: 'TEMA 5 · S3 e classes, versionamento, EBS x EFS x FSx, Snow, RDS, Aurora, DynamoDB, Redshift, como escolher o banco', aulas: [PL_B, '01', '02', '03', '06', '07', '09', '12', '14', '15', '16', '18', '22'] },
+      ].concat(PL_TEMA_BLOCOS('t5')) },
+      { d: 6, data: '2026-12-10', dow: 'Qui', h: '3h', t: 'Tema 6: Redes', meta: 'VPC, subnets, gateways e conexões híbridas. Desenhe no papel uma VPC com subnet pública e privada.', blocos: [
+        { h: '1h15', t: 'TEMA 6 · VPC, IGW x NAT, SG/NACL/endpoints, Transit Gateway, Route 53, CloudFront, Direct Connect, VPN, como escolher', aulas: [PL_C, '01', '02', '03', '04', '05', '06', '08', '09', '10', '11'] },
+        { h: '5min', t: 'Confirme que a prova está marcada (limite de hoje)' },
+      ].concat(PL_TEMA_BLOCOS('t6')) },
+      { d: 7, data: '2026-12-11', dow: 'Sex', h: '3h', t: 'Tema 7: IA, análise de dados e gestão', meta: 'Serviços que aparecem menos, mas são pontos fáceis quando você sabe a palavra-chave.', blocos: [
+        { h: '1h15', t: 'TEMA 7 · SQS, SNS, EventBridge, Athena, como escolher análise, IA pelo verbo do enunciado, Rekognition, Polly, Transcribe, Systems Manager, CI/CD', aulas: [PL_C, '13', '14', '15', '18', '19', '25', PL_E, '09', '02', '03', '04', '05', '15', '10', '13'] },
+      ].concat(PL_TEMA_BLOCOS('t7')) },
+      { d: 8, data: '2026-12-12', dow: 'Sáb', h: '6h', t: 'Tema 8: Cobrança e suporte, depois o primeiro simulado completo', meta: 'Domínio 4 (12%), mas planos de suporte aparecem em 47 questões. À tarde, simulado completo misturando todos os temas.', blocos: [
+        { h: '30min', t: 'O que o professor priorizou no Domínio 4', ac: [['painel', '', 'Painel (revisão D4)']] },
+        { h: '1h30', t: 'TEMA 8 · Preços, Free Tier, On-Demand, Reservada, Savings Plans, Spot, Dedicated, comparativo, ferramentas de custo, suporte', aulas: [PL_F, '01', '02', '03', '04', '05', '06', '07', '08', '11', '13', '14', '15', '18', '20', '22', '23', '25'] },
+      ].concat(PL_TEMA_BLOCOS('t8'), [
+        { h: '1h30', t: 'SIMULADO COMPLETO 1: Simulado 08, 65 questões em 90 min, modo prova', ac: [['set', 'M23', 'Começar o simulado']] },
+        { h: '30min', t: 'Revisar cada erro do simulado', ac: [['erros', '', 'Caderno de erros']] },
+      ]) },
+      { d: 9, data: '2026-12-13', dow: 'Dom', h: '6h', t: 'Dois simulados completos e perguntas que voltam', meta: 'Agora tudo misturado, como na prova. Hoje você também garante os pontos fáceis.', blocos: [
+        { h: '1h30', t: 'As 86 perguntas que sempre voltam: treine todas', ac: [['rep', '', 'Treinar as 86']] },
+        { h: '1h30', t: 'SIMULADO COMPLETO 2: Simulado 07 do Forms, 65 questões em 90 min', ac: [['set', 'M24', 'Começar o simulado']] },
+        { h: '45min', t: 'Revisar cada erro', ac: [['erros', '', 'Caderno de erros']] },
+        { h: '1h30', t: 'SIMULADO COMPLETO 3: Simulado Final de Curso, 65 questões em 90 min', ac: [['set', 'M25', 'Começar o simulado']] },
+        { h: '45min', t: 'Revisar cada erro e anotar os assuntos mais fracos', ac: [['erros', '', 'Caderno de erros'], ['painel', '', 'Ver o Painel']] },
+      ] },
+      { d: 10, data: '2026-12-14', dow: 'Seg', h: '3h', t: 'CHECKPOINT: simulado 4', meta: 'Hoje decide a data. Nota 800 ou mais: mantenha 17/12. Entre 720 e 799: mantenha e reforce. Abaixo de 720: remarque para 18/12 (confira o prazo de remarcação na hora de marcar).', blocos: [
+        { h: '1h30', t: 'Simulado misto de 65 questões em modo prova, priorizando questões que você ainda não viu', ac: [['misto', 'Checkpoint (65 questões)', 'Começar o checkpoint', 65]] },
+        { h: '1h', t: 'Revisar cada erro e anotar o assunto', ac: [['erros', '', 'Caderno de erros']] },
+        { h: '30min', t: 'Decidir: manter 17/12 ou remarcar para 18/12 (veja a nota no Painel)', ac: [['painel', '', 'Painel']] },
+      ] },
+      { d: 11, data: '2026-12-15', dow: 'Ter', h: '3h', t: 'Pontos fracos e reforço', meta: 'Estude só onde ainda erra. Domínio abaixo de 75% no Painel é prioridade.', blocos: [
+        { h: '1h30', t: 'Treino nos pontos fracos', ac: [['fracos', '', 'Meus pontos fracos', 40]] },
+        { h: '1h', t: 'Reler as aulas dos serviços que ainda erra (veja o ranking de mais cobrados no Painel)', ac: [['painel', '', 'Painel']] },
+        { h: '30min', t: 'Palavras-chave: quiz geral', ac: [['palavras', 'quiz', 'Quiz de palavras-chave']] },
+      ] },
+      { d: 12, data: '2026-12-16', dow: 'Qua', h: '2h', t: 'Véspera: leve e sem conteúdo novo', meta: 'Hoje é só revisar. Nada novo. Durma cedo.', blocos: [
+        { h: '45min', t: 'Macetes do professor, os 4 domínios', ac: [['palavras', 'macetes', 'Macetes do professor']] },
+        { h: '45min', t: 'As perguntas repetidas que você ainda não acertou', ac: [['repErr', '', 'Só as que não acertei']] },
+        { h: '30min', t: 'Minha colinha. Depois separe o documento com foto e confira o horário e o local ou o link da prova', ac: [['colinha', '', 'Abrir minha colinha']] },
+      ] },
+      { d: 13, data: '2026-12-17', dow: 'Qui', h: '', t: 'DIA DA PROVA', meta: '65 questões em 90 minutos. Em português, com o botão English para conferir termos técnicos.', prova: true, blocos: [
+        { h: '', t: 'Tome café e chegue ou conecte 30 minutos antes. Leia a pergunta inteira, destaque as palavras-chave e só depois olhe as alternativas' },
+        { h: '', t: 'Marque as que está em dúvida e volte no fim. Não deixe nenhuma em branco: não há perda por erro. Respire, você estudou tudo' },
+      ] },
+    ];
+
+    // ---- simulado temático: 65 questões do tema, tiradas de todos os simulados, as mais repetidas primeiro e com serviços variados ----
+    function planoAulasTema(tema) {
+      return [].concat(...tema.aulas.map(([b, lo, hi]) => AULAS.filter((a) => {
+        const m = a.arq.indexOf(b) === 0 && a.arq.slice(b.length).match(/^(\d+)-/);
+        return m && +m[1] >= lo && +m[1] <= hi;
+      }))).map((a) => a.id);
+    }
+    let planoBancoTexto = null;
+    function planoBanco() {
+      if (planoBancoTexto) return planoBancoTexto;
+      const un = (s) => String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+      const nz = (s) => un(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\(escolha[^)]*\)/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+      const m = new Map();
+      SIMS.filter((s) => s.grupo !== 'erros').forEach((s) => s.questions.forEach((q) => {
+        const k = nz(q.q).slice(0, 100);
+        if (!m.has(k)) m.set(k, { q, sets: new Set(), txt: nz(q.q + ' ' + q.o.join(' ')), cert: nz(q.a.map((i) => q.o[i]).join(' ')) });
+        m.get(k).sets.add(s.id);
+      }));
+      return (planoBancoTexto = [...m.values()]);
+    }
+    function planoDeckTema(keys, n) {
+      const pool = planoBanco().filter((x) => keys.includes(x.q.s));
+      const servs = (window.QUEST_PAINEL ? window.QUEST_PAINEL.servicos : []).map((s) => ({ n: s.nome, rs: s.termos.map((t) => new RegExp('(^|[^a-z0-9])' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').toLowerCase() + '([^a-z0-9]|$)')) }));
+      const conceitos = [['Spot', /spot/], ['Sob demanda', /sob demanda|on demand/], ['Reservadas', /reservad|reserved/], ['Dedicated', /dedicad/], ['Savings Plans', /savings/], ['Auto Scaling', /auto scaling/], ['Lambda', /lambda/], ['Contêineres', /ecs|eks|fargate|ecr|conteiner/], ['Beanstalk', /beanstalk/]];
+      const ordem = servs.filter((s) => s.n !== 'Amazon EC2').concat(servs.filter((s) => s.n === 'Amazon EC2'));
+      const marca = (txt) => { const c = conceitos.find((y) => y[1].test(txt)); if (c) return c[0]; const s = ordem.find((y) => y.rs.some((r) => r.test(txt))); return s ? s.n : null; };
+      pool.forEach((x) => { x.serv = marca(x.cert) || marca(x.txt) || '(geral)'; });
+      const usados = {}, out = [];
+      const rest = pool.slice();
+      while (out.length < n && rest.length) {
+        let melhor = -1, ms = -1e9;
+        rest.forEach((x, i) => {
+          const sc = x.sets.size + Math.random() * 0.9 - 0.8 * (usados[x.serv] || 0) - ((usados[x.serv] || 0) >= 10 ? 5 : 0);
+          if (sc > ms) { ms = sc; melhor = i; }
+        });
+        const x = rest.splice(melhor, 1)[0];
+        usados[x.serv] = (usados[x.serv] || 0) + 1;
+        out.push(x.q);
+      }
+      return shuffleArray(out);
+    }
+
+    function planoAulas(def) {
+      let base = def[0];
+      const out = [];
+      def.slice(1).forEach((n) => { if (n.indexOf('/') >= 0) { base = n; return; } const a = AULAS.find((x) => x.arq.indexOf(base + n + '-') >= 0); if (a) out.push(a); });
+      return out;
+    }
+    function planoHoje() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function planoFmt(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); }
+    function planoDiasAte(iso) {
+      const a = new Date(planoHoje() + 'T12:00:00'), b = new Date(iso + 'T12:00:00');
+      return Math.round((b - a) / 86400000);
+    }
+    function planoAcao(k, a, n, t) {
+      if (k === 'painel') { switchMainTab('painel'); return; }
+      if (k === 'palavras') { palUI.ids = null; palUI.modo = a || 'quiz'; palUI.q = null; switchMainTab('palavras'); return; }
+      if (k === 'colinha') { setPlanView('colinha'); return; }
+      if (k === 'rep') { painelTreinaRep(false); return; }
+      if (k === 'repErr') { painelTreinaRep(true); return; }
+      if (k === 'palTemaLista' || k === 'palTemaQuiz') { const tm = PLANO_TEMAS[a]; palUI.ids = planoAulasTema(tm); palUI.tema = tm.nome; palUI.dom = 0; palUI.busca = ''; palUI.q = null; palUI.modo = k === 'palTemaQuiz' ? 'quiz' : 'lista'; switchMainTab('palavras'); return; }
+      switchMainTab('exam');
+      if (k === 'tema') simStart(planoDeckTema(PLANO_TEMAS[a].keys, 65), 'Tema: ' + PLANO_TEMAS[a].nome, null, 'treino');
+      else if (k === 'set') simIniciaSet(a, 'prova');
+      else if (k === 'misto') simStart(simDeckMisto(n), a, null, 'prova');
+      else if (k === 'erros') simStart(simDeckErros(), 'Caderno de erros', null, 'treino');
+      else if (k === 'fracos') simStart(simDeckFracos(n), 'Pontos fracos', null, 'treino');
+      else if (k === 'treino') simTreinoAssunto(a, n);
+    }
+    function planoAcaoCod(ac) {
+      const [k, a, , n] = ac;
+      return "planoAcao('" + k + "','" + (a || '') + "'," + (n || 0) + ")";
+    }
+    function planoToggle(d) {
+      if (!state.planoInt) state.planoInt = [];
+      const i = state.planoInt.indexOf(d);
+      if (!state.planoEm) state.planoEm = {};
+      if (i >= 0) { state.planoInt.splice(i, 1); delete state.planoEm[d]; }
+      else {
+        state.planoInt.push(d);
+        state.planoEm[d] = new Date().toISOString();
+        const aw = 'plano-' + d;
+        if (!state.awardedServices.includes(aw)) { state.awardedServices.push(aw); state.xp += 20; showToast('📅 Dia ' + d + ' concluído! +20 XP', 'amber'); playSound('levelup'); }
+      }
+      saveState();
+      renderActiveMainTab();
+    }
+
+    function renderPlan14(container) {
+      if (!state.planoInt) state.planoInt = [];
+      const hoje = planoHoje();
+      const dias = PLANO.filter((x) => !x.prova);
+      const feitos = dias.filter((x) => state.planoInt.includes(x.d)).length;
+      const faltam = planoDiasAte(PLANO_PROVA);
+      const atual = PLANO.find((x) => x.data === hoje) || PLANO.find((x) => x.data > hoje && !state.planoInt.includes(x.d)) || null;
+      const cartao = (x) => {
+        const done = state.planoInt.includes(x.d), ehHoje = x.data === hoje, passou = x.data < hoje && !done;
+        const todas = [].concat(...x.blocos.map((b) => (b.aulas ? planoAulas(b.aulas) : [])));
+        const lidas = todas.filter((a) => (typeof aulaLida === 'function') && aulaLida(a.id)).length;
+        const blocos = x.blocos.map((b) => {
+          const aul = b.aulas ? planoAulas(b.aulas) : [];
+          const chips = aul.map((a) => '<button onclick="abrirAula(\'' + a.id + '\')" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition ' + ((typeof aulaLida === 'function' && aulaLida(a.id)) ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-200' : 'bg-[#0f172a] border-[#334155] text-slate-200 hover:border-amber-500') + '">' + ((typeof aulaLida === 'function' && aulaLida(a.id)) ? '✓ ' : '') + escHtml(a.titulo.length > 48 ? a.titulo.slice(0, 46) + '…' : a.titulo) + '</button>').join('');
+          const acs = (b.ac || []).map((ac) => '<button onclick="' + planoAcaoCod(ac) + '" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold">' + escHtml(ac[2]) + '</button>').join('');
+          return '<div class="flex gap-3 py-2 border-t border-[#334155]"><span class="w-14 shrink-0 text-xs font-mono font-bold text-amber-300 pt-0.5">' + (b.h || '•') + '</span><div class="flex-1 min-w-0"><div class="text-sm text-slate-200 leading-snug">' + escHtml(b.t) + '</div>' +
+            (chips ? '<div class="flex flex-wrap gap-1.5 mt-2">' + chips + '</div>' : '') + (acs ? '<div class="flex flex-wrap gap-1.5 mt-2">' + acs + '</div>' : '') + '</div></div>';
+        }).join('');
+        const cab = '<span class="font-mono text-xs font-bold ' + (ehHoje ? 'text-amber-300' : 'text-slate-400') + '">' + (x.prova ? 'PROVA' : 'DIA ' + x.d) + ' · ' + x.dow + ' ' + planoFmt(x.data) + (x.h ? ' · ' + x.h : '') + '</span>' +
+          (ehHoje ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-slate-950">HOJE</span>' : '') + (passou ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">atrasado</span>' : '') +
+          (todas.length ? '<span class="text-[10px] text-slate-400">aulas lidas: ' + lidas + '/' + todas.length + '</span>' : '');
+        return '<div class="rounded-2xl border p-4 ' + (x.prova ? 'bg-gradient-to-br from-amber-500/15 to-rose-500/10 border-amber-500' : done ? 'bg-emerald-500/10 border-emerald-500/40' : ehHoje ? 'bg-amber-500/10 border-amber-500' : 'bg-[#1e293b] border-[#334155]') + '">' +
+          '<div class="flex gap-3">' + (x.prova ? '<span class="text-2xl">🏁</span>' : '<input type="checkbox" ' + (done ? 'checked' : '') + ' onchange="planoToggle(' + x.d + ')" class="mt-1 w-5 h-5 accent-emerald-500 shrink-0 cursor-pointer" title="Marcar o dia como concluído">') +
+          '<div class="flex-1 min-w-0"><div class="flex items-center gap-2 flex-wrap">' + cab + '</div><div class="font-bold text-white text-base">' + escHtml(x.t) + '</div><p class="text-xs text-slate-400 mt-0.5 mb-1">' + escHtml(x.meta) + '</p></div></div>' + blocos + '</div>';
+      };
+      container.innerHTML = '<div class="animate-fade-up space-y-5">' +
+        '<div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-xl sm:text-2xl font-extrabold text-white">🔥 Intensivão até a prova</h2>' +
+        '<p class="text-sm text-slate-400 max-w-2xl">Prova em <b class="text-amber-300">17/12 (quinta)</b>, com <b>18/12 de reserva</b>. Marque o exame até 08/12 (limite seu: 10/12). Ritmo: cerca de 6h no fim de semana e 3h nos dias úteis, com 4 simulados e muito treino.</p></div>' +
+        '<button onclick="setPlanView(\'roteiro\')" class="px-4 py-2.5 rounded-xl bg-[#1e293b] border border-[#334155] text-sm font-bold text-slate-200 hover:border-slate-500">← Voltar ao roteiro</button></div>' +
+        '<div class="bg-[#1e293b] border border-[#334155] rounded-2xl p-4"><div class="flex items-center justify-between text-xs mb-1"><span class="font-bold text-emerald-300">' + feitos + ' de ' + dias.length + ' dias concluídos</span><span class="text-slate-300">' + (faltam > 0 ? 'Faltam <b class="text-amber-300">' + faltam + ' dia' + (faltam > 1 ? 's' : '') + '</b> para a prova' : faltam === 0 ? '<b class="text-amber-300">A prova é hoje!</b>' : 'Prova já passou') + (atual ? ' · foco: ' + escHtml(atual.t) : '') + '</span></div>' +
+        '<div class="w-full h-2.5 bg-[#0f172a] rounded-full overflow-hidden border border-[#334155]"><div class="h-full bg-gradient-to-r from-amber-500 via-cyan-400 to-emerald-400 rounded-full transition-all" style="width:' + Math.round((feitos / dias.length) * 100) + '%"></div></div></div>' +
+        '<div class="rounded-2xl border border-[#334155] bg-[#0f172a] p-4 text-sm text-slate-300"><b class="text-white">Todo dia, além do bloco do dia:</b> 15 min de quiz de Palavras-chave, e marcar como lidas as aulas que estudou (o Painel acompanha). <b class="text-white">Regra de ouro:</b> errou, abre a aula do serviço. Dormir 7h vale mais do que uma hora a mais de estudo.</div>' +
+        '<div class="space-y-3">' + PLANO.map(cartao).join('') + '</div></div>';
+    }

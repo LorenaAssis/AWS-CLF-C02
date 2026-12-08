@@ -1,0 +1,118 @@
+    // =========================================================================
+    // ABA PALAVRAS-CHAVE: "se o enunciado falar X, pense em Y" (das aulas) + macetes do professor + quiz
+    // =========================================================================
+    const PAL = window.QUEST_PALAVRAS || { itens: [], macetes: [] };
+    const palUI = { busca: '', dom: 0, modo: 'lista', agrupar: true, q: null, resp: null, ids: null, tema: '' };
+    const PAL_COR = { 1: 'amber', 2: 'rose', 3: 'cyan', 4: 'emerald' };
+    const palNorm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const palBase = (s) => palNorm(s).replace(/\b(amazon|aws)\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+
+    function palFiltrados() {
+      const b = palNorm(palUI.busca.trim());
+      return PAL.itens.filter((i) => (!palUI.dom || i.dom === palUI.dom) && (!palUI.ids || palUI.ids.includes(i.aula)) && (!b || b.split(/\s+/).every((p) => palNorm(i.k + ' ' + i.r).includes(p))));
+    }
+    function palChips() {
+      const chip = (d, rot) => {
+        const n = d ? PAL.itens.filter((i) => i.dom === d).length : PAL.itens.length;
+        const on = palUI.dom === d;
+        return `<button onclick="palUI.dom=${d};palUI.q=null;renderActiveMainTab()" class="px-3 py-1.5 rounded-full text-xs font-bold border ${on ? 'bg-amber-400 text-slate-950 border-amber-400' : 'bg-[#0f172a] text-slate-300 border-[#334155]'}">${rot} <span class="opacity-70">${n}</span></button>`;
+      };
+      return `<div class="flex flex-wrap gap-2">${chip(0, 'Todas')}${chip(1, '1 · Conceitos')}${chip(2, '2 · Segurança')}${chip(3, '3 · Tecnologia')}${chip(4, '4 · Cobrança')}</div>`;
+    }
+
+    function renderPalavrasView(container) {
+      if (!PAL.itens.length) { container.innerHTML = '<section class="p-6 rounded-2xl bg-[#1e293b] border border-[#334155] text-slate-300 text-sm">As palavras-chave ainda não foram carregadas neste ambiente.</section>'; return; }
+      if (!state.palQuiz) state.palQuiz = { ok: 0, n: 0 };
+      const modoBtn = (m, rot) => `<button onclick="palUI.modo='${m}';palUI.q=null;renderActiveMainTab()" class="px-4 py-2 rounded-xl text-sm font-bold border ${palUI.modo === m ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200' : 'bg-[#0f172a] border-[#334155] text-slate-300'}">${rot}</button>`;
+      container.innerHTML = `
+        <section class="animate-fade-up space-y-4">
+          <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#1e293b] to-[#0f172a] border border-[#334155]">
+            <h2 class="text-lg sm:text-xl font-extrabold text-white">🔑 Palavras-chave</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">${PAL.itens.length} gatilhos de enunciado: <b class="text-slate-200">se a questão falar isto, pense naquilo</b>. Tirados das aulas completas, mais ${PAL.macetes.length} macetes do professor nas aulas de revisão.</p>
+            <div class="flex flex-wrap gap-2 mt-3">${modoBtn('lista', '📋 Lista')}${modoBtn('quiz', '⚡ Quiz: qual serviço?')}${modoBtn('macetes', '🎓 Macetes do professor')}</div>
+          </div>
+          ${palUI.ids ? `<div class="flex flex-wrap items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/50 text-sm text-amber-200">🎯 Só as palavras-chave do tema: <b>${escHtml(palUI.tema)}</b> (${PAL.itens.filter((i) => palUI.ids.includes(i.aula)).length}) <button onclick="palUI.ids=null;palUI.q=null;renderActiveMainTab()" class="ml-auto text-xs font-bold underline">ver todas ✕</button></div>` : palChips()}
+          <div id="pal-corpo"></div>
+        </section>`;
+      if (palUI.modo === 'quiz') palQuizRender();
+      else if (palUI.modo === 'macetes') palMacetesRender();
+      else palListaRender(true);
+    }
+
+    function palListaRender(comBusca) {
+      const el = document.getElementById('pal-corpo');
+      if (!el) return;
+      if (comBusca) {
+        el.innerHTML = `<div class="flex flex-col sm:flex-row gap-2 mb-3">
+            <input type="search" value="${escHtml(palUI.busca)}" oninput="palUI.busca=this.value;palListaRender(false)" placeholder="Buscar (ex.: ddos, sem servidor, menor custo, auditoria)" class="flex-1 px-4 py-2.5 rounded-xl bg-[#0f172a] border border-[#334155] text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+            <label class="flex items-center gap-2 text-xs text-slate-300 px-2 select-none"><input type="checkbox" ${palUI.agrupar ? 'checked' : ''} onchange="palUI.agrupar=this.checked;palListaRender(false)" class="accent-amber-400"> agrupar por serviço</label>
+          </div><div id="pal-lista"></div>`;
+      }
+      const alvo = document.getElementById('pal-lista');
+      const lista = palFiltrados();
+      if (!lista.length) { alvo.innerHTML = '<p class="text-sm text-slate-400">Nada encontrado.</p>'; return; }
+      const linkAula = (i) => `<button onclick="abrirAula('${i.aula}')" class="text-[11px] font-bold text-cyan-300 hover:underline shrink-0">aula →</button>`;
+      if (palUI.agrupar) {
+        const g = new Map();
+        lista.forEach((i) => { const k = palBase(i.r) || palNorm(i.r); if (!g.has(k)) g.set(k, { r: i.r, dom: i.dom, itens: [] }); g.get(k).itens.push(i); });
+        const grupos = [...g.values()].sort((a, b) => b.itens.length - a.itens.length || a.r.localeCompare(b.r));
+        alvo.innerHTML = `<p class="text-xs text-slate-400 mb-2">${lista.length} palavras-chave em ${grupos.length} respostas.</p><div class="grid grid-cols-1 md:grid-cols-2 gap-2">` + grupos.map((x) => `
+          <div class="p-3 rounded-xl bg-[#1e293b] border border-[#334155]">
+            <div class="flex items-center justify-between gap-2"><span class="text-sm font-extrabold text-${PAL_COR[x.dom]}-300">${escHtml(x.r)}</span>${linkAula(x.itens[0])}</div>
+            <ul class="mt-1.5 space-y-1">${x.itens.map((i) => `<li class="text-xs text-slate-200 leading-snug">🔑 ${escHtml(i.k)}</li>`).join('')}</ul>
+          </div>`).join('') + '</div>';
+      } else {
+        alvo.innerHTML = `<p class="text-xs text-slate-400 mb-2">${lista.length} palavras-chave.</p><div class="rounded-2xl bg-[#1e293b] border border-[#334155] divide-y divide-[#334155]">` + lista.map((i) => `
+          <div class="flex items-start gap-3 px-3 py-2">
+            <span class="flex-1 text-sm text-slate-200 leading-snug">${escHtml(i.k)}</span>
+            <span class="text-slate-500">→</span>
+            <span class="w-2/5 text-sm font-bold text-${PAL_COR[i.dom]}-300 leading-snug">${escHtml(i.r)}</span>
+            ${linkAula(i)}
+          </div>`).join('') + '</div>';
+      }
+    }
+
+    function palMacetesRender() {
+      const el = document.getElementById('pal-corpo');
+      const lista = PAL.macetes.filter((m) => !palUI.dom || m.dom === palUI.dom);
+      el.innerHTML = lista.length ? `<div class="rounded-2xl bg-[#1e293b] border border-[#334155] divide-y divide-[#334155]">${lista.map((m) => `<div class="flex items-start gap-3 px-3 py-2.5"><span class="text-[11px] font-bold text-${PAL_COR[m.dom]}-300 shrink-0 mt-0.5">D${m.dom}</span><span class="text-sm text-slate-200 leading-snug">🎓 ${escHtml(m.m)}</span></div>`).join('')}</div>` : '<p class="text-sm text-slate-400">Sem macetes para este domínio.</p>';
+    }
+
+    function palNovaPergunta() {
+      const pool = PAL.itens.filter((i) => (!palUI.dom || i.dom === palUI.dom) && (!palUI.ids || palUI.ids.includes(i.aula)));
+      const item = pool[Math.floor(Math.random() * pool.length)];
+      const certa = palBase(item.r);
+      // distratores do mesmo domínio (mais parecidos com o que a prova faz); se faltar, completa com os outros
+      const mesmoDom = shuffleArray(PAL.itens.filter((i) => i.dom === item.dom && palBase(i.r) !== certa && i.aula !== item.aula));
+      const outros = mesmoDom.concat(shuffleArray(PAL.itens.filter((i) => i.dom !== item.dom && palBase(i.r) !== certa)));
+      const ops = [item.r], usados = new Set([certa]);
+      for (const o of outros) { const b = palBase(o.r); if (!usados.has(b)) { usados.add(b); ops.push(o.r); } if (ops.length === 4) break; }
+      palUI.q = { item, ops: shuffleArray(ops) };
+      palUI.resp = null;
+    }
+    function palQuizRender() {
+      const el = document.getElementById('pal-corpo');
+      if (!palUI.q) palNovaPergunta();
+      const { item, ops } = palUI.q, sq = state.palQuiz;
+      const pct = sq.n ? Math.round((sq.ok / sq.n) * 100) : 0;
+      el.innerHTML = `<div class="max-w-2xl p-4 sm:p-5 rounded-2xl bg-[#1e293b] border border-[#334155] space-y-4">
+          <div class="flex items-center justify-between text-xs text-slate-400"><span>Domínio ${item.dom}</span><span>Acertos: <b class="text-emerald-300">${sq.ok}</b> de ${sq.n} (${pct}%)</span></div>
+          <div><div class="text-xs font-bold text-slate-400 uppercase mb-1">O enunciado fala:</div><div class="text-lg font-extrabold text-white leading-snug">🔑 ${escHtml(item.k)}</div></div>
+          <div class="text-xs font-bold text-slate-400 uppercase">Em que você deve pensar?</div>
+          <div class="grid gap-2">${ops.map((o, i) => {
+            let cls = 'bg-[#0f172a] border-[#334155] text-slate-200 hover:border-slate-500';
+            if (palUI.resp !== null) { if (o === item.r) cls = 'bg-emerald-500/15 border-emerald-400 text-emerald-200'; else if (i === palUI.resp) cls = 'bg-rose-500/15 border-rose-400 text-rose-200'; else cls = 'bg-[#0f172a] border-[#334155] text-slate-500'; }
+            return `<button ${palUI.resp === null ? `onclick="palResponde(${i})"` : 'disabled'} class="text-left px-4 py-2.5 rounded-xl border text-sm font-bold ${cls}">${escHtml(o)}</button>`;
+          }).join('')}</div>
+          ${palUI.resp !== null ? `<div class="flex flex-wrap items-center gap-2"><button onclick="palUI.q=null;palQuizRender()" class="px-4 py-2 rounded-xl text-sm font-extrabold bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950">Próxima →</button><button onclick="abrirAula('${item.aula}')" class="text-xs font-bold text-cyan-300 hover:underline">Ver a aula</button></div>` : ''}
+        </div>`;
+    }
+    function palResponde(i) {
+      const { item, ops } = palUI.q;
+      palUI.resp = i;
+      state.palQuiz.n++;
+      histRegistraQuiz(ops[i] === item.r);
+      if (ops[i] === item.r) { state.palQuiz.ok++; state.xp += 2; playSound('correct'); } else playSound('wrong');
+      saveState();
+      palQuizRender();
+    }

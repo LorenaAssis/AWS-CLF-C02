@@ -1,0 +1,5 @@
+# dados dos usuários ficam fora da pasta, mas se alguém apontar CQ_DADOS para cá:
+dados-usuarios/
+node_modules/
+.env
+*.log

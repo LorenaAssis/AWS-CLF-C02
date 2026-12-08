@@ -1,0 +1,413 @@
+
+    // =========================================================================
+    // SIMULADOS: banco unificado (site + simulados da Lorena + Cloud Quest), várias respostas,
+    // painel "onde melhorar" por assunto, caderno de erros, pausar e continuar
+    // =========================================================================
+    const SIMS = window.QUEST_SIMS || [];
+    const ASS = Object.fromEntries((window.QUEST_ASSUNTOS || []).map((a) => [a.k, a]));
+    const DOMN = { 1: 'Conceitos', 2: 'Segurança', 3: 'Tecnologia', 4: 'Cobrança' };
+    const DOMP = { 1: '24%', 2: '30%', 3: '34%', 4: '12%' };
+    const BYID = {};
+    SIMS.forEach((s) => s.questions.forEach((q) => { if (!BYID[q.id]) BYID[q.id] = q; }));
+    const ALLQ = Object.values(BYID);
+    let simCfg = { mode: 'treino' };
+
+    function simInit() {
+      if (!state.simQ) state.simQ = {};
+      if (!state.simGuess) state.simGuess = {};
+      if (!state.simHist) state.simHist = [];
+      if (state.simAtual === undefined) state.simAtual = null;
+    }
+    const simSetEq = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+    const simCerta = (q, sel) => !!sel && sel.length > 0 && simSetEq(q.a, sel);
+    const simPct = (x) => (x.n ? Math.round((x.ok / x.n) * 100) : 0);
+    const simCor = (p) => (p >= 75 ? 'bg-emerald-400' : p >= 60 ? 'bg-amber-400' : 'bg-rose-400');
+    const simTempo = (n) => Math.max(300, Math.round((5400 * n) / 65));
+
+    // ---- estatísticas (usa o último resultado de cada questão) ----
+    function simStats() {
+      simInit();
+      const porA = {}, porD = {};
+      let vistas = 0, certas = 0, chutadas = 0;
+      ALLQ.forEach((q) => {
+        const r = state.simQ[q.id];
+        if (r === undefined) return;
+        vistas++;
+        const ok = r === 1;
+        if (ok) certas++;
+        if (ok && state.simGuess[q.id]) chutadas++;
+        (porA[q.s] = porA[q.s] || { ok: 0, n: 0 }).n++;
+        (porD[q.d] = porD[q.d] || { ok: 0, n: 0 }).n++;
+        if (ok) { porA[q.s].ok++; porD[q.d].ok++; }
+      });
+      return { porA, porD, vistas, certas, chutadas };
+    }
+
+    // ---- montagem de baralhos ----
+    function simPrioridade(q) {
+      const r = state.simQ[q.id];
+      if (r === 0) return 0;                       // errou na última vez
+      if (r === undefined) return q.x ? 0.5 : 1;   // nunca respondeu (errou no ano passado vem antes)
+      return state.simGuess[q.id] ? 2 : 3;         // acertou chutando / acertou com segurança
+    }
+    function simEscolhe(lista, n) {
+      const arr = shuffleArray(lista).map((q) => ({ q, p: simPrioridade(q) }));
+      arr.sort((a, b) => a.p - b.p);
+      return shuffleArray(arr.slice(0, n).map((x) => x.q));
+    }
+    function simDeckAssunto(k, n) { return simEscolhe(ALLQ.filter((q) => q.s === k), n); }
+    function simDeckFracos(n) {
+      const st = simStats(), ks = Object.keys(ASS);
+      const rank = ks.map((k) => { const x = st.porA[k]; return { k, p: x && x.n >= 2 ? x.ok / x.n : 0.5 }; }).sort((a, b) => a.p - b.p).slice(0, 3).map((x) => x.k);
+      return simEscolhe(ALLQ.filter((q) => rank.includes(q.s)), n);
+    }
+    function simDeckMisto(n) {
+      const pesos = { 1: 0.24, 2: 0.3, 3: 0.34, 4: 0.12 };
+      let out = [];
+      [1, 2, 3, 4].forEach((d) => { out = out.concat(simEscolhe(ALLQ.filter((q) => q.d === d), Math.round(n * pesos[d]))); });
+      return shuffleArray(out).slice(0, n);
+    }
+    function simDeckErros() { return shuffleArray(ALLQ.filter((q) => state.simQ[q.id] === 0)); }
+
+    // ---- ciclo de uma tentativa ----
+    function simStart(deck, titulo, simId, modo) {
+      simInit();
+      if (!deck.length) { showToast('Nenhuma questão para este treino ainda.', 'amber'); return; }
+      if (examState.timerInterval) { clearInterval(examState.timerInterval); examState.timerInterval = null; }
+      examState = { active: true, finished: false, mode: modo || simCfg.mode, questions: deck, userAnswers: {}, checked: {}, flags: {}, guess: {}, currentIndex: 0, secondsRemaining: simTempo(deck.length), timerInterval: null, reviewFilter: 'all', titulo, simId: simId || null };
+      simSalvar();
+      simLigaRelogio();
+      renderExamView(document.getElementById('app-main'));
+    }
+    function startExam(customQuestions, forcedMode) { simStart(customQuestions || simDeckMisto(10), 'Misto rápido', null, forcedMode); }
+    function simLigaRelogio() {
+      if (examState.timerInterval) clearInterval(examState.timerInterval);
+      examState.timerInterval = null;
+      if (examState.mode !== 'prova' || !examState.active) return;
+      examState.timerInterval = setInterval(() => {
+        examState.secondsRemaining--;
+        const el = document.getElementById('exam-timer-display');
+        if (el) { el.textContent = simFmt(examState.secondsRemaining); if (examState.secondsRemaining <= 60) el.classList.add('text-rose-400', 'animate-pulse'); }
+        if (examState.secondsRemaining % 10 === 0) simSalvar();
+        if (examState.secondsRemaining <= 0) finishExam();
+      }, 1000);
+    }
+    function simFmt(sec) {
+      const s = Math.max(0, sec), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+      return (h ? h + ':' : '') + String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+    }
+    function simSalvar() {
+      simInit();
+      if (!examState.active) { state.simAtual = null; saveState(); return; }
+      state.simAtual = { titulo: examState.titulo, simId: examState.simId, mode: examState.mode, ids: examState.questions.map((q) => q.id), ans: examState.userAnswers, checked: examState.checked, flags: examState.flags, guess: examState.guess, idx: examState.currentIndex, sec: examState.secondsRemaining };
+      saveState();
+    }
+    function simRetomar() {
+      const a = state.simAtual;
+      if (!a) return;
+      const qs = a.ids.map((id) => BYID[id]).filter(Boolean);
+      if (!qs.length) { state.simAtual = null; saveState(); renderExamView(document.getElementById('app-main')); return; }
+      examState = { active: true, finished: false, mode: a.mode, questions: qs, userAnswers: a.ans || {}, checked: a.checked || {}, flags: a.flags || {}, guess: a.guess || {}, currentIndex: Math.min(a.idx || 0, qs.length - 1), secondsRemaining: a.sec, timerInterval: null, reviewFilter: 'all', titulo: a.titulo, simId: a.simId };
+      simLigaRelogio();
+      renderExamView(document.getElementById('app-main'));
+    }
+    function simPausar() {
+      simSalvar();
+      if (examState.timerInterval) { clearInterval(examState.timerInterval); examState.timerInterval = null; }
+      examState.active = false;
+      renderExamView(document.getElementById('app-main'));
+    }
+    function simDescartar() {
+      openConfirmModal('Descartar a tentativa em andamento?', 'O que você respondeu nela será perdido.', 'Descartar', () => { state.simAtual = null; saveState(); renderExamView(document.getElementById('app-main')); });
+    }
+    function setExamMode(m) { simCfg.mode = m; renderExamView(document.getElementById('app-main')); }
+    function setExamSize() {}
+    function retryWrongQuestions() { simStart(simDeckErros(), 'Caderno de erros', null, 'treino'); }
+
+    function selectExamAnswer(o) {
+      const i = examState.currentIndex, q = examState.questions[i];
+      if (!examState.active || !q || o >= q.o.length) return;
+      const treino = examState.mode === 'treino';
+      if (treino && examState.checked[i]) return;
+      let sel = examState.userAnswers[i] ? examState.userAnswers[i].slice() : [];
+      if (q.m) {
+        sel = sel.includes(o) ? sel.filter((x) => x !== o) : sel.concat(o);
+        if (sel.length > q.a.length) sel = sel.slice(-q.a.length);
+        examState.userAnswers[i] = sel;
+      } else {
+        examState.userAnswers[i] = [o];
+        if (treino) { examState.checked[i] = true; playSound(simCerta(q, [o]) ? 'correct' : 'wrong'); } else playSound('flip');
+      }
+      simSalvar();
+      renderExamView(document.getElementById('app-main'));
+    }
+    function simVerificar() {
+      const i = examState.currentIndex, q = examState.questions[i];
+      const sel = examState.userAnswers[i] || [];
+      if (sel.length < q.a.length) { showToast(`Escolha ${q.a.length} alternativas.`, 'amber'); return; }
+      examState.checked[i] = true;
+      playSound(simCerta(q, sel) ? 'correct' : 'wrong');
+      simSalvar();
+      renderExamView(document.getElementById('app-main'));
+    }
+    function simMarcar(k) {
+      const i = examState.currentIndex;
+      examState[k][i] = !examState[k][i];
+      simSalvar();
+      renderExamView(document.getElementById('app-main'));
+    }
+    function goToExamQuestion(i) {
+      if (i < 0 || i >= examState.questions.length) return;
+      examState.currentIndex = i;
+      simSalvar();
+      renderExamView(document.getElementById('app-main'));
+      window.scrollTo(0, 0);
+    }
+    function requestFinishExam() {
+      const total = examState.questions.length;
+      const resp = examState.questions.filter((q, i) => (examState.userAnswers[i] || []).length).length;
+      const marc = Object.values(examState.flags).filter(Boolean).length;
+      if (resp < total) {
+        openConfirmModal('Finalizar agora?', `Você respondeu ${resp} de ${total}.${marc ? ` ${marc} marcada(s) para revisar.` : ''} As que ficarem em branco contam como erradas.`, 'Finalizar e ver nota', () => finishExam());
+      } else finishExam();
+    }
+    function finishExam() {
+      if (!examState.active) return;
+      if (examState.timerInterval) { clearInterval(examState.timerInterval); examState.timerInterval = null; }
+      simInit();
+      examState.active = false; examState.finished = true;
+      let ok = 0;
+      const missed = [];
+      examState.questions.forEach((q, i) => {
+        const certa = simCerta(q, examState.userAnswers[i]);
+        if ((examState.userAnswers[i] || []).length) { state.simQ[q.id] = certa ? 1 : 0; if (!certa) { if (!state.simErr) state.simErr = {}; state.simErr[q.id] = (state.simErr[q.id] || 0) + 1; } }   // em branco não entra no painel
+        if (examState.guess[i]) state.simGuess[q.id] = 1; else delete state.simGuess[q.id];
+        if (certa) ok++; else missed.push(q.id);
+      });
+      const n = examState.questions.length, pct = n ? ok / n : 0, nota = Math.round(100 + pct * 900);
+      state.simHist.push({ simId: examState.simId, titulo: examState.titulo, data: new Date().toISOString(), pct: Math.round(pct * 100), ok, n, mode: examState.mode, nota });
+      state.simHist = state.simHist.slice(-80);
+      if (typeof trilhaAposDesafio === 'function') trilhaAposDesafio(examState.titulo, ok, n);
+      state.wrongQuestionIds = missed;
+      state.lastExamResult = { scaledScore: nota, correctCount: ok, totalCount: n, passed: nota >= 700 };
+      state.simAtual = null;
+      addXP(Math.max(10, ok * 10), `Simulado finalizado (${nota} pts)`);
+      if (nota >= 700) { playSound('levelup'); triggerConfettiBurst(); }
+      saveState();
+      renderExamView(document.getElementById('app-main'));
+      window.scrollTo(0, 0);
+    }
+    function resetExamToLobby() {
+      if (examState.timerInterval) { clearInterval(examState.timerInterval); examState.timerInterval = null; }
+      examState.active = false; examState.finished = false;
+      renderExamView(document.getElementById('app-main'));
+    }
+    function setExamReviewFilter(f) { examState.reviewFilter = f; renderExamView(document.getElementById('app-main')); }
+    function simRefazer() { simStart(examState.questions.slice(), examState.titulo, examState.simId, examState.mode); }
+    function simIniciaSet(id, modo) {
+      const s = SIMS.find((x) => x.id === id);
+      if (!s) return;
+      simStart(shuffleArray(s.questions), s.titulo, id, modo || simCfg.mode);
+    }
+    function simTreinoAssunto(k, n) { simStart(simDeckAssunto(k, n || 10), 'Assunto: ' + ASS[k].nome, null, 'treino'); }
+    function simPainel(porA, vazio) {
+      const ks = Object.keys(ASS).filter((k) => porA[k] && porA[k].n).sort((a, b) => porA[a].ok / porA[a].n - porA[b].ok / porA[b].n);
+      if (!ks.length) return `<p class="text-sm text-slate-400">${vazio}</p>`;
+      return ks.map((k) => {
+        const x = porA[k], p = simPct(x);
+        return `<div class="space-y-1"><div class="flex items-center justify-between gap-2 text-xs sm:text-sm"><span class="font-bold text-slate-200">${ASS[k].nome}</span><span class="flex items-center gap-2"><span class="font-mono font-bold ${p >= 75 ? 'text-emerald-400' : p >= 60 ? 'text-amber-300' : 'text-rose-300'}">${x.ok}/${x.n} · ${p}%</span><button onclick="simTreinoAssunto('${k}',10)" class="px-2 py-0.5 rounded-md bg-[#0f172a] border border-[#334155] hover:border-amber-400 text-[11px] font-bold text-slate-300">Treinar</button></span></div><div class="h-2.5 bg-[#0f172a] rounded-full overflow-hidden border border-[#334155]"><div class="h-full ${simCor(p)} rounded-full" style="width:${p}%"></div></div></div>`;
+      }).join('');
+    }
+
+    // ---- telas ----
+    function renderExamView(container) {
+      simInit();
+      if (examState.active) {
+        if (examState.mode === 'prova' && !examState.timerInterval) simLigaRelogio();
+        return simTelaPergunta(container);
+      }
+      if (examState.finished) return simTelaResultado(container);
+      return simTelaInicio(container);
+    }
+
+    function simTelaPergunta(container) {
+      const i = examState.currentIndex, total = examState.questions.length, q = examState.questions[i];
+      const sel = examState.userAnswers[i] || [], treino = examState.mode === 'treino', checked = !!examState.checked[i];
+      const certa = simCerta(q, sel);
+      container.innerHTML = `
+      <div class="animate-fade-up max-w-4xl mx-auto space-y-5">
+        <div class="bg-[#1e293b] border border-[#334155] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-md">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="px-3 py-1 rounded-lg font-mono text-xs font-extrabold ${treino ? 'bg-cyan-500/20 border border-cyan-500/40 text-cyan-300' : 'bg-amber-500/20 border border-amber-500/40 text-amber-300'}">${treino ? '🎯 TREINO' : '⏱️ PROVA'}</span>
+            <span class="text-sm font-bold text-white">Questão <span class="text-amber-400">${i + 1}</span> de ${total}</span>
+            <span class="px-2.5 py-0.5 rounded-md bg-[#0f172a] text-xs text-slate-400 border border-[#334155] truncate max-w-[16rem]">${esc2(examState.titulo)}</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            ${!treino ? `<div class="px-3 py-1.5 rounded-xl bg-[#0f172a] border border-[#334155] font-mono text-sm font-bold text-amber-300">⏳ <span id="exam-timer-display">${simFmt(examState.secondsRemaining)}</span></div>` : ''}
+            <button onclick="simPausar()" class="px-3 py-2 rounded-xl bg-[#0f172a] border border-[#334155] text-xs font-bold text-slate-300 hover:border-slate-500">⏸ Pausar</button>
+            <button onclick="requestFinishExam()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs sm:text-sm font-extrabold text-white shadow-md">Finalizar</button>
+          </div>
+        </div>
+        <div class="bg-[#1e293b]/70 border border-[#334155] rounded-2xl p-3 flex flex-wrap gap-1.5 justify-center">
+          ${examState.questions.map((it, k) => {
+            const a = examState.userAnswers[k] || [];
+            let cls = 'bg-[#0f172a] border-[#334155] text-slate-400 hover:border-slate-500';
+            if (k === i) cls = 'bg-amber-500 text-slate-950 border-amber-400 font-black scale-105';
+            else if (a.length) cls = treino && examState.checked[k] ? (simCerta(it, a) ? 'bg-emerald-500/25 border-emerald-500 text-emerald-300 font-bold' : 'bg-rose-500/25 border-rose-500 text-rose-300 font-bold') : 'bg-cyan-500/25 border-cyan-500 text-cyan-300 font-bold';
+            return `<button onclick="goToExamQuestion(${k})" class="w-8 h-8 rounded-lg border text-xs font-mono transition ${cls} ${examState.flags[k] ? 'ring-2 ring-amber-400' : ''}">${k + 1}</button>`;
+          }).join('')}
+        </div>
+        <div class="bg-[#1e293b] border border-[#334155] rounded-2xl p-5 sm:p-8 shadow-xl space-y-5">
+          <div class="flex flex-wrap gap-2">
+            ${treino ? `<span class="px-2.5 py-0.5 rounded-md bg-cyan-500/10 border border-cyan-500/30 text-[11px] font-bold text-cyan-300">${ASS[q.s] ? ASS[q.s].nome : ''}</span>` : ''}
+            ${q.x ? `<span class="px-2.5 py-0.5 rounded-md bg-rose-500/10 border border-rose-500/40 text-[11px] font-bold text-rose-300">Você errou esta no ano passado</span>` : ''}
+            ${state.simQ[q.id] === 0 ? `<span class="px-2.5 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/40 text-[11px] font-bold text-amber-300">Errou na última vez</span>` : ''}
+          </div>
+          <p class="text-base sm:text-xl font-bold text-white leading-relaxed">${q.q}</p>
+          ${q.m ? `<p class="text-xs font-bold text-amber-300">Escolha ${q.a.length} alternativas.</p>` : ''}
+          <div class="space-y-3">
+            ${q.o.map((opt, k) => {
+              const marcado = sel.includes(k), letra = String.fromCharCode(65 + k);
+              let btn = 'bg-[#0f172a] border-[#334155] text-slate-200 hover:border-amber-400 hover:bg-slate-900 cursor-pointer', badge = 'bg-[#1e293b] border-[#334155] text-slate-300';
+              if (treino && checked) {
+                if (q.a.includes(k)) { btn = 'bg-emerald-950/50 border-emerald-500 text-emerald-100 font-bold'; badge = 'bg-emerald-500 text-slate-950 border-emerald-400'; }
+                else if (marcado) { btn = 'bg-rose-950/50 border-rose-500 text-rose-200'; badge = 'bg-rose-500 text-white border-rose-400'; }
+                else btn = 'bg-[#0f172a]/50 border-[#334155]/50 text-slate-500';
+              } else if (marcado) { btn = 'bg-cyan-950/50 border-cyan-400 text-white font-semibold'; badge = 'bg-cyan-400 text-slate-950 border-cyan-300'; }
+              return `<button ${treino && checked ? 'disabled' : ''} onclick="selectExamAnswer(${k})" class="w-full text-left p-3.5 sm:p-4 rounded-xl border ${btn} transition flex items-center gap-3.5 text-sm sm:text-base"><span class="w-8 h-8 ${q.m ? 'rounded-md' : 'rounded-lg'} border ${badge} flex items-center justify-center font-mono font-extrabold text-xs shrink-0">${letra}</span><span class="leading-snug">${opt}</span></button>`;
+            }).join('')}
+          </div>
+          ${treino && q.m && !checked ? `<button onclick="simVerificar()" class="px-5 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-sm">Verificar resposta</button>` : ''}
+          ${treino && checked ? `<div class="p-4 rounded-2xl ${certa ? 'bg-emerald-500/15 border border-emerald-500/40 text-emerald-200' : 'bg-amber-500/15 border border-amber-500/40 text-amber-200'} text-xs sm:text-sm leading-relaxed animate-fade-up"><span class="font-extrabold block mb-1">${certa ? '✅ Certo!' : '❌ Errado. Certa: ' + q.a.map((k) => String.fromCharCode(65 + k)).join(' e ')}</span>${q.e || 'Sem explicação neste item.'}</div>` : ''}
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button onclick="simMarcar('flags')" class="px-3 py-1.5 rounded-lg border text-xs font-bold ${examState.flags[i] ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-[#0f172a] border-[#334155] text-slate-300 hover:border-amber-400'}">🚩 ${examState.flags[i] ? 'Marcada para revisar' : 'Marcar para revisar'}</button>
+            <button onclick="simMarcar('guess')" class="px-3 py-1.5 rounded-lg border text-xs font-bold ${examState.guess[i] ? 'bg-violet-500 text-white border-violet-400' : 'bg-[#0f172a] border-[#334155] text-slate-300 hover:border-violet-400'}">🎲 ${examState.guess[i] ? 'Marquei que chutei' : 'Chutei'}</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <button ${i === 0 ? 'disabled' : ''} onclick="goToExamQuestion(${i - 1})" class="px-5 py-3 rounded-xl bg-[#1e293b] hover:bg-slate-700 disabled:opacity-40 border border-[#334155] text-sm font-bold text-slate-200">← Anterior</button>
+          <span class="hidden sm:inline text-xs text-slate-500 font-mono">Atalhos: [A-D] responder • [Enter] avançar</span>
+          ${i < total - 1 ? `<button onclick="goToExamQuestion(${i + 1})" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20">Próxima →</button>` : `<button onclick="requestFinishExam()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-extrabold text-sm shadow-lg">Concluir 🏆</button>`}
+        </div>
+      </div>`;
+    }
+    function esc2(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+    function simTelaResultado(container) {
+      const qs = examState.questions, total = qs.length;
+      const dom = {}, ass = {};
+      let ok = 0;
+      const itens = qs.map((q, i) => {
+        const sel = examState.userAnswers[i] || [], certa = simCerta(q, sel);
+        (dom[q.d] = dom[q.d] || { ok: 0, n: 0 }).n++;
+        (ass[q.s] = ass[q.s] || { ok: 0, n: 0 }).n++;
+        if (certa) { ok++; dom[q.d].ok++; ass[q.s].ok++; }
+        return { q, i, sel, certa };
+      });
+      const pct = total ? ok / total : 0, nota = Math.round(100 + pct * 900), passou = nota >= 700;
+      const f = examState.reviewFilter;
+      const lista = itens.filter((x) => f === 'all' || (f === 'wrong' && !x.certa) || (f === 'correct' && x.certa) || (f === 'flag' && examState.flags[x.i]) || (f === 'guess' && examState.guess[x.i]));
+      const erradas = itens.filter((x) => !x.certa).length, chut = Object.values(examState.guess).filter(Boolean).length, marc = Object.values(examState.flags).filter(Boolean).length;
+      const btn = (k, l, cor) => `<button onclick="setExamReviewFilter('${k}')" class="px-3 py-1.5 rounded-lg text-xs font-bold border ${f === k ? cor : 'bg-[#1e293b] text-slate-300 border-[#334155]'}">${l}</button>`;
+      container.innerHTML = `
+      <div class="animate-fade-up max-w-4xl mx-auto space-y-6">
+        <div class="bg-gradient-to-br from-[#1e293b] to-slate-900 border-2 ${passou ? 'border-emerald-500/70' : 'border-amber-500/70'} rounded-3xl p-6 sm:p-8 text-center shadow-2xl space-y-4">
+          <span class="inline-block px-4 py-1 rounded-full text-xs font-mono font-extrabold ${passou ? 'bg-emerald-500/20 border border-emerald-500/50 text-emerald-300' : 'bg-amber-500/20 border border-amber-500/50 text-amber-300'}">${passou ? '🎉 ACIMA DO CORTE (700)' : '💪 ABAIXO DO CORTE (700)'}</span>
+          <div class="text-xs text-slate-400">${esc2(examState.titulo)}</div>
+          <div><div class="text-5xl sm:text-6xl font-black font-mono ${passou ? 'text-emerald-400' : 'text-amber-400'}">${nota}</div>
+          <p class="text-sm text-slate-300 mt-2">Você acertou <strong class="text-white">${ok} de ${total}</strong> (${Math.round(pct * 100)}%). Nota estimada na escala 100 a 1000.</p></div>
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+            ${erradas ? `<button onclick="simStart(simDeckErrosDaTela(),'Erros deste simulado',null,'treino')" class="px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold text-sm shadow-lg">🔁 Refazer só as erradas (${erradas})</button>` : ''}
+            <button onclick="simRefazer()" class="px-5 py-3 rounded-xl bg-[#0f172a] hover:bg-slate-800 border border-[#334155] text-sm font-bold text-slate-200">Refazer este</button>
+            <button onclick="resetExamToLobby()" class="px-5 py-3 rounded-xl bg-[#0f172a] hover:bg-slate-800 border border-[#334155] text-sm font-bold text-slate-200">Voltar ao início</button>
+          </div>
+        </div>
+        <div class="bg-[#1e293b] border border-[#334155] rounded-2xl p-5 sm:p-6 space-y-4">
+          <h3 class="text-base sm:text-lg font-extrabold text-white">📊 Por domínio oficial</h3>
+          ${[1, 2, 3, 4].filter((d) => dom[d]).map((d) => { const p = simPct(dom[d]); return `<div class="space-y-1"><div class="flex justify-between text-xs sm:text-sm"><span class="font-bold text-slate-200">${DOMN[d]} <span class="text-slate-500 font-mono text-xs">(peso ${DOMP[d]})</span></span><span class="font-mono font-bold ${p >= 70 ? 'text-emerald-400' : 'text-amber-300'}">${dom[d].ok}/${dom[d].n} (${p}%)</span></div><div class="h-3 bg-[#0f172a] rounded-full overflow-hidden border border-[#334155]"><div class="h-full ${simCor(p)} rounded-full" style="width:${p}%"></div></div></div>`; }).join('')}
+        </div>
+        <div class="bg-[#1e293b] border border-[#334155] rounded-2xl p-5 sm:p-6 space-y-3.5">
+          <h3 class="text-base sm:text-lg font-extrabold text-white">🎯 Por assunto: onde melhorar</h3>
+          <p class="text-xs text-slate-400">Do mais fraco para o mais forte. Toque em "Treinar" para praticar o assunto.</p>
+          ${simPainel(ass, '')}
+        </div>
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-base sm:text-lg font-extrabold text-white">📝 Revisão</h3>
+            <div class="flex flex-wrap gap-1.5">${btn('all', `Todas (${total})`, 'bg-cyan-500 text-slate-950 border-cyan-400')}${btn('wrong', `Erradas (${erradas})`, 'bg-rose-500 text-white border-rose-400')}${btn('correct', `Certas (${ok})`, 'bg-emerald-500 text-slate-950 border-emerald-400')}${marc ? btn('flag', `🚩 (${marc})`, 'bg-amber-500 text-slate-950 border-amber-400') : ''}${chut ? btn('guess', `🎲 (${chut})`, 'bg-violet-500 text-white border-violet-400') : ''}</div></div>
+          ${lista.map(({ q, i, sel, certa }) => `
+          <div class="p-4 sm:p-5 rounded-2xl bg-[#1e293b] border ${certa ? 'border-emerald-500/40' : 'border-rose-500/40'} space-y-3">
+            <div class="text-xs font-mono font-bold ${certa ? 'text-emerald-400' : 'text-rose-400'}">${certa ? '✓ ACERTOU' : sel.length ? '✕ ERROU' : '✕ EM BRANCO'} • Questão ${i + 1} • ${ASS[q.s] ? ASS[q.s].nome : ''}${examState.guess[i] ? ' • 🎲 chutei' : ''}${q.x ? ' • errou no ano passado' : ''}</div>
+            <p class="text-sm sm:text-base font-bold text-white">${q.q}</p>
+            <div class="space-y-1.5">${q.o.map((o, k) => { const c = q.a.includes(k), s = sel.includes(k); return `<div class="text-xs sm:text-sm px-3 py-2 rounded-lg border ${c ? 'border-emerald-500/60 bg-emerald-950/40 text-emerald-200' : s ? 'border-rose-500/60 bg-rose-950/40 text-rose-200' : 'border-[#334155] text-slate-400'}"><b class="font-mono">${String.fromCharCode(65 + k)}</b> ${o}${c ? ' <b>(correta)</b>' : s ? ' <b>(sua resposta)</b>' : ''}</div>`; }).join('')}</div>
+            <div class="p-3 rounded-xl bg-[#0f172a] border border-[#334155] text-xs text-slate-300">💡 ${q.e || 'Sem explicação neste item.'}</div>
+          </div>`).join('') || '<p class="text-sm text-slate-400">Nenhuma questão neste filtro.</p>'}
+        </div>
+      </div>`;
+    }
+    function simDeckErrosDaTela() { return examState.questions.filter((q, i) => !simCerta(q, examState.userAnswers[i])); }
+
+    function simTelaInicio(container) {
+      const st = simStats(), a = state.simAtual, modo = simCfg.mode;
+      const meus = SIMS.filter((s) => s.grupo === 'meus'), site = SIMS.filter((s) => s.grupo === 'site'), erros = SIMS.find((s) => s.grupo === 'erros');
+      const caderno = ALLQ.filter((q) => state.simQ[q.id] === 0).length;
+      const fraco = Object.keys(ASS).map((k) => ({ k, x: st.porA[k] })).filter((o) => o.x && o.x.n >= 3 && o.x.ok / o.x.n < 0.75).sort((p, q) => p.x.ok / p.x.n - q.x.ok / q.x.n).slice(0, 3);
+      const melhor = (id) => { const h = state.simHist.filter((x) => x.simId === id); return h.length ? { n: h.length, best: Math.max(...h.map((x) => x.pct)), last: h[h.length - 1].pct } : null; };
+      const feitos = meus.filter((s) => melhor(s.id)).length;
+      const linha = (s) => {
+        const m = melhor(s.id), er = s.questions.filter((q) => q.x).length;
+        return `<div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-[#0f172a] border border-[#334155]">
+          <div class="min-w-0"><div class="text-sm font-bold text-white truncate">${esc2(s.titulo)}</div>
+          <div class="text-[11px] text-slate-400">${s.questions.length} questões${s.nota ? ' · nota ' + s.nota : ''}${er ? ' · errou ' + er + ' antes' : ''} · ${m ? `refeito ${m.n}x · última ${m.last}% · melhor ${m.best}%` : 'ainda não feito'}</div></div>
+          <button onclick="simIniciaSet('${s.id}')" class="px-4 py-2 rounded-lg ${m ? 'bg-[#1e293b] border border-[#334155] text-slate-200' : 'bg-amber-500 text-slate-950'} hover:brightness-110 text-xs font-extrabold">${m ? 'Refazer' : 'Fazer'}</button></div>`;
+      };
+      const card = (t, d, onclick, cor) => `<button onclick="${onclick}" class="p-4 rounded-2xl border-2 ${cor} text-left bg-[#0f172a] hover:brightness-125 transition"><div class="font-extrabold text-sm text-white">${t}</div><div class="text-xs text-slate-400 mt-1">${d}</div></button>`;
+      container.innerHTML = `
+      <div class="animate-fade-up max-w-3xl mx-auto space-y-6">
+        <div class="bg-[#1e293b] border border-[#334155] rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+          <div class="space-y-1.5">
+            <span class="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono text-xs font-bold">SIMULADOS • ${ALLQ.length} QUESTÕES</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-white">Treine e veja onde melhorar</h2>
+            <p class="text-sm text-slate-400">Cada questão que você responde atualiza o painel abaixo. Questões que você errou voltam primeiro nos treinos.</p>
+          </div>
+          ${a ? `<div class="p-4 rounded-2xl bg-cyan-950/30 border-2 border-cyan-500/50 flex flex-wrap items-center justify-between gap-3"><div><div class="text-sm font-extrabold text-white">Tentativa em andamento</div><div class="text-xs text-slate-400">${esc2(a.titulo)} · ${Object.keys(a.ans || {}).length} de ${a.ids.length} respondidas${a.mode === 'prova' ? ' · restam ' + simFmt(a.sec) : ''}</div></div><div class="flex gap-2"><button onclick="simRetomar()" class="px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-sm">Continuar</button><button onclick="simDescartar()" class="px-3 py-2 rounded-xl bg-[#0f172a] border border-[#334155] text-xs font-bold text-slate-300">Descartar</button></div></div>` : ''}
+          <div class="space-y-2.5"><label class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Modo</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button onclick="setExamMode('treino')" class="p-4 rounded-2xl border-2 text-left transition ${modo === 'treino' ? 'bg-cyan-950/30 border-cyan-400' : 'bg-[#0f172a] border-[#334155] hover:border-slate-500'}"><div class="font-extrabold text-base text-white">🎯 Treino <span class="text-xs font-mono text-cyan-300">sem relógio</span></div><p class="text-xs text-slate-400 mt-1">Mostra se acertou e explica na hora.</p></button>
+              <button onclick="setExamMode('prova')" class="p-4 rounded-2xl border-2 text-left transition ${modo === 'prova' ? 'bg-amber-950/30 border-amber-400' : 'bg-[#0f172a] border-[#334155] hover:border-slate-500'}"><div class="font-extrabold text-base text-white">⏱️ Prova <span class="text-xs font-mono text-amber-300">90 min / 65</span></div><p class="text-xs text-slate-400 mt-1">Relógio proporcional e gabarito só no fim.</p></button>
+            </div></div>
+        </div>
+
+        <div class="bg-[#1e293b] border border-[#334155] rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-base sm:text-lg font-extrabold text-white">📊 Onde preciso melhorar</h3><span class="text-xs font-mono text-slate-400">${st.vistas} de ${ALLQ.length} respondidas${st.chutadas ? ' · ' + st.chutadas + ' acertos chutados 🎲' : ''}</span></div>
+          ${simPainel(st.porA, 'Faça um simulado ou um treino e aqui aparece a sua % por assunto, do mais fraco para o mais forte.')}
+          ${fraco.length ? `<p class="text-xs text-slate-300">Priorize: <b class="text-amber-300">${fraco.map((o) => ASS[o.k].nome).join('</b>, <b class="text-amber-300">')}</b>.</p>` : ''}
+        </div>
+
+        <div class="bg-[#1e293b] border border-[#334155] rounded-2xl p-5 sm:p-6 space-y-3">
+          <h3 class="text-base sm:text-lg font-extrabold text-white">⚡ Treinar agora</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${card('🎯 Meus pontos fracos (20)', 'Questões dos 3 assuntos mais fracos, erradas primeiro.', 'simStart(simDeckFracos(20),\'Pontos fracos\',null,simCfg.mode)', 'border-rose-500/50')}
+            ${card(`🔁 Caderno de erros (${caderno})`, 'Tudo que você errou na última vez que respondeu.', 'simStart(simDeckErros(),\'Caderno de erros\',null,simCfg.mode)', 'border-amber-500/50')}
+            ${card('⚡ Misto rápido (10)', 'Equilibrado nos 4 domínios.', 'simStart(simDeckMisto(10),\'Misto rápido\',null,simCfg.mode)', 'border-emerald-500/40')}
+            ${card('🏆 Prova completa (65)', 'Pesos oficiais: 24/30/34/12%.', 'simStart(simDeckMisto(65),\'Prova completa mista\',null,\'prova\')', 'border-emerald-500/40')}
+            ${erros ? card(`📕 Só os erros do ano passado (${erros.questions.length})`, 'As questões que você errou nos simulados antigos.', 'simIniciaSet(\'ERROS\')', 'border-rose-500/40') : ''}
+          </div>
+          <div class="pt-2"><div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Treinar um assunto (10 questões)</div>
+            <div class="flex flex-wrap gap-2">${Object.keys(ASS).map((k) => `<button onclick="simTreinoAssunto('${k}',10)" class="px-2.5 py-1.5 rounded-lg bg-[#0f172a] border border-[#334155] hover:border-amber-400 text-[11px] font-bold text-slate-300">${ASS[k].nome}</button>`).join('')}</div></div>
+        </div>
+
+        <div class="bg-[#1e293b] border border-[#334155] rounded-2xl p-5 sm:p-6 space-y-3">
+          <div class="flex items-center justify-between"><h3 class="text-base sm:text-lg font-extrabold text-white">📚 Meus simulados do ano passado</h3><span class="text-xs font-mono text-slate-400">${feitos} de ${meus.length} refeitos</span></div>
+          <div class="h-2 bg-[#0f172a] rounded-full overflow-hidden border border-[#334155]"><div class="h-full bg-emerald-400 rounded-full" style="width:${Math.round((feitos / (meus.length || 1)) * 100)}%"></div></div>
+          ${meus.map(linha).join('')}
+          <p class="text-[11px] text-slate-500">Material do curso, só para seu estudo pessoal: não publique este arquivo.</p>
+        </div>
+
+        <div class="bg-[#1e293b] border border-[#334155] rounded-2xl p-5 sm:p-6 space-y-3">
+          <h3 class="text-base sm:text-lg font-extrabold text-white">🧪 Simulados originais deste material</h3>
+          ${site.map(linha).join('')}
+        </div>
+
+        ${state.simHist.length ? `<div class="bg-[#1e293b]/70 border border-[#334155] rounded-2xl p-4 space-y-2"><h3 class="text-sm font-extrabold text-white">Últimas tentativas</h3>${state.simHist.slice(-8).reverse().map((h) => `<div class="flex items-center justify-between text-xs"><span class="text-slate-300 truncate pr-3">${esc2(h.titulo)} <span class="text-slate-500">· ${new Date(h.data).toLocaleDateString('pt-BR')} · ${h.mode === 'prova' ? 'prova' : 'treino'}</span></span><span class="font-mono font-bold ${h.nota >= 700 ? 'text-emerald-400' : 'text-amber-300'}">${h.ok}/${h.n} · ${h.pct}%</span></div>`).join('')}</div>` : ''}
+      </div>`;
+    }

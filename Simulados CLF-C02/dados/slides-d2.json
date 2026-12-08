@@ -1,0 +1,270 @@
+{
+  "dom": 2,
+  "titulo": "Segurança e conformidade",
+  "assuntos": [
+    {
+      "titulo": "Responsabilidade compartilhada",
+      "resumo": "A AWS cuida da segurança DA nuvem (hardware, infraestrutura, instalações físicas, patches da infraestrutura). O cliente cuida da segurança NA nuvem (IAM, MFA, grupos de segurança, patches de SO e aplicações, configuração dos recursos).",
+      "servicos": []
+    },
+    {
+      "titulo": "AWS IAM: users, groups e roles",
+      "resumo": "Users têm credenciais permanentes; roles dão credenciais temporárias. Groups reúnem usuários e não podem conter outros grupos. Não compartilhe o usuário root e aplique o princípio do privilégio mínimo.",
+      "servicos": ["AWS Identity and Access Management (IAM)"]
+    },
+    {
+      "titulo": "Autenticação x autorização e políticas",
+      "resumo": "Autenticação é feita por users, groups e roles; autorização é feita por políticas e permissões. As políticas são documentos JSON que definem o que pode ser feito em qual recurso. Boas práticas: MFA, rotação de credenciais, nada de chaves do root.",
+      "servicos": ["AWS Identity and Access Management (IAM)"]
+    },
+    {
+      "titulo": "AWS WAF",
+      "resumo": "Firewall de aplicações web, atua na camada 7 (HTTP) com regras em Web ACL. Bloqueia SQL injection e XSS, e permite geo-match (bloqueio por país), size constraints e rate-based rules.",
+      "servicos": ["AWS WAF"]
+    },
+    {
+      "titulo": "AWS Shield Standard e Advanced",
+      "resumo": "Mitiga ataques DDoS. Standard é gratuito para todos e protege camadas 3 e 4 (SYN/UDP floods, reflection). Advanced é pago, com suporte 24x7, acesso ao DRT e proteção extra para EC2, ELB, CloudFront, Global Accelerator e Route 53.",
+      "servicos": ["AWS Shield Standard", "AWS Shield Advanced", "Amazon EC2", "Elastic Load Balancing", "Amazon CloudFront", "AWS Global Accelerator", "Amazon Route 53"]
+    },
+    {
+      "titulo": "Amazon CloudWatch",
+      "resumo": "Monitoramento de desempenho: coleta métricas e logs (EC2 CPU, status check, rede, não RAM), cria dashboards e alarmes e age sobre eles (Auto Scaling, EC2, SNS). Métrica padrão a cada 5 minutos, detalhada por minuto (paga); logs por até 15 meses. Estados do alarme: OK, INSUFFICIENT_DATA e ALARM.",
+      "servicos": ["Amazon CloudWatch", "Amazon EC2", "Amazon EBS", "Amazon S3", "AWS Lambda", "Amazon SNS", "Amazon EC2 Auto Scaling"]
+    },
+    {
+      "titulo": "AWS CloudTrail",
+      "resumo": "Governança, conformidade e auditoria operacional e de riscos da conta: registra quem fez o quê. CloudWatch é performance e desempenho; CloudTrail é auditoria e conformidade.",
+      "servicos": ["AWS CloudTrail", "Amazon CloudWatch"]
+    },
+    {
+      "titulo": "AWS Config",
+      "resumo": "Acessa, audita e avalia as configurações dos recursos, mantém o histórico das mudanças em um bucket S3 e notifica via SNS. É regional e responde perguntas como 'há SSH aberto no grupo de segurança?' ou 'o bucket está público?'.",
+      "servicos": ["AWS Config", "Amazon S3", "Amazon SNS"]
+    },
+    {
+      "titulo": "AWS Organizations",
+      "resumo": "Gerencia várias contas de forma centralizada: conta principal (master/management), faturamento consolidado, agregação de custos e pooling de reservas. É um serviço global, tem API para criar contas e usa SCP (Service Control Policy) para restringir contas.",
+      "servicos": ["AWS Organizations"]
+    },
+    {
+      "titulo": "AWS Artifact",
+      "resumo": "Portal de relatórios de segurança e conformidade (ISO, PCI, SOC) e de acordos (BAA, HIPAA), chamados de artefatos. Usado em auditorias internas e para comprovar conformidade.",
+      "servicos": ["AWS Artifact"]
+    },
+    {
+      "titulo": "AWS Trusted Advisor",
+      "resumo": "Recomendações em seis categorias: otimização de custo, desempenho, segurança, tolerância a falhas, limites de serviço e excelência operacional. O conjunto de verificações disponível depende do plano de suporte (Basic, Developer, Business, Enterprise On-Ramp, Enterprise).",
+      "servicos": ["AWS Trusted Advisor"]
+    }
+  ],
+  "servicos": [
+    "AWS Identity and Access Management (IAM)",
+    "AWS WAF",
+    "AWS Shield Standard",
+    "AWS Shield Advanced",
+    "Amazon CloudWatch",
+    "AWS CloudTrail",
+    "AWS Config",
+    "AWS Organizations",
+    "AWS Artifact",
+    "AWS Trusted Advisor",
+    "Amazon S3",
+    "Amazon EC2",
+    "Amazon EBS",
+    "AWS Lambda",
+    "Amazon SNS",
+    "Amazon EC2 Auto Scaling",
+    "Elastic Load Balancing",
+    "Amazon CloudFront",
+    "AWS Global Accelerator",
+    "Amazon Route 53",
+    "AWS Support (planos Basic, Developer, Business, Enterprise On-Ramp e Enterprise)"
+  ],
+  "macetes": [
+    "Security OF the cloud é da AWS; security IN the cloud é do cliente.",
+    "Usuários têm credenciais permanentes; funções (roles) têm credenciais temporárias.",
+    "Usuário root NÃO se compartilha; use privilégio mínimo.",
+    "Grupos contêm usuários, mas NÃO contêm outros grupos.",
+    "Políticas IAM são documentos JSON.",
+    "WAF: camada 7, SQLi, XSS, geo-match, rate-based rules.",
+    "Shield Standard é gratuito; Shield Advanced é pago, 24x7 e tem o DRT.",
+    "CloudWatch é performance (CPU não RAM); CloudTrail é auditoria (quem fez); Config é configuração e conformidade.",
+    "AWS Config é regional e guarda o histórico das mudanças no S3.",
+    "AWS Organizations é global; usa SCP para restringir contas e consolida o faturamento.",
+    "Artifact: relatórios ISO, PCI, SOC e acordos BAA e HIPAA.",
+    "Trusted Advisor: seis categorias; checagem de chaves IAM sem rotação cai nele."
+  ],
+  "questoes": [
+    {
+      "q": "Qual é responsabilidade do cliente no modelo de responsabilidade compartilhada?",
+      "opcoes": [
+        "A) Aplicar patches de segurança nos dispositivos de infraestrutura do Amazon S3.",
+        "B) Fornecer segurança física aos data centers da AWS.",
+        "C) Implementar MFA para contas de usuários do IAM.",
+        "D) Instalar atualizações do sistema operacional no Lambda@Edge."
+      ],
+      "resposta": "C) Implementar MFA para contas de usuários do IAM.",
+      "porque": "IAM e MFA são segurança NA nuvem; as demais opções são infraestrutura gerenciada pela AWS.",
+      "noSlide": false
+    },
+    {
+      "q": "Uma empresa guarda dados em um bucket S3. Qual tarefa é responsabilidade da AWS?",
+      "opcoes": [
+        "A) Configurar uma política de ciclo de vida do S3.",
+        "B) Ativar o versionamento.",
+        "C) Capacidade de implantação global em minutos.",
+        "D) Configurar políticas de bucket do S3.",
+        "E) Proteger a infraestrutura que suporta o armazenamento S3."
+      ],
+      "resposta": "E) Proteger a infraestrutura que suporta o armazenamento S3.",
+      "porque": "A infraestrutura é da AWS; ciclo de vida, versionamento e políticas de bucket são configurações do cliente.",
+      "noSlide": false
+    },
+    {
+      "q": "Pelo que a AWS é responsável no modelo de responsabilidade compartilhada?",
+      "opcoes": [
+        "A) Configuração de rede e firewall.",
+        "B) Criptografia de dados do lado do cliente.",
+        "C) Hardware e infraestrutura.",
+        "D) Gerenciamento de permissões de usuário."
+      ],
+      "resposta": "C) Hardware e infraestrutura.",
+      "porque": "Hardware e infraestrutura global são segurança DA nuvem.",
+      "noSlide": false
+    },
+    {
+      "q": "Quais tarefas são responsabilidade da AWS? (Escolha duas.)",
+      "opcoes": [
+        "A) Configurar o AWS IAM.",
+        "B) Configurar grupos de segurança em instâncias EC2.",
+        "C) Proteger o acesso às instalações físicas da AWS.",
+        "D) Aplicar patches em aplicativos executados em instâncias EC2.",
+        "E) Executar manutenção e aplicação de patches na infraestrutura."
+      ],
+      "resposta": "C) Proteger o acesso às instalações físicas da AWS. E E) Executar manutenção e aplicação de patches na infraestrutura.",
+      "porque": "Segurança física e infraestrutura são da AWS; IAM, security groups e apps na EC2 são do cliente.",
+      "noSlide": false
+    },
+    {
+      "q": "Qual recomendação segue as boas práticas de segurança do IAM?",
+      "opcoes": [
+        "A) Usar as chaves de acesso do usuário root para tarefas administrativas.",
+        "B) Conceder permissões amplas para todos os funcionários.",
+        "C) Ativar MFA para aumentar a segurança no login.",
+        "D) Evitar rotacionar credenciais para não afetar produção."
+      ],
+      "resposta": "C) Ativar MFA para aumentar a segurança no login.",
+      "porque": "MFA é boa prática; root não deve ser usado no dia a dia, permissões devem ser mínimas e credenciais rotacionadas.",
+      "noSlide": false
+    },
+    {
+      "q": "Novo analista só precisa ler objetos de um bucket S3 específico. Qual princípio aplicar na política IAM?",
+      "opcoes": [
+        "A) Atribuir a política gerenciada AmazonS3FullAccess.",
+        "B) Compartilhar as credenciais da conta raiz.",
+        "C) Princípio do Privilégio Mínimo.",
+        "D) Desativar roles IAM em favor de senhas complexas."
+      ],
+      "resposta": "C) Princípio do Privilégio Mínimo.",
+      "porque": "Conceder só a permissão necessária (leitura naquele bucket).",
+      "noSlide": false
+    },
+    {
+      "q": "Empresa com AWS Business Support precisa de acesso ao AWS DDoS Response Team (DRT). Qual serviço usar?",
+      "opcoes": [
+        "A) AWS Shield Standard.",
+        "B) AWS Enterprise Support.",
+        "C) AWS WAF.",
+        "D) AWS Shield Advanced."
+      ],
+      "resposta": "D) AWS Shield Advanced.",
+      "porque": "O acesso ao DRT é um recurso do Shield Advanced.",
+      "noSlide": false
+    },
+    {
+      "q": "Empresa de entrega de comida precisa bloquear usuários de certos países de acessar o site. Qual serviço?",
+      "opcoes": [
+        "A) AWS Shield Standard.",
+        "B) AWS WAF.",
+        "C) AWS Config.",
+        "D) AWS Shield Advanced."
+      ],
+      "resposta": "B) AWS WAF.",
+      "porque": "O WAF tem regras geo-match para bloquear por país.",
+      "noSlide": false
+    },
+    {
+      "q": "Administrador quer monitorar a utilização de CPU das instâncias EC2. Qual serviço fornece isso?",
+      "opcoes": [
+        "A) Amazon CloudWatch.",
+        "B) AWS CloudTrail.",
+        "C) AWS Trusted Advisor.",
+        "D) AWS Config."
+      ],
+      "resposta": "A) Amazon CloudWatch.",
+      "porque": "CloudWatch coleta métricas de desempenho, como a CPU do EC2.",
+      "noSlide": false
+    },
+    {
+      "q": "Requisito de conformidade: registrar e avaliar mudanças de configuração e executar ações de correção em recursos. Qual serviço?",
+      "opcoes": [
+        "A) Amazon CloudWatch.",
+        "B) AWS CloudTrail.",
+        "C) AWS Trusted Advisor.",
+        "D) AWS Config."
+      ],
+      "resposta": "D) AWS Config.",
+      "porque": "O Config registra e avalia configurações e permite remediação.",
+      "noSlide": false
+    },
+    {
+      "q": "Vários recursos foram excluídos ontem. Qual serviço ajuda a identificar o usuário que excluiu?",
+      "opcoes": [
+        "A) Amazon CloudWatch.",
+        "B) AWS CloudTrail.",
+        "C) AWS Trusted Advisor.",
+        "D) AWS Config."
+      ],
+      "resposta": "B) AWS CloudTrail.",
+      "porque": "O CloudTrail audita as chamadas de API e mostra quem fez cada ação.",
+      "noSlide": false
+    },
+    {
+      "q": "Empresa com várias contas precisa de fatura consolidada e gestão central de segurança e conformidade. Qual serviço?",
+      "opcoes": [
+        "A) AWS Artifact.",
+        "B) AWS Organizations.",
+        "C) AWS Config.",
+        "D) AWS Trusted Advisor."
+      ],
+      "resposta": "B) AWS Organizations.",
+      "porque": "Faturamento consolidado e SCPs são recursos do Organizations.",
+      "noSlide": false
+    },
+    {
+      "q": "Qual serviço fornece relatórios, certificações, acreditações e atestados de terceiros emitidos pela AWS?",
+      "opcoes": [
+        "A) AWS Artifact.",
+        "B) AWS Organizations.",
+        "C) AWS Config.",
+        "D) AWS Trusted Advisor."
+      ],
+      "resposta": "A) AWS Artifact.",
+      "porque": "Artifact é o portal de relatórios e acordos de conformidade.",
+      "noSlide": false
+    },
+    {
+      "q": "Empresa precisa verificar chaves de acesso IAM que não foram rotacionadas recentemente. Qual serviço?",
+      "opcoes": [
+        "A) AWS Artifact.",
+        "B) AWS Organizations.",
+        "C) AWS Config.",
+        "D) AWS Trusted Advisor."
+      ],
+      "resposta": "D) AWS Trusted Advisor.",
+      "porque": "Na categoria Segurança, o Trusted Advisor sinaliza chaves de acesso IAM sem rotação.",
+      "noSlide": false
+    }
+  ]
+}

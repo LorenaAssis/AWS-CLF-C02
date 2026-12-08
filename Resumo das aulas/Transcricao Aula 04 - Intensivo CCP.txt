@@ -1,0 +1,2993 @@
+[00:04:24] agora se melhorou? Deixe-me fazer um ajuste aqui. Pronto. Tá bastante sol, né? Boa noite,
+[00:04:37] pessoal. Boa noite, boa noite a todos. Então, vou ter que repetir, né? O que eu acabei de
+[00:04:43] conversar com vocês. Seguinte, uma boa noite a todos. Sejam bem-vindos à nossa última
+[00:04:59] revisão com foco no exame Cloud Practitioner, ok? Eu espero que todo mundo esteja
+[00:05:07] além, está acompanhando a gente, revendo os vídeos e fazendo um estudo
+[00:05:13] pessoais de vocês, tá bom? Lembrando que a gente conversou desde o primeiro dia, né?
+[00:05:19] Se a gente tivesse que abordar todo o conteúdo do guia do exame, a gente
+[00:05:26] passaria aqui fácil de três, quatro anos aí em um curso pleno. Ah, estão vendo? Tem que
+[00:05:37] completar o audio voltou. Show de bora. Então, é isso aí, pessoal. Eu espero que todo mundo esteja bem.
+[00:05:44] A gente acabei de colocar mais algumas perguntas aqui no nosso slide. Está melhor agora?
+[00:05:59] E aí, pessoal? Alguns estão dizendo que estava sem áudio, agora está tudo bem?
+[00:06:06] Agora sim. Vamos lá então. Pessoal, o seguinte, vamos iniciar. Já são dez e nove, seis.
+[00:06:20] Conversamos um pouquinho aqui esperando aí a galera chegar. Então, é
+[00:06:27] que eu digo que a gente já possa já ingeciar. Respondendo aqui ao nosso
+[00:06:36] amigo Wellington, o Link vai ser disponibilizado, tá bom?
+[00:06:42] Se já não foram, né? Olha a gente leza lá no moral do Klesman, por favor.
+[00:06:54] Vamos lá. Pessoal, de maneira bem suscinta, respondendo aqui a Roberta, como é que vai
+[00:07:01] funcionar a questão do simulado amanhã? Pessoal, não tem segredo. O simulado,
+[00:07:06] provavelmente não, com certeza ele vai ser disponibilizado lá na
+[00:07:12] na variedades do Klesman, tá bom? Quando foi disponibilizado vocês vão poder fazer
+[00:07:17] por lá, certo? A gente não tem grupo aqui do WhatsApp, tá bom? Entende aqui no Klesman?
+[00:07:35] Ok. Assim, bem lembrado, Wellington falou que já tem o vídeo lá do do era
+[00:07:44] pessoal. Seguinte, foi disponibilizado lá no no moral de vocês e também na
+[00:07:51] variedades, a gente coloca na variedades, ele notifica no moral. Lá na variedades tem
+[00:07:57] os vídeos sobre cada pilar do architecto. Então, foi um evento que a gente teve aqui
+[00:08:04] há um ano atrás. Cada estudor falou sobre um pilar do architecto. Ok? O Ed o
+[00:08:18] falando que o simulado já está lá. Pô, se já está, tudo bem. Vamos lá. Pessoal,
+[00:08:31] é bastante importante. Eu gostaria aqui de mencionar com vocês. Hoje,
+[00:08:47] eu sou só ajustando aqui, fazendo aqui os ajustes. Pessoal, o áudio melhorou? Está tudo bem,
+[00:09:29] pessoal? Um áudio? Credito que sim. Credito que sim. Beleza, vamos lá. Pessoal,
+[00:09:40] seguinte, hoje quem vai estar ali dando o nosso suporte e vocês podem estar
+[00:09:45] mencionando a dúvida de vocês, está aqui no chat para a nossa estrutura, para
+[00:09:50] nossa professora Camila Beloso, ela está aqui no chat, ela já fez apresentou,
+[00:09:56] tá bom? Ela vai estar aqui no chat, vocês podem direcionar as perguntas
+[00:10:00] para ela, ela vai dar uma filtrada e vai passar aqui para mim. Beleza? Porque aí eu
+[00:10:05] como não tenho como como estar acompanhando direto direto do chat, né? Porque ele
+[00:10:10] está muito rápido e além disso, um problema que já aumentou várias vezes, é o
+[00:10:15] delay, né? Então, eu estou falando uma coisa aqui e está tendo dúvida de uma coisa que
+[00:10:19] já falamos dois minutos, tá bom? Então, a Camila vai estar justamente dando o nosso
+[00:10:25] suporte hoje aqui no chat. Muito obrigado, viu, Camila? Desde já, já estou te
+[00:10:31] agradecendo. Vamos lá então, pessoal? Vamos iniciar. Pessoal, hoje a gente
+[00:10:40] vai falar sobre finalizando aqui sobre sobre a nossa revisão, a gente vai estar
+[00:10:49] falando aqui sobre o nível gratuito, vamos falar sobre alguns recursos, vamos
+[00:10:54] falar aqui sobre alguns recursos na parte de custos, vamos falar também do
+[00:10:59] dos tipos de modelo de compra de EC dois, tá bom? Só que eu queria,
+[00:11:07] justamente, se vocês me permitissem a vontade de falar sobre algo que a gente
+[00:11:18] teve na última live, tá bom? Eu gostei de fazer aqui uma correção, aproveitando
+[00:11:27] já esta correção, eu também já dei uma unhada nesse próprio material que a gente
+[00:11:33] vai estar passando hoje e eu fiz ali algumas atualizações, atualizações
+[00:11:38] bastante importantes, a gente já vai falar aqui isso também novamente para quem
+[00:11:43] ainda não pode comparecer uma live ou outra live, eu comentei isso, acredito que em
+[00:11:49] todas, mas vale a pena eu repetir, certo? Sobre o que eu queria fazer aqui um
+[00:11:57] ajuste, queria fazer um ajuste na parte do EBS que a gente estava justamente
+[00:12:03] tratando aqui na última aula sobre a parte de redimensionamento, certo?
+[00:12:08] Você vai ver ali na última aula, hoje aqui eu estou fazendo aqui algumas correções,
+[00:12:13] principalmente a questão de reduzir um volume do EBS, tem como reduzir um volume do EBS?
+[00:12:19] Tem, a AWS poderia ter botado de uma maneira mais simples, mas aqui em 8 passos
+[00:12:25] eu coloquei isso visualmente, vai ficar mais fácil, então eu trouxe aqui um
+[00:12:29] exemplo de uma instância C2 usando ali o Amazon Linux, tá bom?
+[00:12:35] A gente poderia, se a gente tivesse criado uma instância de 150 GB
+[00:12:44] e a gente gostaria de reduzir ela para 100 GB, a gente deveria criar um outro volume
+[00:12:51] com a quantidade menor que a gente desejaria, a Lexar os dois volumes, isso é
+[00:12:59] bastante fácil de fazer, depois de fazer a questão de montagem a gente
+[00:13:03] poderia justamente fazer essa sincronização dos dados para essa instância,
+[00:13:10] para esse volume EBS de 100 GB, depois de prepará-los a gente poderia depois
+[00:13:18] excluir o disco original de 150 GB, então isso aqui foi um exemplo que eu trouxe
+[00:13:22] naquele vídeo e eu estou ajustando agora, então a gente tem um disco de 150 GB
+[00:13:28] e por um momento a gente só tem essa alta usando 80 GB e ele gosta de reduzir para 100 GB
+[00:13:33] ter como fazer nesse processo, é, dá um pouquinho de trabalho mas com a prática
+[00:13:40] a gente faria isso em 1, 2 minutos, tá bom? Eu posso também depois ver a possibilidade
+[00:13:46] de a gente refazer e eu fazer um vídeo e estar postando no mural
+[00:13:51] e fazer isso no console, tá bom? Mas vamos lá, vamos com o nosso foco, o nosso foco hoje
+[00:13:56] o Domínio 4, ok? Tudo bem? Já feita aqui as devidas correções, vamos lá
+[00:14:04] 2 lá de atual, pega aqui o pincel e vamos lá
+[00:14:11] Pessoal, o seguinte, a gente vai começar hoje a questão do Domínio 4 falando aqui
+[00:14:18] do nível gratuito da AWS, então muita gente ainda pensa apenas naquele modelo
+[00:14:25] antigo de 12 meses, bom? E não é mais aquele modelo, tudo bem? Tem alguns serviços que
+[00:14:33] ainda contam ali para os 12 meses mas por padrão, isso ali foi justamente reduzido, certo?
+[00:14:42] A AWS hoje, ela divide o fritir em 3 tipos de oferta, são esses tipos de ofertas que
+[00:14:50] vocês estão vendo aqui na tela, nós temos aqui os testes gratuitos, certo? São ofertas ali de
+[00:15:01] curto prazo, como 30 ou 60 dias, então lembrando o relógio, ele começa a contar a partir do
+[00:15:10] momento em que você ativa aquele serviço específico, então ele mantém disponível ali
+[00:15:15] para quem já está usando ali o plano PAPA, fosse o caso. Nós temos também ali o de créditos
+[00:15:24] iniciais, que é já um modelo novo, já é um modelo ali para novos clientes, então a AWS
+[00:15:31] substituiu um antigo pacote tradicional de 12 meses por créditos iniciais de até 200 dólares,
+[00:15:38] certo? Então ele vai ficar ali válido ali de 6 até muito, muito ali até 12 meses,
+[00:15:44] também muitos até 12 meses, então justamente você testar os serviços ali na prática,
+[00:15:51] então ali quem já está acompanhando as lives aí desde o primeiro dia sabe que eu sou um
+[00:15:57] bastante entusiasta ali da prática, não só aprender a cruise life mas também
+[00:16:03] a prática. E nós temos também aquelas ofertas que vão ser sempre gratuitos, essas ofertas
+[00:16:10] elas não inspiram nunca e valem para todos os clientes, tanto novos como antigos,
+[00:16:18] dentro de um limite mensal, certo? Por exemplo, a gente até o comenta em aula, por exemplo,
+[00:16:25] um milhão de requisições ali no Lambda ou sei lá 25 gigas, diavazementa ali no
+[00:16:31] dia, então a dica de ouro para a prova é não confundir. Se a questão falar em limite
+[00:16:41] mensal que não inspira vai ser sempre gratuito, se ele falar em prazo contando a
+[00:16:47] partir da ativação de um serviço específico é o teste gratuito, então por favor não
+[00:16:53] confundam, ok? Vamos lá, é um seguinte, planos de suporte pessoal, isso aqui é outra coisa
+[00:17:07] que mudou agora que no último ano na AWS, os planos de suporte que estão disponíveis para os
+[00:17:17] clientes ele deu ali com a bola alterada, tá bom? Então o que é que vocês estão vendo aqui?
+[00:17:24] Nós estamos vendo, nós estamos vendo os planos de suporte do modelo antigo, certo? A gente está
+[00:17:37] falando aqui do modelo antigo. Anderson, como é que fica a questão? Agora aqui eu vou voltar,
+[00:17:44] eu vou voltar junto com vocês até lá nossa primeira live. Lembrando, qual é a versão do exame?
+[00:17:57] A versão do exame é o CLF602, então quanto esse exame? Ele foi posto a prática essa versão
+[00:18:13] do CLF602, esse é o plano de suporte que era aquele momento. Então vou repetir para quem não
+[00:18:25] sabe mais nas últimas lives. Eu acredito, eu Anderson acredito que é mais fácil a AWS não cobrar,
+[00:18:40] porque ela cobrar aqueles planos de suporte nós que não estava nessa versão de quando mudou,
+[00:18:47] eu acredito em duas coisas, que está muito próximo de atualizar a nova versão para ser CLF603,
+[00:18:57] como outros serviços estão aqui sendo atualizados com a certificação de nível
+[00:19:05] social de developer, foi atualizada agora recente, entrou em vivo agora, a uns dois semanas atrás,
+[00:19:11] a nova versão da certificação de arquiteto professional, a SAP C03 entrou em nova versão,
+[00:19:19] então acredito que breve ela vai estar atualizando o exame para o exame. Não tem nada aí na internet,
+[00:19:27] em que repetir são novos, mas isso é só abrir o arxismo, fechar as tuas,
+[00:19:34] e me ali como instrutor, tá bom? Vamos lá! E tem aquele plano de suporte, nós tínhamos aqui cinco
+[00:19:44] planos de suporte, nós tínhamos cinco planos de suporte, então todo mundo quando se cadastra
+[00:19:52] no ambiente, no console da AWS, ele já é o padrão ali, ele já é o basic, ele já é o basic,
+[00:20:05] então a gente tem aqui, além do basic, o developer, o business, o enterprise on ramp e o enterprise,
+[00:20:13] então a partir do developer você vai pagar ali uma taxa mensal de 29 dólares ou um percentual,
+[00:20:22] business, 100 dólares ou um percentual e assim sucessivamente até o enterprise, então cada plano
+[00:20:29] ele tem uma indicação como basic para emissiantes, como enterprise ali para missão crítica,
+[00:20:38] ok? Além do serviço do trust advisor, como a gente já falou do trust advisor,
+[00:20:46] nessas revisões, eu chamo aqui o trust advisor do nosso conselheiro, então a gente tem o trust advisor
+[00:20:55] não completo para esses dois planos iniciais, porém a partir do business, nós tínhamos ele ali
+[00:21:04] justamente completo, além do suporte que é bastante importante, então a gente tem ali justamente
+[00:21:12] a questão do suporte, ele é bastante importante para devido a problemas, como é que a gente possamos
+[00:21:25] ter ali na nossa infraestrutura, na nossa conta, ok? Há também ali a questão de abertura de
+[00:21:32] serviço que no base que a gente não tem nenhuma possibilidade nesse quesito de suporte,
+[00:21:39] a partir do developer a gente tem ali uma e do business até o enterprise ali em múltiplas
+[00:21:46] pessoas, como também o SLA, o SLA é o que a gente chamamos de service level agreement,
+[00:21:52] traduzindo ali, ele é um acordo de nível de serviço, certo? Ele é um acordo de nível de
+[00:22:02] serviço e a gente também temos o suporte a terceiros, que é uma ajuda técnica ali para
+[00:22:10] configurar, integrar ou resolver problemas de softwares que não foram criados ali pela AWS,
+[00:22:15] por exemplo, certo? Mas estão rodando ali dentro da infraestrutura, nós temos ali a questão do
+[00:22:21] concierge e a orientação à arquitetura, que são dois benefícios diferentes, mas que aparecem
+[00:22:29] nessa linha, nessa tabela, então o concierge é uma equipe dedicada exclusivamente a questões
+[00:22:35] administrativas e financeiras da conta, já a orientação de arquitetura era um pouco mais óbvio,
+[00:22:41] são revisões consultivas feitas por especialistas da AWS para poder avaliar o desenho da aplicação,
+[00:22:49] ok? E nós temos o TAN, o TAN que é o Technical Account Manager, que é o gerente técnico de
+[00:22:57] contas, tá bom? Então eu costumo, pessoal, se vocês me permitirem, eu costumo dizer que aqui é
+[00:23:06] uma espécie de fronteira pelos meus alunos, então assim, no base do developer geralmente não tem
+[00:23:14] muita coisa disponível, tá bom? Mesmo que você já pagou algum suporte ao developer. E você repara que
+[00:23:22] a partir do business enterprise, muita coisa assim é muito igual, isso quando eu falo pessoal,
+[00:23:28] quando eu digo pra vocês, eu tô falando de questão de prova, o meu foco aqui é o exame,
+[00:23:44] então nessa tabela vocês podem ver que muita coisa é igual a lei, a partir do business,
+[00:23:52] então assim, como é que eu fiz os meus alunos? Os meus alunos já tô cansado de ouvir isso,
+[00:24:01] então geralmente eu disse como é que você fez pra poder aprender esse quadro, pra memorizar esse quadro,
+[00:24:07] pra levar ali pra pro exame, então a primeira coisa foi inventar essa questão de fronteira
+[00:24:13] entre o developer e o business. A partir do business pra lá muita coisa é igual como a questão
+[00:24:19] do trust advisor, como o suporte 24x7, a retail, muitas pessoas e a partir do DSLAR a gente vai dividindo
+[00:24:34] por dois, por exemplo, ah, de anubismas 60 minutos, dividindo por dois eu tenho o enterprise on-ramp,
+[00:24:42] eu vou dividir novamente em dois, eu tenho ali os 15 minutos o enterprise, suporte a tecidos,
+[00:24:49] totalmente igual, o concierge também somente a lei pros dois mais caros e o gerente de conta,
+[00:24:59] aqui pode ser uma pegadinha que já caiu no exame, já caiu no exame, sobre gerente de
+[00:25:10] conta e aqui tem muita atenção, tem muita atenção, o gerente de conta ele soltá nos dois mais caros,
+[00:25:18] por aí, contudo, por toda a via, no enterprise on-ramp é um parceiro, eu costumo dizer que
+[00:25:26] pros alunos digamos que é um terceirizado, a da polícia vai lá indica uma empresa parceira,
+[00:25:34] já no enterprise ele é uma espécie de selector, eu sempre dou essas denominações pessoal,
+[00:25:41] é pra poder fixar o conteúdo na mente, então assim isso é muito de cada um,
+[00:25:48] cada um tem ali justamente a sua maneira de poder fixar o conteúdo, então eu estou passando aqui
+[00:25:54] pra vocês assim, aborram e adotam esse tipo de cash tump, tá bom? Vamos seguir? Vamos lá, vamos
+[00:26:06] seguir, aqui e eu já vou circular, lançado em dezembro e já vi gente, os planos antigos
+[00:26:21] são descontinuados a partir do 1º de janeiro de 2027, isso quer dizer o que? Isso quer dizer pessoal
+[00:26:30] que eles estão em vigor, por isso que eu acredito muito que na prova possa cair essa primeira versão,
+[00:26:40] não mais ela pode deixar de cobrar, mas eu acredito que o novos planos de suporte que são o basic,
+[00:26:51] o business support plus, o enterprise que era o mais caro no outro, agora é unify operations,
+[00:27:00] que é o mais caro, ele custa aqui a bagatela de 50 mil dólares por mês ou percentual, ok?
+[00:27:09] Então eu não vou muito fixar nessa questão dessa tabela, mas fica aqui já na gravação e
+[00:27:17] o rendimento que vai mudar ou melhor e já mudou, ok? Show de bola, então vamos seguir, vamos lá,
+[00:27:37] vamos para a próxima. Agora eu vou perguntar, uma empresa está avaliando seu plano do
+[00:27:47] AWS Business Support, ou seja, isso fica subentendido que a empresa, ela já tem o plano business
+[00:27:55] support, pode determinar se o plano ainda tem as necessidades da empresa, ok? A empresa está
+[00:28:04] considerando mudar para o AWS Enterprise Support, ou seja, aqui é um salto gigante, ela está saindo
+[00:28:14] ali do business e indo com mais caro, então ela pergunta qual benefício adicional a empresa
+[00:28:24] para mudar com o AWS Enterprise Support, pessoal, pergunta direta, qual benefício?
+[00:28:32] Vamos lá, o que vocês acham? Vou aguardar aqui o deleit, vou aguardar aqui o deleit e vamos
+[00:28:40] aqui responder a pergunta, vamos lá, ABC ou Depe, isso é o nome, guardar aqui, subir aqui as
+[00:29:04] questões, letra C, letra C, letra C, letra A, letra C, letra A, letra C, letra C, ok? Vamos tomar
+[00:29:21] com conta que a grande maioria colocou aqui a letra C, a letra C, um gerente técnico de contas
+[00:29:30] combinado para aceliar no monitoramento e otimização, ou seja, o benefício adicional que a
+[00:29:37] empresa vai receber, adotando a mudança do business para o enterprise support é um gerente de contas.
+[00:29:48] Vamos lá, vamos voltar aqui um pouquinho, então a gente pode perceber que a empresa
+[00:29:58] ou o business, o business não tem um gerente de contas, o enterprise, o enterprise tem aqui
+[00:30:11] o gerente de contas da AWS, então a pergunta está com a resposta correta aqui pela sua grande maioria.
+[00:30:23] Beleza? Então, um conjunto completo de verificações do Trist Advisor, acesse o telefone e meio chat
+[00:30:31] para o engenheiro 24x7, uma revisão consultiva e orientação arquitetura, pessoal, se vocês
+[00:30:37] perceberam por isso que eu digo que o quadro ele é bastante importante. Olha só, olha só,
+[00:30:46] todas aqueles três itens que ele trouxe com a exceção do TAN, como acesso completo do Trist Advisor,
+[00:30:55] telefone e meio 24x7 e o supporte ele já tem no business, ele não precisaria mudar
+[00:31:06] se essa fosse a toda a empresa, então a pergunta é bastante direta, pessoal, e acontece
+[00:31:13] bastante no exame, todos ele já tem aqui com business, o benefício adicional, pergunta direta
+[00:31:26] será o TAN, ok? Vamos lá, vamos para a próxima, pessoal, deixa eu só adiantar aqui para vocês,
+[00:31:40] tá bom? É caso que eu estou aqui com foco aqui no no no conteúdo, caso eu deixe passar alguma pergunta,
+[00:31:52] a gente também pode passar também para responder lá no final, então, ó, fique tranquilo, ok?
+[00:32:00] Vamos lá, vamos para a próxima. Diga-os do exame, que suporte não é oferecido no base?
+[00:32:08] É o que eu costumo dizer ali, eu costumo dizer para meus alunos, basic nem água, tá bom?
+[00:32:14] Basic nem água, então a gente tem um aqui, Trist Advisor completo a partir do business,
+[00:32:21] lembra do quadro, lembra do quadro, Trist Advisor completo a partir do business,
+[00:32:29] suporte até 15 minutos, só no cara aí você lembra, 15 minutos no enterprise,
+[00:32:34] voltando só no cima 15, que é 30 minutos no enterprise com o Ramp,
+[00:32:38] e dobra a anda de 30 para 60, a gente vai ter no business, e o developer e o basic nada,
+[00:32:49] concierge apenas no enterprise, um Ramp e no enterprise, e o TAN apenas no enterprise,
+[00:32:56] e também no enterprise, um Ramp, só que oitá, já que eu pergunto assim no exame,
+[00:33:02] o TAN é o que eu vou dizer para meus alunos, repetindo, o TAN no enterprise, que sela e tem AWS,
+[00:33:09] empresa AWS, o Ramp, e ser isado, ou seja, AWS, ela indica um parceiro, ok? Vamos lá,
+[00:33:19] o último ano, AWS Budgets, pessoal, o seguinte, o AWS Budgets, ele é um serviço
+[00:33:33] que define orçamento e trabalhamos com aletas de custo, questão do uso e da cobertura, ok?
+[00:33:43] Vamos lá para a descrição, o AWS Budgets aqui já vai a primeira dica, atenção,
+[00:33:51] aqui já vai a primeira dica, o AWS Budgets é questão de próprio, eu costumo dizer isso,
+[00:34:00] e atenção muito aos meus alunos, quando você for marcar o exame, quando você já está com seu
+[00:34:06] voucher bonitinho, for marcar o exame, muita atenção na hora de escolher o idioma, já houve eles
+[00:34:15] a confusão entre online e presencial, porque no presencial, quando pergunta de idioma,
+[00:34:24] ele quer saber o idioma do exame, você vai escolher português, português e Brasil,
+[00:34:32] quando você vai fazer online ele faz essa pergunta praticamente duas vezes com o mesmo quadro,
+[00:34:37] só que no primeiro ele pergunta a questão do Proctor, daquele fiscal de prova,
+[00:34:45] que nem tem a versão em inglês, ou pernão, que não tem a versão em português, desculpa,
+[00:34:51] então você vai ter que escolher lá, se não falha memória para a gente aqui,
+[00:34:55] tem muito mais horários para inglês e espanhol, então você vai ter que escolher um outro,
+[00:35:01] ou até japonês e o outro, se não falha memória é mandarin,
+[00:35:05] então você vai lá escolher, a maioria escolhe inglês, aí depois, mas para frente,
+[00:35:10] quando você for passando, lá na questão da marcação, ele vai perguntar qual exame,
+[00:35:17] qual é o idioma do exame, aí você vai lá e bota português, tem gente que se gana,
+[00:35:24] bota inglês lá pro Proctor e bota inglês na hora de por exame,
+[00:35:29] então muito cuidado, porque quando eu falo do exame, pela questão da tradução do exame,
+[00:35:35] então muitos aqui na assuntada de IIMMU estão fazendo migração de carreira,
+[00:35:44] a questão de quem traduziu esse exame do inglês para o português,
+[00:35:49] ou seja, quero fazer a prova português, as verbos vão ser traduzidos,
+[00:35:53] geralmente quem traduz não é justamente da área,
+[00:35:57] então existem palavras, existem termos técnicos que a gente usa tanto no inglês como português,
+[00:36:07] como budgex, então já vi dizendo que na prova, ah professor, na prova caiu,
+[00:36:14] no aprovedor do tipo de certificação caiu lá AWS budgex, aí já veio um colega
+[00:36:19] e disse, ah na minha prova caiu, AWS orçamento, então cuidado, quando você marca seu exame
+[00:36:27] em português, vai ter um botãozinho aqui do lado esquerdo um pouquinho aqui acima,
+[00:36:34] chamado English, English, e que se você tiver a prova em português e você tiver dúvida
+[00:36:43] sobre o termo técnico que está traduzido, você pode apertar esse botão e vai abrir aqui um
+[00:36:49] pop-up com as perguntas, com a pergunta em inglês e com as respostas em inglês, depois
+[00:36:57] se aperta o botão novamente e ele volta a ficar português, isso só está na versão português,
+[00:37:05] ou seja, quando você marca português, esse botão aparece, agora se você escolheu
+[00:37:10] inglês na hora da marcação, não tem botãozinho para traduzir não, tá bom?
+[00:37:16] Traduzir ali chamando ali português, tá aí não, muita atenção na hora que for marcar,
+[00:37:21] coisa, então já adianto, pode ser que na sua prova seja AWS budgex, pode seja AWS orçamento,
+[00:37:31] então fique bastante atento, escolhe o exame, o idioma do exame português, o próter, você
+[00:37:43] escolhe o que acha o idioma em inglês, eu prefiro inglês, eu indicaria também inglês,
+[00:37:49] então nós temos aqui o AWS budgex ou AWS orçamento, que ele permite que você
+[00:37:57] defina orçamento personalizado, farrastreado, seu custo e o uso, eu não entendi ainda muito bem
+[00:38:03] a questão do serviço, o pessoal é serviço, é o seguinte, vamos pegar aqui hipótese,
+[00:38:10] só, a minha empresa, eu tenho aqui o startup e a minha empresa, ela só tem o budgex,
+[00:38:18] ela só tem o orçamento de mil dólares por mês, tá gastado, e aí como é que a gente faz?
+[00:38:26] Eu vou ter que ir lá no Cushet Explorer, vou ter que ir pegar lá no meu país, no meu
+[00:38:33] desktop hoje, lá no quando eu entro no consolo, deixar lá marcado para toda a vida,
+[00:38:38] não sei, será que a gente já chegou perto, será que a gente já gastou metade do nosso
+[00:38:42] budgex, será que a gente já está perto de estourar o budgex? A gente vai ter que ficar lá no Cushet
+[00:38:49] Explorer, ficar olhando direto, darão a gente só gastou 20% e darão a gente só gastou
+[00:38:55] tanto, nós temos um AWS budgex e justamente para isso, criar alertas de custo, alertas
+[00:39:06] de uso ou cobertura, tá bom? Então nós podemos ir lá no AWS budgex e definir um orçamento,
+[00:39:16] ó, meu orçamento vai se chamar x, meu orçamento vai se chamar x, aqui é o nome, aqui é o valor,
+[00:39:26] aí só tenho mil dólares para gastar por mês, só tudo é um dólar, tá bom? Então a
+[00:39:32] hora de medir é dólar, tem um valor mil dólares e lá eu posso configurar os e-mails que vão ser
+[00:39:40] notificado, os e-mails e as notificações. Como assim Andres? Dos mil dólares, se eu gastar 20%
+[00:39:49] envia um e-mail para mim, eu posso criar uma alerta, ó, meu e-mail Andersoncomontabucé
+[00:39:55] que a roupa escolheu o ponto com o ponto o.
+[00:39:57] Ele vai lá me notificar.
+[00:40:02] Eu vou criar uma nova notificação com 40% de minha viz.
+[00:40:07] Ele vai lá e me avise.
+[00:40:13] Com 80% me mande outro e meio.
+[00:40:17] Eu vai lá e me alerta.
+[00:40:23] Uma predição que eu já gastei.
+[00:40:25] Eu posso definir isso.
+[00:40:28] Posso usar também um serviço chamado AWS SNS.
+[00:40:32] Para poder me ajudar.
+[00:40:34] E trouxe aqui. Você pode escolher esse alimento por e-mail
+[00:40:36] ou alguma notificação do SNS.
+[00:40:38] Com custo real ou previsto.
+[00:40:41] E o uso que você deu no limite do orçamento.
+[00:40:44] Então a gente não precisa ficar olhando toda hora não.
+[00:40:46] Você define o orçamento.
+[00:40:49] Vai lá.
+[00:40:51] Cri o aleto. Colota o seu e-mail.
+[00:40:53] Não precisa ser só o e-mail.
+[00:40:55] Você pode botar o seu e-mail.
+[00:40:57] O e-mail do outro colega do setor.
+[00:40:59] Ou pode colocar todo mundo do setor para ser avisado.
+[00:41:02] Às vezes você está de férias.
+[00:41:04] Aí quem está trabalhando recebe o e-mail.
+[00:41:07] Vai verificar o que aconteceu.
+[00:41:09] Pode ser um serviço ligado.
+[00:41:11] Que você passou despercebido.
+[00:41:18] Vamos lá.
+[00:41:20] Vamos seguir.
+[00:41:25] Vamos falar agora do AWS Cust Explorer.
+[00:41:31] Vamos falar do AWS Cust Explorer.
+[00:41:33] Pessoal. Descrição do AWS Cust Explorer.
+[00:41:37] O AWS Cust Explorer é uma ferramenta visual
+[00:41:42] para analisar e entender gastos históricos.
+[00:41:45] Aí eu vou destacar.
+[00:41:47] Vocês me dêem aqui a permissão.
+[00:41:51] Que vou destacar algumas palavras na descrição do serviço.
+[00:41:56] Como visualizar, entender,
+[00:42:03] gerenciar e asserir o bolo ao longo do tempo.
+[00:42:09] Nós estamos aqui no quarto encontro.
+[00:42:13] Vocês já perceberam que muitas das questões
+[00:42:16] em que eu vou aqui ditando para vocês,
+[00:42:19] perguntando para vocês,
+[00:42:20] eu vou circulando palavras-chave.
+[00:42:22] Então vocês podem perceber que
+[00:42:29] muito provavelmente quando a gente está falando
+[00:42:35] de visualizar e entender, gerenciar custos ao longo do tempo,
+[00:42:40] vai estar se rementendo ali ao Cust Explorer.
+[00:42:44] Porque a gente tem essa possibilidade de ver ali.
+[00:42:48] Gosto de saber o que foi que eu gastei.
+[00:42:51] Do dia 1º de fevereiro de 2026, 2025,
+[00:42:56] até o dia 2º de setembro de 2025.
+[00:42:59] Eu gostaria de entender o que foi que eu gastei.
+[00:43:02] Eu vou ter que voltar no Cust Explorer,
+[00:43:06] para poder fazer esse filtro.
+[00:43:08] E eu posso fazer muitos filtros.
+[00:43:10] Ah, corregiando, portec, inúmeros filtros.
+[00:43:17] A gente consegue fazer.
+[00:43:21] Então muita atenção.
+[00:43:26] Palavra-chave.
+[00:43:29] Muita atenção às palavras-chave.
+[00:43:34] Vamos para o seguinte.
+[00:43:36] Dicas do Exame.
+[00:43:37] Cust Explorer interface para visualizar, entender, gerenciar custos e uso.
+[00:43:41] E ele novamente destaca.
+[00:43:43] Ele destacou que me veio meio ao longo do tempo.
+[00:43:45] Visualizar, entender, gerenciar.
+[00:43:52] Vamos passar aqui mais uma vez lá, a gente.
+[00:43:55] Agora eu trouxe aqui a diferença.
+[00:43:57] Eu vou dizer para definir o assamento personalizado em via elétrica.
+[00:44:00] Você vai definir o quanto você pode gastar,
+[00:44:02] configurar a elétrica.
+[00:44:03] Você recebeu a elétrica à medida que for ali,
+[00:44:06] capturando ali os parâmetros que você colocou.
+[00:44:12] Aqui pessoal.
+[00:44:14] Eu vou voltar mais um slide.
+[00:44:16] Vou voltar mais um slide.
+[00:44:18] Aqui eu vou mostrar para vocês porque visualizar, entender,
+[00:44:23] gerenciar ao longo do tempo é o Cust Explorer.
+[00:44:26] Como vocês podem perceber,
+[00:44:29] e para quem está aqui trabalhando com provider,
+[00:44:36] AWS,
+[00:44:38] você tem que se acostumar com uma coisa.
+[00:44:40] Quais as interfaces gráficas.
+[00:44:46] Então hoje você pode ter uma interface gráfica que você gostou
+[00:44:50] da que a 15, 20 dias a AWS muda tudo.
+[00:44:53] Muda cor da f...
+[00:44:55] tamanho da fonte,
+[00:44:57] tipo de fonte,
+[00:44:59] muda quadro, muda dashboard.
+[00:45:01] Então isso aqui você vai estar acostumando.
+[00:45:04] E ela faz com uma frequência muito grande.
+[00:45:06] Por exemplo, recentemente ela mudou a fonte,
+[00:45:09] e o tamanho da fonte ali no console.
+[00:45:13] Muita gente gostou,
+[00:45:15] muita gente gostou do lado está acostumado com o outro,
+[00:45:18] isso é bastante normal.
+[00:45:20] Eu já adianto para vocês.
+[00:45:22] O Cust Explorer, ele não está mais nessa interface.
+[00:45:26] E até assim é um jogo que a gente aqui da escola da Lovo,
+[00:45:29] quando montou esse material, a gente jamais vai vencer,
+[00:45:32] porque a gente atualiza essa imagem,
+[00:45:35] está aqui, aqui em 15 dias,
+[00:45:36] e tem que atualizar de novo.
+[00:45:38] Então a gente deixa o esse aqui padrão,
+[00:45:40] essa aqui já é uma parte antiga mais estruturalmente,
+[00:45:44] estruturalmente,
+[00:45:47] dashboard, filters, tudo, é a mesma coisa, certo?
+[00:45:50] Então é muita questão visual.
+[00:45:53] Muita questão visual, então, vamos lá.
+[00:45:55] Por que visualizar, compreender, entender o local do Tenho?
+[00:46:01] Olha só, vamos lá comigo.
+[00:46:04] Aqui em cima, você já pode fazer um filtro.
+[00:46:07] Ó, last six months, último seis meses.
+[00:46:14] Você pode definir por mês, por dia.
+[00:46:19] Você pode ter um gap, diatado, tenho diatado,
+[00:46:23] você pode definir isso.
+[00:46:25] Então o que ele está aqui?
+[00:46:27] Visualmente, você percebe que ele está fazendo filtro.
+[00:46:32] Olha só, olha só, olha só, baldo direito.
+[00:46:35] Vou circular aqui, e ele está fazendo filtro de instância,
+[00:46:40] essa é dos últimos seis meses.
+[00:46:46] É o que ele está fazendo.
+[00:46:47] Aí você ainda pode escolher o tipo de gráfico.
+[00:46:50] Vai ser aqui, pilha, esse é stack, você chama pilha.
+[00:46:54] Vai ser uma pizza, redon,
+[00:46:57] vai ser gráfico em linha,
+[00:47:01] que ele, ela se humilha assim.
+[00:47:04] E você pode escolher também o tipo de gráfico que você quer ver.
+[00:47:08] Então aqui a gente tem dos últimos seis meses
+[00:47:11] de serviços de instância, essa e dois.
+[00:47:14] Olha só, que interessante.
+[00:47:16] Tudo que está aqui, pessoal, são vocês da ideia.
+[00:47:20] Aqui no monitor da frente, onde tem a câmera,
+[00:47:22] no notebook, é um acol, no monitor da direita,
+[00:47:25] aqui é um acol, no outro monitor que está aqui mais na direita,
+[00:47:29] já tem uma variação de cores.
+[00:47:31] Desculpa se eu falar e foi um pouco diferente para você.
+[00:47:35] Então aqui no Lilais, ou no Ruxo,
+[00:47:39] ele está usando as instâncias do tipo T2P.
+[00:47:42] Olha só, são essas daqui.
+[00:47:44] Nós temos aqui em amarelo as instâncias do tipo M4L.
+[00:47:56] E são justamente essas amarelinhas aqui.
+[00:48:01] Então, por isso que ele disse facilitar o entendimento, visualizar,
+[00:48:06] compreender ao longo do tempo.
+[00:48:08] Últimos seis meses visualizar, compreender.
+[00:48:13] Também ele traz aqui o total de custo.
+[00:48:17] Um T2 micro em outubro de 2018 foi do 486 dólares,
+[00:48:23] em um de novembro, 475 dólares.
+[00:48:26] Em outubro de dezembro, 465.
+[00:48:28] Em outubro de 2019, 499 dólares.
+[00:48:34] E questão de prova também,
+[00:48:36] eu vou falar para vocês, vou até botar uma seta aqui apontando.
+[00:48:40] Você consegue fazer isso e download por CSV,
+[00:48:43] baixar o arquivo e mandar ali o gestor, o gobernador,
+[00:48:49] se for necessidade.
+[00:48:51] Então isso aqui, é de uma maneira bem simples.
+[00:48:56] Eu vou voltar, a gente vai ler novamente.
+[00:49:00] Eu vou voltar e a gente vai ler novamente.
+[00:49:02] Tenho que ser um interface para visualizar,
+[00:49:09] entender e gerenciar o custo ao longo do tempo.
+[00:49:13] Vocês estão vendo aqui a parte inicial do Puxa Explora.
+[00:49:18] É óbvio repetindo, mora-se leia óbvio, mas que a gente fica mesmo.
+[00:49:22] Então, e aqui pessoal, aqui são inúmeros filtros.
+[00:49:26] Nesse caso aqui na região, ele botou,
+[00:49:29] ou seja, ele está contando todas as regiões,
+[00:49:32] só serviços EC2 dos últimos 6 meses,
+[00:49:36] ele está vendo por mês, eu posso baixar por um arquivo CSV.
+[00:49:41] Ok?
+[00:49:47] Vamos seguir.
+[00:49:53] O AWS Price Calculator.
+[00:49:56] Pessoal, muita gente funcune esses serviços na questão de custos.
+[00:50:03] Lembrando, custos está no domínio 4.
+[00:50:07] Custos está no domínio 4 do exame.
+[00:50:11] Antes, como a gente vê isso, domínio 4,
+[00:50:14] pessoal está lá no que?
+[00:50:16] Se não falha o memória, o domínio 4 corresponde a 11,
+[00:50:24] 11 ou 16% do exame.
+[00:50:28] 11, 13%.
+[00:50:30] Então, o domínio 4, ele é de menor peso.
+[00:50:34] Mas tem sua grande potência.
+[00:50:37] Ok?
+[00:50:39] O AWS Price Calculator, pessoal,
+[00:50:42] ele é um recurso da AWS,
+[00:50:47] que ele está disponível mesmo fora do console.
+[00:50:53] Você não precisa estar cadastrado na AWS
+[00:50:59] para poder usar o Price Calculator.
+[00:51:03] Você pode ir lá no Google,
+[00:51:05] digitar AWS Price Calculator
+[00:51:09] e fazer essa estimativa.
+[00:51:16] Vocês repararam o que eu falei?
+[00:51:18] Falar para a chave para Price Calculator.
+[00:51:22] Estimativa.
+[00:51:25] Nunca você como...
+[00:51:29] Você pode trabalhar em uma empresa,
+[00:51:31] ou em uma startup,
+[00:51:33] de médio e post,
+[00:51:34] ou em uma empresa de grande porte,
+[00:51:36] ou uma empresa que está começando pequeno
+[00:51:38] que eu quis mencionar.
+[00:51:40] Você vai chegar assim e dizer com o cliente,
+[00:51:44] oh, isso vai custar tanto para você.
+[00:51:48] Você nunca vai chegar porque a gente está assim,
+[00:51:51] está a certeza, porque há variações de custo.
+[00:51:59] Isso é flutuante.
+[00:52:01] Principalmente a gente no Brasil que temos ali,
+[00:52:03] a moeda é muito fraca.
+[00:52:08] Então, você passa o relatório,
+[00:52:10] você passa o estimativo para o cliente,
+[00:52:12] e o de 2, 3 de aniversário aumentou.
+[00:52:14] Ah, pode diminuir também.
+[00:52:16] Sabe como é que é a coisa?
+[00:52:18] Pode mais aumentar do que diminuir.
+[00:52:20] Mas os pontos-chaves do Price Calculator
+[00:52:22] são simulação de arquitetura,
+[00:52:26] que você pode simular e me contar
+[00:52:28] que estimar quanto vai custar.
+[00:52:31] A questão de planejar financeiramente.
+[00:52:34] Olha, eu sei que vou usar o Price Calculator.
+[00:52:37] Eu não preciso mais,
+[00:52:39] ali mais ou menos,
+[00:52:41] de um barro X.
+[00:52:43] Ok?
+[00:52:53] Vamos lá.
+[00:52:55] Eu estou vendo aqui no meu lado direito,
+[00:52:57] a gente comentando aqui sobre a Lechado de Presente.
+[00:53:01] Pessoal, só um pouquinho de calma.
+[00:53:03] Tá bom?
+[00:53:05] Camila já está vendo essa questão,
+[00:53:09] está bom?
+[00:53:11] Ela provavelmente está em contato com os coordenadores.
+[00:53:13] Vamos focar um pouco aqui no conteúdo.
+[00:53:15] Tá bom?
+[00:53:17] Enfaltar um pouco o conteúdo.
+[00:53:19] A lista tem um pouquinho mais para o final.
+[00:53:21] Ela está verificando isso.
+[00:53:23] Vamos lá.
+[00:53:25] Então, o Price Calculator, como eu disse para vocês,
+[00:53:27] você pode estimar custo
+[00:53:29] à palavra correta,
+[00:53:31] que muito indica
+[00:53:33] e sinonhos.
+[00:53:35] A palavra Estimar
+[00:53:37] está muito repetida ali,
+[00:53:39] o recurso do Price Calculator.
+[00:53:41] Bom, então você pode adicionar
+[00:53:43] o serviço, concordurar e ajustar o serviço
+[00:53:45] e obter ali uma estimativa.
+[00:53:47] Beleza?
+[00:53:49] Ok?
+[00:53:51] Vamos seguir.
+[00:53:53] Vamos lá.
+[00:53:56] Chegou a hora das perguntas.
+[00:53:58] Chegou aqui a hora das perguntas.
+[00:54:00] Uma empresa
+[00:54:07] tem um plano do Business Support.
+[00:54:09] A empresa precisa
+[00:54:12] obter acesso ao AWS
+[00:54:14] DDoS Response Team,
+[00:54:16] o DRT.
+[00:54:18] Para ajudar a mitigar
+[00:54:20] eventos de DDoS,
+[00:54:22] ou seja, para ajudar.
+[00:54:24] Já viu isso?
+[00:54:26] Serviços
+[00:54:28] Calipum Shield
+[00:54:30] ajuda bastante a mitigar esse tipo de problema.
+[00:54:32] Bom,
+[00:54:34] qual serviço recorre da AWS?
+[00:54:36] A empresa deve usar para entender
+[00:54:38] esses requisitos.
+[00:54:40] E aí, quem vocês acham?
+[00:54:42] Essa aí,
+[00:54:44] da tela aqui para
+[00:54:46] dar espaço para vocês.
+[00:54:48] O que vocês acham?
+[00:54:52] DDoS,
+[00:54:56] DDoS,
+[00:55:00] Shield Advanced
+[00:55:07] a maioria foi aqui com a DDoS.
+[00:55:09] Então, vamos lá.
+[00:55:11] Correto, o Shield Advanced
+[00:55:13] é
+[00:55:15] por quê?
+[00:55:17] Nós vimos, aqui já falando
+[00:55:19] sobre o Shield,
+[00:55:21] nós temos o Shield Standard,
+[00:55:23] que é a opção acima.
+[00:55:27] Mas o Shield Standard,
+[00:55:29] ele está
+[00:55:31] já nível de conta
+[00:55:33] assim que você se cadastra
+[00:55:35] no provider AWS.
+[00:55:39] Mas, olha a atenção.
+[00:55:41] Pessoal, esse é o tipo
+[00:55:43] de questão que a gente pode
+[00:55:45] levar ao AWS.
+[00:55:47] A gente está lá, o aluno,
+[00:55:49] o canto,
+[00:55:51] aqui em cima, vai ficar
+[00:55:53] o nome do aluno,
+[00:55:55] para cá vai ficar o tempo
+[00:55:57] em regressivo, vai ficar um pronômito
+[00:55:59] regressivo.
+[00:56:01] O aluno, ele fica muito ansioso
+[00:56:03] o Shield, o tempo em regressivo.
+[00:56:05] Ele dá uma olhada a desse.
+[00:56:07] Vê aqui, Business Support,
+[00:56:09] Shield, o que é proteger contra
+[00:56:11] AWS, DDoS, DDoS,
+[00:56:13] é o cara, a primeira lei,
+[00:56:15] a primeira item que ele vê, que é a lei para
+[00:56:17] que ele vestiu de alimão,
+[00:56:19] ele não tem nem bem, ele marca
+[00:56:21] e passa para a próxima por causa do tempo.
+[00:56:25] Lei a questão.
+[00:56:27] Pessoal,
+[00:56:29] acesso ao DDoS Response Team
+[00:56:31] só tem
+[00:56:33] quem tem o Shield
+[00:56:35] a Advances, você se lembra
+[00:56:37] que Shield a Advances você pode
+[00:56:39] justamente
+[00:56:46] pagar ali
+[00:56:48] para ter o suporte 24 horas, 7 dias
+[00:56:50] do semana, tem que são
+[00:56:53] leias, perguntas completas.
+[00:56:57] Veja a pontuação por
+[00:56:59] um empresa de um ano
+[00:57:01] do Business Support, afirmação.
+[00:57:03] Veja que
+[00:57:05] pontuação
+[00:57:07] entenda aqui a questão
+[00:57:09] conto contra.
+[00:57:17] Vamos lá, para a próxima.
+[00:57:19] Uma empresa está nos estados
+[00:57:21] de iniciar o planejamento
+[00:57:23] de uma migração para AWS,
+[00:57:25] ou seja, a empresa
+[00:57:27] ela está
+[00:57:29] muito provavelmente
+[00:57:31] implistamente ficou implícito, mas
+[00:57:33] ela está no Prandece
+[00:57:35] e ela quer ir para AWS
+[00:57:37] a empresa deseja
+[00:57:39] obter o custo total de
+[00:57:41] propriedade, ou seja, o TEC
+[00:57:43] previsto mensalmente
+[00:57:45] para futuros distanciadores
+[00:57:47] e armazenamento associado.
+[00:57:49] Qual ser
+[00:57:51] isso? O ferramenta
+[00:57:53] a AWS deve usar
+[00:57:55] para pedir esses requisitos.
+[00:57:57] E aí?
+[00:57:59] O que vocês acham?
+[00:58:01] Vamos lá, letra
+[00:58:11] letra A
+[00:58:13] eu estou dando mais tempo aqui para vocês
+[00:58:21] pessoal.
+[00:58:30] Letra A, letra A, letra A, beleza.
+[00:58:32] Vamos para cima? Acorda, vamos para cima.
+[00:58:34] Letra A
+[00:58:36] o price of a polêmica.
+[00:58:38] Então ele deseja obter
+[00:58:40] o custo total de propriedade da AWS
+[00:58:42] previsto.
+[00:58:44] Ele quer uma previsibilidade.
+[00:58:48] Ele quer
+[00:58:53] uma estimativa
+[00:58:55] para futuras distanciadores
+[00:58:57] VC2.
+[00:59:02] Se atentem a palavra chave.
+[00:59:04] Vamos lá, vamos seguindo.
+[00:59:14] O clã de suporte
+[00:59:16] da AWS fornece
+[00:59:18] o conjunto completo de verificações
+[00:59:20] do Trusted Device pelo menor custo.
+[00:59:22] Atenção, é desse jeito que
+[00:59:24] cai no isando. Oh, caixa alta.
+[00:59:26] Caixa alta.
+[00:59:32] Isso aí não foi um coloqueiro de proposta alta.
+[00:59:34] Não foi um coloqueiro de sem querer, não.
+[00:59:36] É propositalmente, não.
+[00:59:38] É desse jeito que
+[00:59:40] cai no isando.
+[00:59:42] E aí?
+[00:59:48] Clã de suporte
+[00:59:50] da AWS fornece o conjunto completo
+[00:59:52] de verificações do Trusted Device pelo menor custo.
+[00:59:54] Vamos lá.
+[00:59:56] Letra A
+[01:00:01] letra C letra C
+[01:00:03] Vamos lá pessoal.
+[01:00:05] A gente tem mais de 100 pessoas aqui.
+[01:00:07] Vamos lá.
+[01:00:14] Letra A letra C letra B
+[01:00:16] letra B letra D
+[01:00:18] olha
+[01:00:20] letra B letra B
+[01:00:24] Começou com muito letra A, depois foi pra letra B
+[01:00:26] letra C
+[01:00:28] letra C
+[01:00:30] Então a gente não teve aqui
+[01:00:32] uma unanimidade.
+[01:00:34] Vamos lá. Vamos entender a questão?
+[01:00:36] Vamos entender a questão?
+[01:00:38] Clã de suporte
+[01:00:41] que eu fanei esse conjunto completo de verificações
+[01:00:43] dos Trusted Device. Você se lembra quando eu falei assim
+[01:00:45] pessoal, aqui naquele quadro
+[01:00:47] eu gosto de passar aqui a linha
+[01:00:49] que é a fronteira.
+[01:00:53] Nós temos aqui o basic
+[01:00:55] nós temos aqui o developer
+[01:00:57] nós temos aqui o business
+[01:00:59] nós temos o enterprise
+[01:01:01] on ramp
+[01:01:03] e nós temos o enterprise. Aí eu falei pra vocês
+[01:01:05] pessoal, geralmente eu gosto pra
+[01:01:07] fixar o quadro
+[01:01:09] eu gosto de passar uma fronteira, vim aqui.
+[01:01:11] A gente sabe
+[01:01:13] que nós estamos justamente
+[01:01:15] do mais caro
+[01:01:17] do mais barato ou mais caro
+[01:01:19] da esquerda pra direita. Ele quer
+[01:01:21] do menor custo
+[01:01:23] A gente se lembra que o Trusted
+[01:01:25] Advisor, o Trusted Advisor
+[01:01:27] ele é completo
+[01:01:31] a partir
+[01:01:33] do business.
+[01:01:35] Então vamos lá.
+[01:01:41] A gente tem aqui o business suporte.
+[01:01:43] Então vocês viram aquele, quando a gente tava falando
+[01:01:45] justamente
+[01:01:47] quando a gente tava falando justamente daquele quadro
+[01:01:49] que é a nossa aqui, uma linha
+[01:01:51] ali no TAN, um on ramp
+[01:01:53] é um
+[01:01:55] terceirizado
+[01:01:57] entre aspas, terceirizado, que é de
+[01:01:59] cartão da AWS, no enterprise
+[01:02:01] que é o mais caro, é justamente
+[01:02:03] CLT
+[01:02:05] da AWS, Trusted Advisor
+[01:02:07] completo. Aqui a gente tá ali
+[01:02:09] da pra missão crítica pra problemas
+[01:02:11] críticos do
+[01:02:13] do business. É 60 minutos
+[01:02:15] no on ramp
+[01:02:17] no enterprise, é 15. Então assim
+[01:02:19] você tem que justamente
+[01:02:21] criá-lo
+[01:02:23] uma melhor maneira de você criar
+[01:02:25] justamente
+[01:02:27] um
+[01:02:29] estratégia, um palavra sério
+[01:02:31] estratégia pra
+[01:02:33] responder a prova.
+[01:02:36] Vamos lá. Vamos seguir.
+[01:02:40] Qual serviço, ferramenta da AWS
+[01:02:42] fornece uma visualização dos padrões
+[01:02:44] históricos de gasto da AWS e projeções
+[01:02:46] de custos futuros?
+[01:02:48] O que você acha?
+[01:03:00] DETRA D, DETRA B, DETRA D, DETRA B
+[01:03:24] DETRA D, DETRA D
+[01:03:26] DETRA D, DETRA D
+[01:03:28] Simite.
+[01:03:33] Qual serviço, ferramenta fornece
+[01:03:37] visualização
+[01:03:39] ao longo do tempo, né?
+[01:03:41] Padrões históricos
+[01:03:43] e projeções de custos futuros.
+[01:03:45] Só a gente só pode estar falando
+[01:03:47] da AWS
+[01:03:49] e Cush Explore.
+[01:03:51] Nós temos aqui
+[01:03:57] serviço de observabilidade
+[01:03:59] nós temos aqui o serviço aqui de
+[01:04:01] orçamento e finho orçamento
+[01:04:03] nós temos aqui o sendo de usagem report
+[01:04:05] uma espécie de
+[01:04:07] eu gosto de chamar o costa
+[01:04:09] de usar o report, gosto de chamar de
+[01:04:11] uma sua sua fatura de cartão de crédito
+[01:04:13] e então relatório mais
+[01:04:15] detalhado de custos
+[01:04:17] que você usou
+[01:04:19] serviço bem detalhado
+[01:04:21] com cartão de crédito
+[01:04:23] dia, hora, produto, loja,
+[01:04:25] valor
+[01:04:27] exemplo, é fazer uma analogia
+[01:04:29] ok?
+[01:04:31] Cush Explore, vamos lá
+[01:04:33] com a empresa executa sua
+[01:04:35] carga de trabalho de produção na nuvem
+[01:04:37] a AWS
+[01:04:39] a empresa precisa escolher um dos
+[01:04:41] planos de suporte
+[01:04:43] qual os planos de suporte
+[01:04:45] da AWS atenderá esses requisitos
+[01:04:47] com
+[01:04:50] menor custo
+[01:05:15] e aí, no letra A
+[01:05:23] letra C, letra B, A, C, D, B
+[01:05:25] letra B
+[01:05:27] vamos lá pessoal
+[01:05:32] mais de 100 pessoas aqui
+[01:05:34] vamos a C, B, B
+[01:05:36] que requisitos
+[01:05:43] pessoal, a empresa executa sua
+[01:05:45] carga de trabalho de produção
+[01:05:47] na nuvem da AWS
+[01:05:49] esse é o requisito
+[01:05:51] letra B, letra B, letra B
+[01:05:54] letra B, letra B
+[01:05:56] vamos lá, vamos passar
+[01:05:58] é o business support
+[01:06:00] então
+[01:06:02] que ele enquadra
+[01:06:04] que ele enquadra
+[01:06:06] a gente tinha na segunda alia
+[01:06:08] assim, indicado
+[01:06:10] ah, pra que que o business quer indicado?
+[01:06:17] ah, o business que é indicado ali
+[01:06:19] para test
+[01:06:21] tá, tá, você vê
+[01:06:23] percebe que o business
+[01:06:25] ele é mais indicado para carne
+[01:06:27] ou de produção
+[01:06:29] tá bom?
+[01:06:38] ok
+[01:06:40] produção seria a letra B
+[01:06:42] correto, produção seria a letra B
+[01:06:44] qual serviço ou ferramenta
+[01:06:48] da AWS pode fornecer recomendações
+[01:06:50] de redimensionamento para recursos
+[01:06:52] da AWS S2
+[01:06:54] sem custo adicional
+[01:06:56] se atentem
+[01:06:59] as dicas
+[01:07:01] da pergunta
+[01:07:03] se atentem as dicas
+[01:07:05] da pergunta
+[01:07:22] vamos lá
+[01:07:54] letra B, letra D
+[01:07:56] não sabe, letra C, letra B
+[01:07:58] letra B, letra A
+[01:08:02] vamos lá pessoal, vamos
+[01:08:04] vamos circular aqui
+[01:08:09] letra B, letra A
+[01:08:11] letra D
+[01:08:15] letra C também não sabe
+[01:08:17] pessoal, o seguinte
+[01:08:19] serviço ou ferramenta da AWS
+[01:08:21] pode fornecer
+[01:08:23] recomendações
+[01:08:25] de redimensionamento
+[01:08:27] para recursos da AWS S2 sem custo adicional
+[01:08:29] certo
+[01:08:31] pessoal, a resposta correta
+[01:08:33] é o custo explorer
+[01:08:35] mas antes como assim
+[01:08:46] como assim que o
+[01:08:48] que o custo explorer
+[01:08:52] faz recomendações, pessoal
+[01:08:54] pessoal
+[01:08:56] ele só faz recomendação
+[01:08:58] se você notificar algo
+[01:09:00] para você
+[01:09:04] não pode ser visualmente
+[01:09:07] eu vou até chegar aqui
+[01:09:09] eu não vou chegar a voltar porque são
+[01:09:11] são muitos slides
+[01:09:13] mas eu acho que eu consigo apertar aqui
+[01:09:15] esse dashboard
+[01:09:20] que tem lá no custo explorer
+[01:09:22] não te ajuda
+[01:09:24] a entender o que você está gastando
+[01:09:26] a pergunta
+[01:09:31] que eu deixo para vocês
+[01:09:33] poxa, eu estou gastando aqui
+[01:09:35] demais
+[01:09:37] instâncias do tipo T2Mico
+[01:09:41] mas eu sofro bastante
+[01:09:43] gargalo com esse tipo de instância
+[01:09:45] eu posso querer
+[01:09:49] usar um exemplo
+[01:09:51] um T3Mico
+[01:09:53] ou o inverso
+[01:09:55] poxa, eu estou gastando demais aqui
+[01:09:57] vou pegar aqui o M4
+[01:09:59] estou gastando demais com o M4
+[01:10:01] mas é um tipo de instância que usa
+[01:10:03] muitos outros
+[01:10:05] e usa muita memória
+[01:10:07] e o meu trabalho
+[01:10:09] não precisa disso tudo
+[01:10:11] eu posso diminuir
+[01:10:13] eu posso usar aqui um M3 slide
+[01:10:16] visualmente pessoal
+[01:10:18] visualmente
+[01:10:20] eu posso justamente entender isso
+[01:10:24] ok
+[01:10:28] vamos voltar
+[01:10:30] a gente estava bem aqui
+[01:10:32] acho que é aqui
+[01:10:34] isso
+[01:10:41] você gasta, entende
+[01:10:43] gerencia
+[01:10:50] visualmente você entende isso
+[01:10:54] ok
+[01:10:56] temos uma pergunta
+[01:10:58] aqui no chat que eu deixei um pouco de passar
+[01:11:00] tem uma pergunta sobre o plano developer
+[01:11:02] não cobre as cargas
+[01:11:04] de trabalho de produção
+[01:11:06] eu vou dar aqui um parênteses
+[01:11:08] e a gente vai voltar lá
+[01:11:10] porque ele quer, eu não gostaria de voltar
+[01:11:12] a gente não ia ficar voltando muito conteúdo
+[01:11:14] mas aqui na segunda linha
+[01:11:16] a gente tinha aqui o business
+[01:11:18] que é indicado para
+[01:11:20] produção
+[01:11:22] o base que é para iniciante o developer
+[01:11:24] é para experimentação
+[01:11:26] enterprise missão crítica
+[01:11:28] enterprise on rain
+[01:11:30] ok
+[01:11:32] vamos voltar, tirando a dor daqui
+[01:11:34] do colega, vamos lá, vamos votá-lo
+[01:11:36] vamos para a próxima
+[01:11:38] quais planos de suporte
+[01:11:40] da AWS fornece
+[01:11:42] e acessa o gerente de quanto técnica
+[01:11:44] e como estão os tantos da AWS
+[01:11:46] escolha duas, pessoal
+[01:11:48] é desse jeito na prova
+[01:11:50] escolha duas ele diz pessoal
+[01:11:52] a AWS facilita nossa vida
+[01:11:54] escolha duas
+[01:11:56] eu fiz
+[01:11:58] já tenho um tempo
+[01:12:00] uma prova da
+[01:12:02] da Huawei
+[01:12:04] prova de
+[01:12:08] nossa de routing switching
+[01:12:10] ela não dizia
+[01:12:12] a quantidade de intensificência
+[01:12:14] respondida, é um pouquinho complicado
+[01:12:16] a AWS facilita
+[01:12:18] pessoal, o gerente de conta
+[01:12:20] até que ele está disponível
+[01:12:22] que tipo de plano
+[01:12:24] dei dei dei dei dei dei
+[01:12:26] eu não vou
+[01:12:28] me alongar bastante
+[01:12:30] dei dei
+[01:12:32] só nos dois mais caros
+[01:12:34] enterprise enterprise on rain
+[01:12:36] o gerente de conta
+[01:12:38] um, que se ele exato
+[01:12:40] que a gente estava comentando
+[01:12:42] que se ele tem um
+[01:12:44] um indicado
+[01:12:46] ou até prova da AWS
+[01:12:48] vamos lá, próxima questão
+[01:12:50] qual serviço da nuvem da AWS
+[01:12:52] pode enviar alertas a clientes
+[01:12:54] se os limites de gastos
+[01:12:56] forem excedidos
+[01:13:00] enviar alerta quando
+[01:13:02] limites de gastos, personagens
+[01:13:04] foram excedidos
+[01:13:06] e ai pessoal, que vocês acham?
+[01:13:08] letra, letra
+[01:13:27] eu não é mais novo, tá certo?
+[01:13:29] com la, letra
+[01:13:31] letra sim, o AWS budget
+[01:13:33] pessoal
+[01:13:35] pessoal, para a chave
+[01:13:37] se atente a pergunta
+[01:13:41] alertas
+[01:13:44] limites de gastos forem excedidos
+[01:13:46] seja
+[01:13:48] orçamento
+[01:13:50] budgets
+[01:13:52] passamos
+[01:13:54] vamos para a próxima
+[01:13:56] vamos entrar agora
+[01:13:58] pessoal, quer ser dano lá um status
+[01:14:00] pessoal, atenção, eu quero
+[01:14:02] atenção aqui
+[01:14:09] eu acredito que
+[01:14:11] pode ser que seja um caso
+[01:14:13] de alguns colegas
+[01:14:15] estar assistindo aqui a primeira live
+[01:14:17] mas quem já está esses 3 dias
+[01:14:19] e eu salentei um combinado aqui
+[01:14:21] que eu vou combinar
+[01:14:23] pessoal, quando chegar
+[01:14:25] num assunto de um serviço
+[01:14:27] de um recurso
+[01:14:31] que é certeza caindo em exame
+[01:14:33] eu vou comentar para vocês
+[01:14:35] chegou mais outro
+[01:14:39] falando de esse 3
+[01:14:42] melhor, antes de eu falar
+[01:14:44] coloque aqui no chat, eu estou olhando aqui pro chat
+[01:14:46] coloque aqui no chat
+[01:14:48] serviços ou repulsos que eu disse para vocês
+[01:14:50] que vão ser certeza que vai caindo em exame
+[01:14:52] coloque aqui no chat
+[01:14:56] aqui, quero saber se vocês
+[01:15:00] se lembram disso
+[01:15:02] o que é importante
+[01:15:04] todo dia eu recebo feedback
+[01:15:06] de alunos de exame
+[01:15:08] e daqueles
+[01:15:10] serviços que eu disse que
+[01:15:12] caiam todas as questões
+[01:15:14] vamos lá
+[01:15:16] o gavel
+[01:15:18] o air tech
+[01:15:20] kaf
+[01:15:22] s3, aurora
+[01:15:24] esses que eu disse para vocês vão ser
+[01:15:26] cair certeza, disse mais dois
+[01:15:28] questão de rts
+[01:15:30] dano de bi
+[01:15:32] eu disse mais
+[01:15:35] importantíssimo
+[01:15:37] o cloud pratixon
+[01:15:39] modelo de responsabilidade
+[01:15:41] compartilhada
+[01:15:43] imagens de se migrar
+[01:15:52] para a nuvem
+[01:15:54] felizes de nuvem, o gavel botou aqui
+[01:15:56] vai cair
+[01:16:00] vai cair na prova, se vai ser
+[01:16:02] 2 questões, se vai ser 5 questões, se vai ser 4
+[01:16:04] não ai
+[01:16:06] não tem como adivinhar
+[01:16:08] mas vai cair no exame
+[01:16:18] a nós vai ser 2 launch types
+[01:16:20] vai cair nos anos de 2006
+[01:16:22] ela vai trazer cenários
+[01:16:24] ela vai contar historinha
+[01:16:26] no começo da pergunta
+[01:16:28] e vai fazer
+[01:16:30] qual é o melhor modelo de compra
+[01:16:32] para aquela situação
+[01:16:34] vamos lá, vamos com o bívio
+[01:16:41] a os s2 launch types
+[01:16:43] vamos lá
+[01:16:45] nós temos aqui sobre demanda
+[01:16:47] estresse spot, save blade
+[01:16:49] distância
+[01:16:51] é...
+[01:16:53] dedicada, a rocha dedicada
+[01:16:55] temos alguns aqui
+[01:16:57] atenção
+[01:17:02] sempre
+[01:17:06] na verdade, todas as outras
+[01:17:08] como spot, estresse zebadas
+[01:17:10] ou estresse dedicada
+[01:17:12] sempre vai ser comparado
+[01:17:14] com o
+[01:17:16] sobre demanda
+[01:17:22] cuidado que tem coisas que o pessoal vota daqui
+[01:17:24] que eu disse que pode cair
+[01:17:26] pode ser que não cair
+[01:17:28] mas tem serviços e recursos
+[01:17:30] que realmente vale o bom cair
+[01:17:32] e foi o que eu comentei agora
+[01:17:34] a pouco que eu se usa atrás
+[01:17:36] e a gente botando mais coisas
+[01:17:38] de toda maneira, tem que estudar
+[01:17:46] todos os outros modelos de compra
+[01:17:48] vão ser comparados com o sobre demanda
+[01:17:50] todos os outros
+[01:17:52] quero comparar, spot
+[01:17:54] se comparar, quantos percentes
+[01:17:56] pode ser mais barata
+[01:17:58] com o parco sobre demanda
+[01:18:00] a hg-rocha desde
+[01:18:02] comparar com o sobre demanda
+[01:18:05] a gente reserva, comparar com o sobre demanda
+[01:18:07] pessoal, instâncias sobre demanda
+[01:18:09] instâncias sobre demanda
+[01:18:11] elas tem um case de uso
+[01:18:14] instâncias sobre demanda tem um case de uso
+[01:18:20] e um case que não é
+[01:18:22] da sobre demanda é
+[01:18:24] usar ela por muito tempo
+[01:18:28] é assim, porque o trabalho aqui que vou
+[01:18:32] é um teste
+[01:18:34] mas o teste é de longo prazo
+[01:18:36] eu vou trabalhar com ela
+[01:18:38] com um ano e meio
+[01:18:40] eu trabalho aqui por
+[01:18:42] dois anos
+[01:18:44] instâncias sobre demanda você pode preparar o porço
+[01:18:46] que é mais caro
+[01:18:48] para ver o que é mais caro
+[01:18:57] a auto-cocha ao longo do prazo
+[01:18:59] auto-cocha ao longo do prazo
+[01:19:01] é mais cara
+[01:19:03] é mais cara
+[01:19:05] se for usado a um do ela tem um case
+[01:19:07] a cobrança pode ser por hora
+[01:19:12] ou segundo
+[01:19:14] como é?
+[01:19:17] a cobrança pode ser por hora ou segunda
+[01:19:19] é eu que escolhe
+[01:19:21] calma
+[01:19:25] agora eu lembrei
+[01:19:27] com o Erwin botou
+[01:19:29] a definição de dúvida
+[01:19:31] a questão de AS, PAS e SAS
+[01:19:33] você se lembra da comparação
+[01:19:35] e AS e PAS
+[01:19:37] serviços gerenciados
+[01:19:39] para serviços não gerenciados por exemplo
+[01:19:41] um serviço que não é gerenciado
+[01:19:43] instâncias C2
+[01:19:45] quando eu estou criando instâncias
+[01:19:47] eu escolho um sistema operacional
+[01:19:49] eu posso escolher Windows
+[01:19:51] Mac
+[01:19:53] eu posso escolher
+[01:19:55] serviço de gerenciado
+[01:19:57] não me importa
+[01:20:01] se você gerenciar não me importa
+[01:20:05] o que vai estar rodando lá
+[01:20:07] se é problema da AWS
+[01:20:09] o dele tem a responsabilidade de compartilhar
+[01:20:11] que ela
+[01:20:13] é responsável
+[01:20:15] que a gente é responsável
+[01:20:17] definir AS, PAS e SAS
+[01:20:19] onde a gente é responsável disso
+[01:20:21] onde a gente é responsável daqui
+[01:20:23] onde a gente é responsável da PAS
+[01:20:25] e daquilo disso
+[01:20:27] tem que entender
+[01:20:29] a comparação pode ser por hora do segundo
+[01:20:31] pessoal vai depender do sistema operacional
+[01:20:35] o que for o sistema operacional
+[01:20:37] Linux
+[01:20:45] é o segundo com o mínimo
+[01:20:47] de 60 segundos, ou seja, um minuto
+[01:20:49] como você ansei o mínimo de 60 segundos?
+[01:20:51] você vai lá, criou a mac de Linux
+[01:20:53] a siga ela ficou para não ter desligou
+[01:20:55] isso foi menos de um minuto
+[01:20:57] é o mínimo
+[01:21:02] por hora
+[01:21:04] acessei instâncias Windows
+[01:21:08] fui lá a gente criou uma instância
+[01:21:10] Windows
+[01:21:12] criou uma instância Windows
+[01:21:14] usei por 20 minutos
+[01:21:16] vai pagar uma hora
+[01:21:20] é assim que a bunda toca
+[01:21:22] não interrelacionado a isso
+[01:21:24] a licenciamento aqui o Linux
+[01:21:26] não é licenciado
+[01:21:28] o Windows é, você tem produtos macrosoft
+[01:21:30] é justamente a licenciada
+[01:21:34] ela não tem compromisso
+[01:21:36] ou seja, você não precisa chegar lá
+[01:21:38] na WS e firmar o contrato com ela
+[01:21:40] você usa
+[01:21:42] você paga
+[01:21:44] pelo que usa
+[01:21:46] famoso PAS
+[01:21:48] Azeio Code
+[01:21:50] sem pagamento adiantado
+[01:21:52] você não precisa pagar
+[01:21:57] adiantado para usar sobre demanda não
+[01:21:59] o colega
+[01:22:01] perguntou, licenciam Windows
+[01:22:03] hora, Linux, é minuto
+[01:22:05] não que Linux tenha licença
+[01:22:07] mas você paga por minuto
+[01:22:09] o mínimo é um minuto
+[01:22:11] o mínimo cobra o segundo
+[01:22:13] só que o mínimo é um minuto
+[01:22:15] o valor mínimo
+[01:22:17] é o mesmo que o que eu trouxe aqui
+[01:22:19] porra
+[01:22:21] eu ligo uma máquina Windows, quero licenciar
+[01:22:23] a gente sabe que o tio Bill Gates cobra muito caro
+[01:22:25] tu usou por 10 minutos, 15 minutos
+[01:22:27] só que pagar 10, 15 minutos
+[01:22:29] não vai, da WS não deixa
+[01:22:31] você paga por hora
+[01:22:33] o mínimo é um valor
+[01:22:38] o aumento da diminuição da capacidade
+[01:22:40] é o que a gente vê falando
+[01:22:42] se você não faz o último nosso encontro falando auto scaling group
+[01:22:47] o auto scaling group
+[01:22:49] eu posso aumentar a diminuição da capacidade
+[01:22:51] eu posso mudar de estância
+[01:22:53] eu posso mudar uma estância maior
+[01:22:55] aumentar o VCP use
+[01:22:57] aumentar memória
+[01:22:59] eu posso aumentar a largura de banda
+[01:23:01] de rei na longa banda
+[01:23:03] de rei
+[01:23:05] eu escolho
+[01:23:10] antes beleza, já não é
+[01:23:12] para usar a longa prazo
+[01:23:14] para que é
+[01:23:16] vou repetir
+[01:23:18] já falei, como eu falei hoje
+[01:23:20] para lá na chata
+[01:23:25] para de trabalho
+[01:23:27] a curto prazo
+[01:23:31] para validar
+[01:23:33] para não tem aqui
+[01:23:35] para validar hipóteses
+[01:23:37] para não tem aqui
+[01:23:39] ah tem, perdão
+[01:23:41] testar
+[01:23:46] outra bastante usada nas provas
+[01:23:48] pico de utilização imprevisível
+[01:23:52] experimentar
+[01:23:54] você está vendo aqui
+[01:23:58] que nada remete
+[01:24:00] a uso de longo prazo
+[01:24:04] preciso testar
+[01:24:06] sobre a manda, ah preciso valer dar ali
+[01:24:08] olha, eu dou uma complicação aqui
+[01:24:10] se isso vai dar certo
+[01:24:12] qualquer versão do índio
+[01:24:14] se isso vai dar certo
+[01:24:16] qualquer versão do índio
+[01:24:18] deixa eu testar
+[01:24:20] deixa eu validar
+[01:24:22] experimentar aqui
+[01:24:26] sobre a manda
+[01:24:28] sem compromisso
+[01:24:30] para que eu pelo uso
+[01:24:32] para a próxima
+[01:24:34] instâncias
+[01:24:36] reservadas
+[01:24:38] instâncias reservadas
+[01:24:40] sobre a manda, ela chega
+[01:24:42] até
+[01:24:44] 72% de desconto
+[01:24:46] aplicações que exigem uma capacidade
+[01:24:50] reservada
+[01:24:56] o comprometimento de uso da instância
+[01:24:58] por um período de 1 ou 2 anos
+[01:25:00] aqui não tem história
+[01:25:05] você vai ter que firmar um contrato com a
+[01:25:07] ws
+[01:25:12] geralmente é para carros de trabalho
+[01:25:14] já previsível
+[01:25:16] você já criou sua aplicação
+[01:25:18] você já criou sua aplicação
+[01:25:20] para a AlioTubo
+[01:25:22] usando a demanda
+[01:25:24] testes, valitações
+[01:25:26] agora você vai botar o que?
+[01:25:31] para botar em produção
+[01:25:35] você já tem
+[01:25:37] uma
+[01:25:39] previsibilidade
+[01:25:41] você já tem uma previsibilidade
+[01:25:43] se eu for usar a demanda
+[01:25:51] eu vou ter que preparar a carteira
+[01:25:53] ó
+[01:25:55] possui 3 modos de pagamento
+[01:26:03] Nuri Purin Auri
+[01:26:05] agora
+[01:26:07] você complica de vez
+[01:26:09] agora você complica de vez
+[01:26:15] vamos falar aqui no meu seará
+[01:26:21] quem te acha esse de Nuri Purin Auri
+[01:26:23] que eu não sei que eu não faço nem ideia
+[01:26:27] me ajuda aí
+[01:26:29] vamos lá
+[01:26:31] pessoal
+[01:26:33] existe 3 modos de pagamento
+[01:26:35] o Nuri
+[01:26:37] esse
+[01:26:39] N
+[01:26:41] é de NON
+[01:26:48] que é um N
+[01:26:50] ele não tem
+[01:26:52] pagamento adiantado
+[01:26:54] não tem
+[01:26:56] pagamento adiantado
+[01:27:01] o P
+[01:27:03] é de
+[01:27:10] parcial
+[01:27:12] ou seja
+[01:27:16] ah, estou com um dia aqui no post
+[01:27:18] vou pagar metade
+[01:27:25] eu vou pagar metade
+[01:27:27] a gente vai viver da boa as fãs
+[01:27:29] tomo desconto
+[01:27:35] nós temos aqui o A
+[01:27:37] o A é de
+[01:27:40] é tudo
+[01:27:42] o dia sobrando aqui
+[01:27:44] eu vou firmar o contrato de 1 ano
+[01:27:46] e vou pagar logo tudo
+[01:27:48] eita desconto bom
+[01:27:50] é um desconto muito bom
+[01:27:57] então você tem 3 modos de pagamento
+[01:27:59] ai
+[01:28:01] da mar
+[01:28:03] e perrôdou
+[01:28:05] pode cair
+[01:28:07] pode cair sim
+[01:28:09] eu sei entender
+[01:28:11] pessoal, vai só
+[01:28:13] com inglês na primeira letra
+[01:28:15] não
+[01:28:20] parcial, o ideal
+[01:28:22] tudo
+[01:28:24] não pago nada
+[01:28:26] pago um pouquinho
+[01:28:28] pago tudo
+[01:28:30] a medida você vai metade desconto
+[01:28:37] tá bom
+[01:28:41] não é nao
+[01:28:45] vamos lá, vamos para a próxima
+[01:28:53] para que serve Anderson
+[01:28:57] para ambiente de produção
+[01:28:59] que já foi testado e não vai ser modificado
+[01:29:01] ou ou ou
+[01:29:03] ou
+[01:29:05] ou
+[01:29:07] ambiente de produção que foi testado
+[01:29:09] já foi validado
+[01:29:11] lembra lá sobre demanda, já foi
+[01:29:13] validado, já foi testado
+[01:29:15] isso é não
+[01:29:20] não é nao
+[01:29:22] não é agora
+[01:29:24] não será modificado
+[01:29:26] a aplicação simples e ser estado
+[01:29:28] constante, excelente
+[01:29:30] para banco de dados
+[01:29:32] excelente para banco de dados
+[01:29:38] certo
+[01:29:47] beleza, vamos para a próxima
+[01:29:51] nós temos também
+[01:29:53] save plays
+[01:29:57] save plays pessoal
+[01:29:59] já é um compromisso por hora
+[01:30:01] ele é mais
+[01:30:03] flexível
+[01:30:05] do que as instâncias
+[01:30:07] reservadas
+[01:30:09] tá bom, ele tem justamente
+[01:30:11] essa
+[01:30:13] essa flexibilidade
+[01:30:15] é muito voltado
+[01:30:17] é muito voltado
+[01:30:19] para questões de custo
+[01:30:21] ok
+[01:30:30] ele tem um compromete gasto por hora
+[01:30:32] por período ali de
+[01:30:34] de
+[01:30:36] de um ou três anos
+[01:30:38] e por soe de tris forma de pagamento
+[01:30:40] novo também, parcial
+[01:30:42] é o mesmo que a gente está argumentando agora pouco tempo
+[01:30:44] carrega de trabalho de novo
+[01:30:46] a duração com aplicativo
+[01:30:48] em execução 24 horas, 7 dias
+[01:30:50] do semana
+[01:30:52] por exemplo
+[01:30:54] Uber
+[01:30:56] o meu nome
+[01:31:00] iFood
+[01:31:06] ok
+[01:31:08] eu só estou vendo aqui que
+[01:31:10] trouxe um burburinho
+[01:31:12] o nome baixo e o alvo
+[01:31:14] só
+[01:31:16] me corrente se estiver errado
+[01:31:18] vocês podem olhar lá no
+[01:31:20] no google
+[01:31:22] o nome
+[01:31:24] é
+[01:31:26] nome
+[01:31:28] é up front
+[01:31:30] eu tenho que ver
+[01:31:32] se eu não ver eu não lembro
+[01:31:34] ó
+[01:31:38] nome up front
+[01:31:42] up front
+[01:31:44] up front
+[01:31:46] reserva a distância
+[01:31:48] se não falha memória
+[01:31:50] a parte
+[01:31:52] a parcial, up front
+[01:31:54] reserva a distância
+[01:31:56] alvo
+[01:31:58] up front
+[01:32:00] reserva a distância
+[01:32:02] me corrigo aqui
+[01:32:04] coloque aqui no chat aqui se
+[01:32:06] estiver errado, tá bom
+[01:32:08] por favor
+[01:32:10] sem planos
+[01:32:12] vamos lá
+[01:32:14] vamos falar agora de rosto dedicado
+[01:32:19] pessoal, o rosto dedicado já caiu
+[01:32:21] pessoal, na verdade todos caem em prova
+[01:32:23] mas parece que toda prova que
+[01:32:25] faço de cloro de cloro de protista
+[01:32:27] geralmente a gente
+[01:32:29] estruturas aqui fazemos ali de vez em quando
+[01:32:31] eu fiz uma vez com o malu
+[01:32:33] eu fiz depois mais três
+[01:32:35] e já fiz quatro vezes
+[01:32:37] de tempos e tempos eu estou fazendo
+[01:32:39] vamos ver como é que está o nível da prova
+[01:32:41] se é aquilo basicamente ali
+[01:32:43] que a gente está alinhando e descionando
+[01:32:45] para usar a luz, tá bom
+[01:32:47] mas eu não sei porquê
+[01:32:49] mas rosto dedicado para mim toda a vida
+[01:32:51] então quando eu estou falando para você que vai caindo
+[01:32:53] vai cair, você vai ser rosto dedicado
+[01:32:55] você vai ser
+[01:32:57] sob demanda e até um
+[01:32:59] essa brincadeira aqui
+[01:33:01] do nojo
+[01:33:03] do pássaro e do alvo
+[01:33:05] fixa na mente
+[01:33:07] é você pode remetir
+[01:33:09] naquele dia que a gente está até brincando
+[01:33:11] chat, tal, tal, tal
+[01:33:13] agora não é
+[01:33:15] tudo é um, tudo você tem que levar ali para o lado
+[01:33:17] positivo, então o rosto
+[01:33:19] dedicado, ele tem
+[01:33:23] exatamente
+[01:33:25] um árvore dedicado
+[01:33:27] pessoal, ele é um servidor
+[01:33:29] físico
+[01:33:31] lá dentro do data center
+[01:33:33] região, expoibilidade
+[01:33:35] data center
+[01:33:37] ele tem um ar de
+[01:33:40] data, ele tem um servidor físico
+[01:33:42] para você
+[01:33:44] mas antes, mas porquê que as pessoas
+[01:33:46] porquê que as empresas usam
+[01:33:48] muito o rosto dedicado
+[01:33:50] pessoal, tem empresa
+[01:33:52] e aqui
+[01:33:54] vai uma palavra chaca, atenção
+[01:33:56] atenção, atenção, atenção
+[01:33:58] a roberta botou aqui
+[01:34:00] no, no
+[01:34:02] front reserve
+[01:34:04] estância, é isso aí
+[01:34:06] beleza, então
+[01:34:08] o que vai mudar se a primeira
+[01:34:10] a primeira lei
+[01:34:12] não?
+[01:34:14] posto não e
+[01:34:16] e óbvio, então o rosto dedicado
+[01:34:18] essas empresas porquê que ele usa
+[01:34:20] pessoal, tem empresas
+[01:34:22] que dizem assim, ó
+[01:34:24] eu sei que a nova tendência
+[01:34:26] eu sei que a nova tendência
+[01:34:28] é
+[01:34:30] nuvem
+[01:34:32] nuvem, nuvem
+[01:34:36] é, é, é
+[01:34:38] a
+[01:34:40] Huawei
+[01:34:42] Google Cloud
+[01:34:44] só tem um problema
+[01:34:46] eu mexo com um, vou chutar
+[01:34:48] vou chutar
+[01:34:50] eu mexo aqui com um
+[01:34:52] dinheiro
+[01:34:54] eu mexo com um dinheiro de tecêus
+[01:34:56] um banco, um banco, ficou legal agora
+[01:34:58] um banco
+[01:35:00] vou me agar para a nuvem
+[01:35:02] ó, eu vou usar as nossas exercicios
+[01:35:04] 2, mas dentro daquele
+[01:35:06] hardware, dentro daquele servidor
+[01:35:08] só pode ter minha empresa
+[01:35:10] mas porque
+[01:35:12] compliance
+[01:35:16] compliance
+[01:35:26] requisitos de
+[01:35:28] conformidade
+[01:35:34] não pode ter outra empresa
+[01:35:36] só tem que ter a minha
+[01:35:40] aí é o meu mim
+[01:35:42] se cair algo parecido na perna, você vai
+[01:35:44] ter que colocar posto dedicado
+[01:35:46] vamos lá, passando
+[01:35:49] é um servidor físico
+[01:35:51] um servidor de um servidor
+[01:35:53] ele pode
+[01:35:55] compliance, conformidade
+[01:35:57] eu penso, vou trabalhar com dinheiro
+[01:35:59] vou ser lá, vou trabalhar com outra coisa
+[01:36:01] de dinheiro, mas
+[01:36:03] que seja algo delicado
+[01:36:05] conformidade, compliance
+[01:36:07] eu não posso ter outra empresa, eu não posso
+[01:36:09] dividir hardware, não posso dividir hardware
+[01:36:11] não posso
+[01:36:15] a minha empresa tem que cumprir requisitos
+[01:36:17] legais
+[01:36:22] você tem visibilidade só que é
+[01:36:24] goste
+[01:36:26] o cumprão de penteamento, pode ser por cedo
+[01:36:28] ou sob demanda de horas
+[01:36:30] ou por um período de 1 a 3 anos
+[01:36:32] você pode comprar por horas
+[01:36:34] ou por um período de 1 a 3 anos
+[01:36:36] se você optar por reservar
+[01:36:38] por 1 a 3 anos
+[01:36:40] você vai ter até 70%
+[01:36:42] de comparação
+[01:36:44] com a gente de sob demanda
+[01:36:46] outro que é uma das minhas provas
+[01:36:51] vinculado a licenças
+[01:36:53] olha o que que é que achamos
+[01:36:55] uma empresa
+[01:36:58] usa ali
+[01:37:00] uma empresa usa ali
+[01:37:02] o Microsoft se consegue
+[01:37:04] e ela pagou muito caro
+[01:37:06] pela licença, lembra daí
+[01:37:08] Microsoft
+[01:37:10] pagou muito caro pela licença
+[01:37:12] a empresa está em processo
+[01:37:14] migratório para a nuvem
+[01:37:16] porém com tudo, todavia
+[01:37:18] ela pagou muito caro
+[01:37:20] na licença e não queria
+[01:37:22] perder o dinheiro investido
+[01:37:24] só uma maneira de você
+[01:37:26] não ter que pagar uma nova licença
+[01:37:28] para você trazer 1 Crems para a nuvem
+[01:37:30] licença de software
+[01:37:32] pode ser o Microsoft
+[01:37:36] se consegue
+[01:37:40] você ir para o Social Language Center
+[01:37:44] para você trazer a sua licença
+[01:37:46] que você trouxe no Crems
+[01:37:53] você vai ter que obrigatoriamente
+[01:37:55] você não tem
+[01:37:57] você não tem o
+[01:37:59] o status reservado
+[01:38:01] você não tem sob demanda
+[01:38:03] você não tem soco
+[01:38:05] não tem host
+[01:38:08] o colega do botão aqui
+[01:38:10] é assim para fazer o governo de estados
+[01:38:12] nós temos também as nuvens
+[01:38:14] governamentais
+[01:38:16] por exemplo
+[01:38:18] a chasuísta é sua própria nuvem
+[01:38:20] da AWS
+[01:38:22] ou também a China
+[01:38:24] tem a sua prova também da AWS
+[01:38:26] ela se mistura
+[01:38:28] isso aqui está muito envolvido
+[01:38:30] complães
+[01:38:32] com segurança obviamente
+[01:38:34] né, viu
+[01:38:36] passando
+[01:38:38] estâncias spot
+[01:38:40] é aquele dia de todo mundo que eu gosto das estâncias
+[01:38:42] de spot porque é mais barata
+[01:38:44] sim, é mais barata
+[01:38:46] as estâncias
+[01:38:48] spot
+[01:38:50] são as mais baratas
+[01:38:52] ela usa capacidade
+[01:38:54] com taxa na oceana da AWS
+[01:38:56] ou seja, o preço ajustar novamente
+[01:38:58] pela oferta demanda
+[01:39:00] o que aqui o institutor de vocês é o Anderson
+[01:39:02] era aluno
+[01:39:04] da web saldo 06
+[01:39:06] lá em outubro de 2022
+[01:39:08] ela era diferente
+[01:39:10] isso aqui é uma das coisas que eu atualizei hoje
+[01:39:12] antigamente era uma espécie de
+[01:39:18] de leilão
+[01:39:20] tinha ali a AWS
+[01:39:22] ele está falando agora de extermino físico
+[01:39:24] né, aí lá naquele serviço
+[01:39:26] as vezes tem um acabo
+[01:39:28] tem um
+[01:39:30] alguns recursos ali
+[01:39:32] que está com capacidade ociosa
+[01:39:34] com instância do CC2
+[01:39:36] dá para dar ocioso
+[01:39:38] cara
+[01:39:40] vamos ver quem aqui quer pagar por esse IP baratinho
+[01:39:42] aí falando poxa, eu dou
+[01:39:44] tanto
+[01:39:46] eu dou tanto, ouva, esse daqui
+[01:39:48] deu marido que você
+[01:39:50] essa capacidade ociosa vai ficar pra ele
+[01:39:52] porém que eu tô dando a AWS
+[01:39:54] solicitava de volta
+[01:39:56] você não tinha como dizer né, ela te avisava
+[01:39:58] era mais ou menos 3 mil
+[01:40:00] eu tô lembrando a documentação
+[01:40:02] mas se você não falha em memória de 3 minutos
+[01:40:04] aí ela te avisava
+[01:40:06] ó, vou tomar de volta
+[01:40:08] é, 3 anos né, vou tomar de volta
+[01:40:12] era a cena, até cara, só por favor
+[01:40:14] só avisável
+[01:40:16] antigamente
+[01:40:18] tinha essa repetir esse negócio de leilão
+[01:40:20] hoje não é mais assim
+[01:40:22] hoje não é mais
+[01:40:24] então
+[01:40:26] toda capacidade muito associosa
+[01:40:28] o preço está ajustado legalmente
+[01:40:30] e você vai ter demanda
+[01:40:32] aí você pode
+[01:40:34] contratar essa capacidade ociosa
+[01:40:36] então você memoriza como
+[01:40:38] capacidade ociosa lá da AWS
+[01:40:40] então
+[01:40:42] a interrupção
+[01:40:44] é quando a AWS precisa da capacidade de volta
+[01:40:46] ou se ultrapassar um limite
+[01:40:48] opcional de preço possível
+[01:40:50] cara
+[01:40:52] eu vou pensar daquele
+[01:40:54] daquele
+[01:40:56] daquele servidor, ou daquele hack
+[01:40:58] que você precisar
+[01:41:00] e aqui é do que você estava usando que era capacidade ociosa
+[01:41:02] hoje não é mais
+[01:41:04] ela pode tomar de volta
+[01:41:06] então, não tire isso pra trabalho
+[01:41:08] pelo amor de Deus, como é que você vai
+[01:41:10] ah não, é o seguinte
+[01:41:12] a gente brasileira
+[01:41:14] eu tenho uma pessoa da minha família que é
+[01:41:16] poxa
+[01:41:18] é 90%
+[01:41:20] o saldo de escombe
+[01:41:22] chegou olho brilha
+[01:41:24] o olho brilha, o olho brilha
+[01:41:26] nossa 90% de escombe
+[01:41:28] aí o resto
+[01:41:30] isso aqui tudo é ignorado, esquece
+[01:41:32] não, não
+[01:41:34] 90% de escombe
+[01:41:40] que lei, pode trabalhar com o banco de
+[01:41:45] também, só um pouco de data se a gente transse
+[01:41:47] pode a AWS, todo mundo de volta
+[01:41:49] tem 3 minutos
+[01:41:51] não tem muita pra salvar nada
+[01:41:55] é útil quando você tem urgência
+[01:41:57] de grande capacidade comprasional
+[01:41:59] com baixo custo, carros de trabalho
+[01:42:01] tolerante, afalho, atenção
+[01:42:03] outra palavra-chave
+[01:42:05] que realmente muito a esporte
+[01:42:07] tolera falhas, como assim ano?
+[01:42:09] lá eu pergunto
+[01:42:11] conta a historinha
+[01:42:13] ah, pode ser ali, ela pode
+[01:42:16] começar
+[01:42:18] se a AWS
+[01:42:20] não vai deixar tão na cara
+[01:42:22] mas se perder aquele trabalho
+[01:42:24] ela pode começar tudo de novo que não tem problema
+[01:42:26] ela tolera falhas
+[01:42:28] ela pode iniciar do início de novo
+[01:42:30] início do início
+[01:42:32] de novo
+[01:42:36] então tá muito ligado se a gente não tem tolerância
+[01:42:38] com atenção
+[01:42:43] trabalhos e lojas, análise de dados
+[01:42:45] é algo que você vai
+[01:42:47] precisar com grande urgência
+[01:42:49] é um trabalho lá que se você
+[01:42:51] perder, perdeu
+[01:42:53] não, você pode
+[01:42:55] começar tudo de novo
+[01:42:57] spot
+[01:42:59] só a próxima
+[01:43:03] então a gente tem aqui mais um quadro
+[01:43:05] sobre demanda, ambiente de
+[01:43:07] testes, pigs, homologação
+[01:43:09] aqui já para o ambiente de produção
+[01:43:11] né, com o dia aqui
+[01:43:13] computação extra, que é distância
+[01:43:15] spot, né
+[01:43:17] ok, vamos seguindo
+[01:43:22] perda pra gente
+[01:43:25] uma empresa geralmente usa toda
+[01:43:27] sua capacidade atual do Amazon EC2
+[01:43:29] para executar carnes de trabalho sem estado
+[01:43:31] a empresa quer
+[01:43:33] otimizar seus custos no EC2
+[01:43:35] que tipo de distância EC2
+[01:43:37] atenderá esses requisitos
+[01:43:39] e aí pessoal
+[01:44:04] o que vocês acham?
+[01:44:28] a, a, a
+[01:44:31] a, a, d
+[01:44:33] a, a
+[01:44:35] vamos lá pessoal, muito mais
+[01:44:37] gente quer, a letra c
+[01:44:43] vamos lá começar a responder
+[01:44:50] vamos lá, vamos responder
+[01:44:52] vamos lá
+[01:44:54] uma empresa geralmente
+[01:44:56] não usa toda sua capacidade atual
+[01:44:58] do Amazon EC2 para executar
+[01:45:00] carnes de trabalho sem estado
+[01:45:02] a empresa quer otimizar seus custos EC2
+[01:45:04] qual o tipo de distância
+[01:45:06] atenderá esses requisitos
+[01:45:08] e sua grande maioria
+[01:45:10] deixa eu olhar aqui o chat
+[01:45:12] papapá, lembra a, lembra a, lembra a
+[01:45:14] lembra a, lembra a, lembra a, lembra a
+[01:45:16] não mova a lei com a, com a
+[01:45:18] imunidade né, a pessoa
+[01:45:20] vai passando
+[01:45:22] vamos lá pessoal, distância
+[01:45:24] spot
+[01:45:26] eu acabei de comentar pra vocês
+[01:45:28] olha a palavra chá
+[01:45:30] chá, chá fi
+[01:45:34] palavra chá fi
+[01:45:36] cargas de trabalho sem estado
+[01:45:38] vou até circular em vermelho
+[01:45:40] aqui ó, ó, ó
+[01:45:42] sem estado
+[01:45:44] é aquele negócio que eu falei pra
+[01:45:50] vocês, ó, ó
+[01:45:52] tou, nem
+[01:45:54] ai
+[01:45:56] eu só tô usando o poder
+[01:46:01] contacionar, mas
+[01:46:03] fazer processamentos em lotes
+[01:46:05] aí
+[01:46:07] eu pego aqui a pergunta do colega
+[01:46:09] foi do Gabriel, o quanto tempo
+[01:46:11] devo contratar a spot e qual
+[01:46:13] ser a diferença entre sobre demanda
+[01:46:15] para eles atestam as
+[01:46:17] distâncias spot
+[01:46:19] vamos lá
+[01:46:22] a sobre demanda
+[01:46:24] e a spot, ambas são sem
+[01:46:26] contrato
+[01:46:33] mas quando você, aí o exemplo
+[01:46:35] ambas são sem contrato
+[01:46:37] sob
+[01:46:39] demanda
+[01:46:41] spot
+[01:46:43] vamos lá
+[01:46:46] a gente comentou
+[01:46:48] que a sobre demanda, ela tem
+[01:46:50] essa flexibilidade que é pra
+[01:46:52] testes, validações
+[01:46:54] homologações
+[01:46:58] então geralmente como você tá fazendo
+[01:47:00] esse tipo de teste
+[01:47:02] você, vou até botar aqui
+[01:47:07] desculpa aí, os carros
+[01:47:09] eu perdo pra desenhar com malzinho ruim
+[01:47:14] guardando
+[01:47:16] usar esse termo
+[01:47:18] guardando estado
+[01:47:20] tá fazendo teste
+[01:47:22] você precisa de teste, precisa de
+[01:47:24] esse retorno, você tá esperando no almo
+[01:47:26] isso é bem importante pra você
+[01:47:31] você tá fazendo validações, você tá fazendo
+[01:47:33] validações, você espera um retorno
+[01:47:35] você quer ver
+[01:47:42] a spot não, você já pensou
+[01:47:47] você já pensou
+[01:47:49] tô fazendo um teste
+[01:47:51] para um aplicativo
+[01:47:54] cara, eu tô
+[01:47:56] validando, o teste vai ser
+[01:47:58] de 12 horas
+[01:48:00] emiterrúpitas
+[01:48:02] 12 horas, eu nem escrevi aqui
+[01:48:04] aqui embaixo, 12 horas
+[01:48:06] em
+[01:48:08] interrúpitas
+[01:48:10] é o meu teste
+[01:48:12] 12 horas
+[01:48:15] emiterrúpitas
+[01:48:19] e eu preciso ver resultado, eu tô validando
+[01:48:21] aí que você pensa
+[01:48:23] eu vou
+[01:48:25] contratar instâncias reseradas
+[01:48:27] poste dedicado
+[01:48:32] não
+[01:48:34] tô fazendo um teste aqui de 12 horas
+[01:48:36] vou pegar o resultado
+[01:48:38] vamos fazer algumas validações
+[01:48:40] nossa taxa de construção
+[01:48:42] agora tu já pensou
+[01:48:44] tô fazendo isso na spot
+[01:48:46] lá
+[01:48:48] bonitinho legal
+[01:48:50] tá lá bonitinho
+[01:48:52] 3 horas depois
+[01:48:54] a AWS te avisa
+[01:48:56] ó, nós vamos pegar de volta a capacidade
+[01:48:58] ó, esquece das 3 horas
+[01:49:04] tu já tá 11 horas e meia
+[01:49:06] fazendo o teste
+[01:49:08] 11 horas e meia
+[01:49:10] fazendo o teste
+[01:49:12] faltando meia hora para terminar o teste
+[01:49:17] a AWS diga assim, eu quero de volta
+[01:49:19] eu quero de volta
+[01:49:23] a capacidade que tá bociosa
+[01:49:25] agora ela não vai tá mais
+[01:49:27] a demanda aumentou
+[01:49:29] e aí
+[01:49:31] e aí
+[01:49:35] meus caros comegas
+[01:49:39] deu muito
+[01:49:41] essa grande diferença de
+[01:49:43] spot
+[01:49:45] vai sob demanda
+[01:49:47] nesse caso
+[01:49:49] as 12 horas em interruptas
+[01:49:51] ela
+[01:49:54] não poderia
+[01:49:56] tolerar falhas
+[01:49:58] não pode ter falhas
+[01:50:00] ela não tolerar falhas
+[01:50:02] encontrou a partida spot
+[01:50:04] é pra algo que se tolerar falhas
+[01:50:06] pode dar problema
+[01:50:08] mas o ato botou aqui
+[01:50:14] esses 2 minutos de aviso prévio
+[01:50:16] mas
+[01:50:19] é a vida como é
+[01:50:24] é assim que ela é determinada
+[01:50:35] aí o ato botou aqui
+[01:50:37] foi outro dia que eu peguei na pergunta
+[01:50:39] otimizar a custa, a esposta da 90%
+[01:50:41] de desconto e a sob demanda é a mais cada
+[01:50:43] é, em um exagrário também
+[01:50:45] e ele até um case né
+[01:50:47] não é só, é aquele negócio
+[01:50:49] eu não fico com isso que eu acabei de falar
+[01:50:51] tem uma pessoa da minha família que olha
+[01:50:53] eu não sei
+[01:50:56] que pelo resultado
+[01:51:01] apesar de desconto, spot não seria
+[01:51:03] essencial
+[01:51:05] justamente por esse tipo de
+[01:51:07] de que pode dar, entendeu
+[01:51:09] então você tem que
+[01:51:11] interpretar o que é que está fazendo
+[01:51:19] próxima pergunta
+[01:51:23] quando o usuário deseja utilizar suas
+[01:51:25] licenças de software existentes
+[01:51:27] por um socket, por núcleo
+[01:51:29] ou por uma máquina habitual
+[01:51:31] para o servidor microsoft e ele executa um AWS
+[01:51:33] qual é o tipo de instância que você
+[01:51:35] é necessário? Aqui ele só pode usar um
+[01:51:37] para ele ver
+[01:51:39] socket, núcleo e máquina virtual
+[01:51:41] aqui é só uma
+[01:51:43] e aí, e aí como é que faz
+[01:51:49] qual é?
+[01:51:51] o lado
+[01:51:58] letra C, letra C
+[01:52:00] vamos lá pessoal
+[01:52:02] letra C, letra C, letra C, letra C
+[01:52:04] letra C, letra C
+[01:52:08] letra C, letra C, pessoal todo mundo foi de letra C
+[01:52:10] vou passar, letra C
+[01:52:12] sem conversa
+[01:52:14] vou te dedicar, visibilidade
+[01:52:16] só pede
+[01:52:18] traz licença
+[01:52:20] vou te dedicar
+[01:52:22] uma empresa tem carros de trabalho
+[01:52:24] em lote
+[01:52:26] que precisa ser executada por
+[01:52:30] curto período de interrupção C2
+[01:52:32] as carros de trabalho
+[01:52:34] podem lidar
+[01:52:36] meu Deus do céu pessoal
+[01:52:38] pode lidar com interrupções
+[01:52:40] e pode começar do
+[01:52:42] novamente do zero, de onde parar
+[01:52:44] opção de congichas
+[01:52:46] é mais
+[01:52:48] econômica para tê-los esses requisitos
+[01:52:50] e aí
+[01:53:08] letra C, letra C, letra C, letra C
+[01:53:10] letra C
+[01:53:12] pessoal
+[01:53:14] isso aqui na invenção
+[01:53:16] é desse jeito no exame
+[01:53:18] você tá se preparando bem
+[01:53:20] você mata a questão
+[01:53:22] as palavras de chá
+[01:53:24] o usuário tem a carrega de trabalho
+[01:53:29] como
+[01:53:31] estado
+[01:53:33] que será executado no S2
+[01:53:35] pelos próximos
+[01:53:37] três anos
+[01:53:39] qual é o modelo
+[01:53:41] mais econômico
+[01:53:43] para essa carga de trabalho
+[01:53:45] mais econômico para essa
+[01:53:47] carga de trabalho
+[01:53:49] olha como vai mexendo os pausinhos
+[01:53:51] vai acrescentando mais dados
+[01:53:53] vai mexendo a coisinha
+[01:53:55] na pergunta
+[01:53:59] e aí
+[01:54:20] letra C, letra C, letra C
+[01:54:22] letra C, letra C
+[01:54:24] letra C
+[01:54:28] letra C
+[01:54:30] aí vou novamente
+[01:54:32] vou voltar para o C3
+[01:54:34] ao caras em minha PR
+[01:54:36] a área do tempo tá passando
+[01:54:38] no usuário carrega de trabalho
+[01:54:40] está total esse S2
+[01:54:42] mas o usuário
+[01:54:44] mais econômico
+[01:54:46] o marco foi simbolo
+[01:54:48] ele vê que o usuário tem carrega de trabalho
+[01:54:52] ele vê que a resposta
+[01:54:54] só pode ser
+[01:54:56] ele percebe que a resposta
+[01:54:58] é sobre modelo
+[01:55:00] tipo de compra
+[01:55:02] aí ele vê mais econômico
+[01:55:04] mais econômico dessas aqui
+[01:55:06] sem ler a pergunta
+[01:55:08] é spot, é um caro pelo cash
+[01:55:14] acontece
+[01:55:16] pode acreditar
+[01:55:18] acontece muito
+[01:55:20] pode acreditar
+[01:55:22] próximo
+[01:55:24] agora a gente vai falar sobre
+[01:55:26] o Amazon S3
+[01:55:30] Anderson, o que é o Amazon S3
+[01:55:32] curto e grosso
+[01:55:34] é o serviço de armazenamento de objetos
+[01:55:36] altamente escalável e durável
+[01:55:38] é o Amazon S3
+[01:55:40] o Amazon S3
+[01:55:42] serviço
+[01:55:44] gerenciado
+[01:55:46] aí aqui muita, e aqui vai começar
+[01:55:48] mas ele parece um sábis
+[01:55:50] ele não quer ser um sábis
+[01:55:52] ele é um país
+[01:55:54] aí fica aquele
+[01:55:56] muitos
+[01:55:58] momentos e eu concordo
+[01:56:00] que o
+[01:56:05] o Amazon S3 é um fã
+[01:56:07] é um funcão como serviço
+[01:56:09] é um serviço gerenciado
+[01:56:11] de armazenamento
+[01:56:13] recuperação de objetos
+[01:56:15] ele responde com escenadridades
+[01:56:17] com habilidade, segurança e performance
+[01:56:19] assim
+[01:56:24] ele é muito fazendo associações
+[01:56:26] com da durabilidade
+[01:56:28] e sim por algo
+[01:56:30] custo e frequência
+[01:56:33] de acesso de objetos
+[01:56:35] a gente traz a nomeclatura
+[01:56:37] objeto, pode ser um
+[01:56:39] arquivo
+[01:56:45] arquivo, objetos
+[01:56:47] mesma coisa
+[01:56:49] ele é um poço sem fundo
+[01:56:51] sim
+[01:56:53] ele é um poço sem fundo
+[01:56:55] ele é virtualmente limitado
+[01:56:59] quando eu falo virtualmente limitado
+[01:57:03] ele também tem ali
+[01:57:05] algumas características como
+[01:57:07] ele é pra compartilhar
+[01:57:11] arquivos
+[01:57:13] que a gente
+[01:57:15] se trata de s3 a gente troca
+[01:57:17] palavra arquivos por objetos, mas
+[01:57:19] arquivos, objetos é a mesma coisa
+[01:57:21] com objetos
+[01:57:23] você pode criar um website estático
+[01:57:25] você pega um site estático no s3
+[01:57:27] sem problema de boa
+[01:57:32] é usado ali
+[01:57:34] para armazenar
+[01:57:36] snapshots, backups
+[01:57:38] gerar armazenamento e embrevisamente
+[01:57:40] é um outro serviço
+[01:57:42] que a gente pode usar junto
+[01:57:44] eu posso estar trabalhando
+[01:57:46] em uma questão de conformidade
+[01:57:48] posso estar trabalhando no pregnancy
+[01:57:50] e estar armazenando no nuvem
+[01:57:52] posso
+[01:57:58] tem um serviço, pode cair
+[01:58:00] aquele que eu estou dizendo
+[01:58:02] vai cair, pode cair
+[01:58:04] eu anotem
+[01:58:06] a da us
+[01:58:08] história de
+[01:58:10] história de gateway
+[01:58:12] gateway
+[01:58:14] gateway
+[01:58:16] a da us
+[01:58:18] história de gateway
+[01:58:23] vamos fazer no snapshot
+[01:58:25] fiz no snapshot na instância
+[01:58:27] aquele príncipe que eu estava comentando ontem
+[01:58:29] lá no abs
+[01:58:31] aliás
+[01:58:33] é só fazendo adentro
+[01:58:35] quando falei sobre abs
+[01:58:37] eu fiz uma errata hoje
+[01:58:39] que chegou atrasado
+[01:58:41] volta nesse vídeo lá para o início
+[01:58:43] onde é que o armazenho usou a vigéria
+[01:58:47] perdão, onde é que o armazenho
+[01:58:49] o snapshots
+[01:58:51] lá no discBS
+[01:58:53] s3
+[01:58:58] eu
+[01:59:02] também pode ser o representório da atalix
+[01:59:04] e a alienar de bigdads
+[01:59:06] baixa a latência
+[01:59:08] alta velocidade
+[01:59:10] e a durabilidade de 11-9
+[01:59:12] as nomem quatoras
+[01:59:14] nós temos aqui
+[01:59:16] os buckets
+[01:59:18] os nossos balos onde determina
+[01:59:20] onde vai armazenar os objetos
+[01:59:22] os arquivos já não medem com vocês
+[01:59:24] são os objetos
+[01:59:26] e as subparstas são prefis
+[01:59:28] então assim, quando você está mexendo
+[01:59:30] com s3 visualmente
+[01:59:32] ali é uma pasta
+[01:59:34] estou vendo que é uma pasta
+[01:59:36] mas por trás do negócio
+[01:59:38] não existe
+[01:59:40] essa hierarquia de pasta
+[01:59:42] uma pasta dentro da pasta
+[01:59:44] tem arquias, tem pasta
+[01:59:46] traz ali, mas não
+[01:59:48] são prefis
+[01:59:50] isso quer dizer o que?
+[01:59:52] respondo no próximo slide
+[01:59:56] respondo daqui no próximo slide
+[01:59:58] depois desse
+[02:00:00] o nome é muito global
+[02:00:02] ouve alterações
+[02:00:04] caí aqui, eu vou cair naquela
+[02:00:06] questão das atualizações de examen
+[02:00:08] da celebra de 0-2
+[02:00:10] não tem assim
+[02:00:12] você pode configurar permissões sim
+[02:00:14] pessoal, quando você cria um bucket
+[02:00:16] tudo é bloqueado com o padrão
+[02:00:18] tudo é bloqueado com o padrão
+[02:00:22] mas eu preciso enviar com uma pessoa
+[02:00:24] que ela tem que ter que ver se é que
+[02:00:26] é isso, é um outro esquema
+[02:00:28] você dá para mexer e configurar permissões
+[02:00:30] tem missão de acesso, criar
+[02:00:32] é uma pré-r, o R&R assinada
+[02:00:34] determina quanto tempo
+[02:00:36] ele vai ficar válido
+[02:00:38] configurar permissões
+[02:00:40] você pode enviar os dados
+[02:00:42] a questão do slide
+[02:00:44] que eu queria falar é isso aqui
+[02:00:46] dos prefixos
+[02:00:48] tem uma pasta
+[02:00:50] Andrés eu estou vendo uma pasta
+[02:00:52] como é que você está dizendo que não tem partos
+[02:00:54] pessoal, é só o tamanho
+[02:00:56] o tamanho
+[02:00:58] do endereço
+[02:01:00] daquele objeto
+[02:01:02] ele vai ficando maior
+[02:01:06] só exemplo
+[02:01:08] aqui pessoal, o endereço
+[02:01:10] é de um website estático
+[02:01:12] por que não é isso que você sabe?
+[02:01:14] que é o S3 website
+[02:01:17] o endereço de um objeto
+[02:01:19] ele não tem aqui o S3
+[02:01:21] ele não tem aqui o website
+[02:01:23] ele tem aqui S3
+[02:01:25] e depois vem a região
+[02:01:27] ele não tem aqui o website
+[02:01:29] mas faz todo sentido
+[02:01:31] vou lembrar para explicar para vocês
+[02:01:33] tem uma pasta
+[02:01:35] e depois dessa pasta
+[02:01:37] pode ter outra pasta
+[02:01:39] barra
+[02:01:43] mais outra pasta
+[02:01:47] barra
+[02:01:49] o arquivo
+[02:01:52] Andrés eu entrei
+[02:01:54] em três pastas
+[02:01:56] você deve chamar de novo
+[02:01:58] eu vim entrei em três pastas
+[02:02:00] beleza visualmente pode ser uma coisa
+[02:02:02] mas a estrutura do negócio
+[02:02:06] não é isso, o objeto
+[02:02:08] ele só vem no endereço maior
+[02:02:10] prefixo
+[02:02:12] então pessoal
+[02:02:14] esse exemplo é do website
+[02:02:16] ele tem aqui o website
+[02:02:18] se fosse um objeto normal
+[02:02:20] ele não teria o website
+[02:02:22] ele tem aqui o ID
+[02:02:24] a região
+[02:02:26] o domínio
+[02:02:28] e a questão da parte do prefixo
+[02:02:30] e o objeto que eu acabei de falar para vocês
+[02:02:32] vamos lá
+[02:02:37] o cabelo falou do piloto
+[02:02:39] de 5TB
+[02:02:41] eu vou comentar sobre isso
+[02:02:43] vamos ver no próximo slide
+[02:02:45] o objeto é dos objetos
+[02:02:47] tamanho máximo do objeto 50TB
+[02:02:49] o etro colocou aqui no chat
+[02:02:51] que o tamanho máximo do objeto
+[02:02:54] é 5TB
+[02:02:56] e se eu dizer que o etro não está errado
+[02:02:58] pessoal, AWS
+[02:03:02] acabou de alterar isso
+[02:03:04] na versão
+[02:03:06] desses anos
+[02:03:09] CLF
+[02:03:11] CZ2
+[02:03:13] quando foi iniciado o tamanho máximo do objeto
+[02:03:15] era
+[02:03:17] 5TB
+[02:03:19] hoje
+[02:03:24] o tamanho é 50TB
+[02:03:35] o pilote
+[02:03:37] se o pilote daquele objeto for maior que 5G
+[02:03:39] use o multi-part
+[02:03:41] para acertar que usar os comandos
+[02:03:43] para poder fazer o que
+[02:03:45] o meu objeto
+[02:03:47] ele é
+[02:03:49] 5,1G
+[02:03:53] ele vai entrar todo quebrado
+[02:03:56] todo quebrado
+[02:03:58] em partes
+[02:04:00] quando ele está dentro do bucket
+[02:04:02] ele já vai estar inteiro novamente
+[02:04:04] isso é
+[02:04:06] isso é
+[02:04:08] perceptível
+[02:04:10] pela gente
+[02:04:12] então o pilote
+[02:04:16] aí muita gente se engancha
+[02:04:18] ao mesmo tempo o tamanho máximo é 5TB
+[02:04:20] não
+[02:04:22] é porque o pilote
+[02:04:24] a parte de 5G
+[02:04:26] tem que
+[02:04:28] usar o multi-part
+[02:04:30] as unidades de medida complicate
+[02:04:32] é 5TB
+[02:04:34] é 5GB
+[02:04:36] caso confusando
+[02:04:38] bom
+[02:04:40] 5TB
+[02:04:42] o tamanho máximo do objeto é hoje 50TB
+[02:04:44] atualizaímos o slide
+[02:04:46] hoje é 50TB
+[02:04:48] o pilote
+[02:04:50] maior que 5G
+[02:04:52] e no outro pilote
+[02:04:54] apesar de você for hoje
+[02:04:56] se você for hoje
+[02:04:58] lê a documentação
+[02:05:00] a WS indica que
+[02:05:04] a partir de 100MB
+[02:05:06] olha atenção 100MB
+[02:05:08] 100MB
+[02:05:10] 100MB
+[02:05:12] é um vídeo que você grava no celular
+[02:05:14] há 30 segundos
+[02:05:16] se for em Full HD
+[02:05:18] 4K
+[02:05:20] é enorme
+[02:05:22] a matéria oficial da WS
+[02:05:24] é recomendada que
+[02:05:26] a parte de 100MB
+[02:05:28] já deve usar o multi-part
+[02:05:30] mas ele entra de uma vez só
+[02:05:32] se você conseguir que a nova vez só
+[02:05:34] você tem que usar no multi-part
+[02:05:36] só uma questão de recomendação
+[02:05:38] ok
+[02:05:40] vamos ver
+[02:05:42] ele usa questões metadados
+[02:05:45] chá do valor
+[02:05:47] o sistema zoar e ser pessoal
+[02:05:49] e a série tem relação
+[02:05:51] de identificar um objeto
+[02:05:53] e a identificação do próprio atalho
+[02:05:55] e o versionamento do objeto
+[02:05:57] cai na própria caia
+[02:05:59] porque
+[02:06:01] o versionamento do objeto
+[02:06:03] o objeto
+[02:06:05] o pessoal como você quer um bucket
+[02:06:07] o versionamento
+[02:06:09] ele vê um checkbox
+[02:06:11] em branco
+[02:06:13] ele não vem marcado
+[02:06:15] isso quer dizer o que
+[02:06:17] para leitar o versionamento
+[02:06:19] ele vai fazer marcar o checkbox
+[02:06:21] antes de para que serve o versionamento
+[02:06:26] perdas acidentais
+[02:06:28] de objetos, você consegue reparar
+[02:06:30] a atuação de objetos
+[02:06:32] você está com objetos
+[02:06:34] atualizou e ficou quebrado
+[02:06:36] se você consegue voltar a versão anterior
+[02:06:38] ok
+[02:06:40] diga depois
+[02:06:43] essa é um serviço core
+[02:06:49] se é um serviço core
+[02:06:51] vai querer pensar
+[02:06:53] entenda como ele é
+[02:06:58] como funciona
+[02:07:00] ler os benefícios
+[02:07:02] conceitos de objeto
+[02:07:04] vou falar muito aqui para vocês a questão dos prefixo
+[02:07:06] faça o laboratório ser expungível
+[02:07:08] no SQL da H8C o VE
+[02:07:10] e memoriza o RLVS3
+[02:07:14] clara se deixar mais nada a medo
+[02:07:16] outra coisa que cai no exame
+[02:07:18] pessoal
+[02:07:20] a Anna Paula
+[02:07:22] perguntou mais qual que cai no exame
+[02:07:24] 50 terabytes mesmo
+[02:07:26] vou repetir o que eu já viu falando
+[02:07:28] nos últimos 4 dias
+[02:07:32] é mais fácil a AWS
+[02:07:34] não cobrar
+[02:07:36] essa questão
+[02:07:38] do que ela cobrar
+[02:07:42] por que? como ela vai cobrar
+[02:07:44] 50 terabytes
+[02:07:46] no exame
+[02:07:48] com resposta correta
+[02:07:50] segundo ela no 2G
+[02:07:52] na época do G, era 5 terabytes
+[02:07:54] é complicado
+[02:07:56] então acredito que não cai
+[02:07:58] acredito
+[02:08:01] eu amo esse acredito
+[02:08:03] classe de armazenamento
+[02:08:07] outra coisa que vai cair na prova
+[02:08:09] vocês vai clases de armazenamento
+[02:08:11] não tem como falar de S3
+[02:08:13] ele vai falar
+[02:08:15] pode pegar ali
+[02:08:17] armobjeto
+[02:08:19] perguntar sobre tamanho
+[02:08:21] multiparte epilogue
+[02:08:23] bababáioa
+[02:08:25] pessoal você tem que falar
+[02:08:27] classe de armazenamento
+[02:08:36] não tem como falar de S3
+[02:08:38] sem classe de armazenamento
+[02:08:44] você pode perguntar para esse aluno
+[02:08:46] da escola da UVO
+[02:08:48] quando fez o examplore partition
+[02:08:50] é muito difícil não ter caído
+[02:08:52] uma questão de classe de armazenamento
+[02:08:54] isso é que o S3 é um semi score
+[02:08:56] aqui pessoal
+[02:08:58] você tem que entender
+[02:09:00] que oferece uma variedade
+[02:09:02] categoria de armazenamento
+[02:09:04] o foco aqui
+[02:09:06] na minha mão
+[02:09:13] custo para tender diferente e cardioso
+[02:09:15] com um político de 5 de vida
+[02:09:17] como é que os dados ser migrados
+[02:09:19] tomados com a mente e certas categorias
+[02:09:21] reflete num custo menor de armazenamento
+[02:09:34] pessoal essas são as classes de armazenamento
+[02:09:36] disponíveis
+[02:09:39] pessoal se você
+[02:09:41] a medida
+[02:09:43] se você a medida
+[02:09:45] que criou um bucket
+[02:09:47] colocou um objeto
+[02:09:49] lá dentro
+[02:09:51] e não definiu as classes de armazenamento
+[02:09:53] ele por padrão
+[02:09:55] ele vai ser
+[02:09:57] deixa eu mudar aqui a corpo
+[02:09:59] por padrão ele vai ser standard
+[02:10:01] atenção
+[02:10:05] eu costumo dizer para os alunos que a gente
+[02:10:07] está na classe mais quente
+[02:10:09] para mais fria
+[02:10:11] da esquerda para a direita
+[02:10:13] da esquerda para a direita
+[02:10:15] da esquerda para a direita
+[02:10:17] a direita
+[02:10:19] aqui a loja costumo dizer
+[02:10:21] as classes frias
+[02:10:23] e aqui as classes quentes
+[02:10:25] em contrapartida
+[02:10:27] aqui é
+[02:10:29] as mais caras
+[02:10:33] aqui a mais barata
+[02:10:35] a medida que ele
+[02:10:37] vai ficando para a direita
+[02:10:39] ele vai ficando mais barato
+[02:10:41] então
+[02:10:43] para que é
+[02:10:45] o objeto que tem
+[02:10:47] que está anexado como
+[02:10:49] no s3 standard
+[02:10:51] não tem conversa
+[02:10:55] é uso frequente
+[02:10:57] quando assim é antes
+[02:10:59] me explica aí
+[02:11:03] eu trabalho no home office
+[02:11:07] mas eu mato ponto
+[02:11:09] minha folha de ponto
+[02:11:11] é um arquivo
+[02:11:13] excel
+[02:11:15] todo dia eu uso
+[02:11:17] se fosse no s3
+[02:11:19] esse arquivo seria o s3 standard
+[02:11:21] ah, mas muito
+[02:11:23] e a folha de ponto de
+[02:11:25] 2025
+[02:11:27] eu não abro mais
+[02:11:29] eu não uso mais
+[02:11:31] mas a necessidade de compliesa é necessária
+[02:11:33] antes a gente taguei com a divergência
+[02:11:35] e a gente gostaria de ser trabalhou no dia tal
+[02:11:37] do mês tal do ano passado
+[02:11:39] provavelmente
+[02:11:41] esse arquivamento
+[02:11:43] vai estar aqui
+[02:11:45] no flexiver
+[02:11:47] e trinvo
+[02:11:49] é bom para
+[02:11:51] uma vez um ano você solicitar ele
+[02:11:53] se acessar uma vez no ano
+[02:11:56] até porque
+[02:12:00] eu não vou conseguir recuperar ele na hora
+[02:12:02] ele vai levar minutos
+[02:12:04] a horas para recuperar a idade
+[02:12:06] mas aqui
+[02:12:08] aquele arquivo
+[02:12:10] para baratinho 0,00000
+[02:12:12] se eu que sentava de novo
+[02:12:14] nós temos
+[02:12:26] o s3 intelligenteering
+[02:12:28] esse aqui faz a movimentação automática
+[02:12:33] ah, como eu não deixei eu entendi
+[02:12:35] e então
+[02:12:37] se eu pegar aquele objeto
+[02:12:39] é uma foto
+[02:12:41] um vídeo, sei lá, seja que for
+[02:12:43] e eu
+[02:12:45] classificá-lo como s3 intelligenteering
+[02:12:47] a própria AWS
+[02:12:49] vai movimentá-lo
+[02:12:51] à direita
+[02:12:53] sem necessidade de eu fazer isso
+[02:12:55] é isso aí
+[02:12:57] aí ela vai respeitar o que
+[02:12:59] os ciclos de vida
+[02:13:01] ah
+[02:13:03] tu passou 30 dias
+[02:13:05] ou mais
+[02:13:07] ela vai te movimentar
+[02:13:09] para cá
+[02:13:16] ou ela pode te movimentar para cá
+[02:13:18] dependendo do tipo de objeto
+[02:13:20] é um objeto que se você perder e perder
+[02:13:22] poderia ser o s3 1-0
+[02:13:24] só um exemplo
+[02:13:28] você passou mais de 90 dias sem acessar
+[02:13:30] aquele objeto, aquele vídeo
+[02:13:32] MP3, sei lá o que for
+[02:13:34] aí ela vai te movimentar para
+[02:13:36] o instant retrieval
+[02:13:38] olha só, passou ali
+[02:13:45] seis meses
+[02:13:47] ó
+[02:13:49] ela vai lá e te manda por ir para cá
+[02:13:51] e cada vez que movimentação automática
+[02:13:53] ela está baranteando o custo
+[02:13:55] o custo
+[02:13:57] perdão, ok
+[02:14:06] vocês viram que eu pulei aqui o s3 express
+[02:14:11] bonzono
+[02:14:13] ele não participa nesse, nessa questão de transição
+[02:14:15] tá bom pessoal, ele não participa
+[02:14:17] aí você pode reparar
+[02:14:19] que tem a disponibilidade
+[02:14:21] o sra
+[02:14:23] quantas anos a disponibilidade é replicada
+[02:14:25] pessoal aquele objeto para a ws
+[02:14:27] ela te dá
+[02:14:29] uma durabilidade de 11-9
+[02:14:31] uma disponibilidade de até 400%
+[02:14:33] pessoal, ela tem que replicar aquele objeto
+[02:14:35] ainda aquele objeto
+[02:14:37] é replicado
+[02:14:39] pela ws, né gente
+[02:14:41] ela replica isso para entregar aquele sra
+[02:14:43] tem uns que
+[02:14:46] são justamente pelo nome
+[02:14:48] o one
+[02:14:50] o azono
+[02:14:52] o one zono
+[02:14:54] o one zono
+[02:14:56] está muito bem relacionada
+[02:14:58] a questão de
+[02:15:00] preço e acesso infrequente
+[02:15:02] por exemplo, um monzono
+[02:15:04] e nós temos aqui o IA
+[02:15:06] pessoal, esse IA de inteligência artificial
+[02:15:08] é de infrequente
+[02:15:10] acess
+[02:15:14] é de infrequente acess
+[02:15:16] cai muito no exame
+[02:15:18] pessoal, você vê que é sério
+[02:15:20] infrequente acess
+[02:15:22] cai muito no exame
+[02:15:24] e terá de tibir, cai muito no exame
+[02:15:26] e as classes frias também cai muito no exame
+[02:15:28] para ver se você entende a questão
+[02:15:30] do barateamento do custo
+[02:15:32] do
+[02:15:34] acesso infrequente
+[02:15:36] acesso infrequente
+[02:15:38] é aquele objeto
+[02:15:40] eu uso aqui
+[02:15:42] só vou usar daqui a 3 meses
+[02:15:44] aí quando chega 3 meses
+[02:15:46] eu estou usando ele
+[02:15:48] uma vez por dia
+[02:15:50] aí passa a semana, passa mais 6 meses
+[02:15:52] o acesso é infrequente
+[02:15:54] pessoal
+[02:16:02] a classe de armazenamento é isso
+[02:16:08] que vocês precisam
+[02:16:10] quando eu ver que vou com cheira
+[02:16:12] isso vai ser muito difícil
+[02:16:14] é muita coisa
+[02:16:16] pessoal, até para mim
+[02:16:19] se você apagar tudo
+[02:16:21] e para me colocar
+[02:16:25] 3 anos de gerais
+[02:16:27] os geral, 11, 9
+[02:16:29] pode ser que eu ergue algum
+[02:16:31] e vou errar com certeza
+[02:16:33] pessoal, não adianta você
+[02:16:35] abraçar isso de uma vez só
+[02:16:37] não
+[02:16:39] isso aqui com um tempo estamos estudando
+[02:16:41] até estudou, é eterno
+[02:16:43] estudante, vocês viram que hoje
+[02:16:45] mais cedo no começo da live
+[02:16:47] eu tive que fazer um errata
+[02:16:49] de um assunto pequeno que eu dei
+[02:16:51] no dia anterior ou 2 dias atrás
+[02:16:53] e isso faz parte
+[02:16:55] e isso faz parte
+[02:17:00] a gente tem que continuar estudando
+[02:17:02] ok? estão finalizando pessoal
+[02:17:07] ele traz aqui um cenário
+[02:17:09] uma loja de ecomacy
+[02:17:11] onde você trabalha
+[02:17:13] cenário
+[02:17:17] uma loja de ecomacy onde você trabalha
+[02:17:19] precisa armazenar
+[02:17:21] milhões de notas fisicais eletrônicas
+[02:17:23] reduzindo o máximo
+[02:17:25] de custo ao longo do tempo
+[02:17:27] e da obrigação fiscal de guardar por 5 anos
+[02:17:29] ou seja
+[02:17:31] você não vai precisar da nota fiscal
+[02:17:33] mas você tem uma responsabilidade
+[02:17:35] de guardar até 5 anos
+[02:17:37] aí Ana Paula voltou aqui, eu não entendia
+[02:17:39] a movimentação
+[02:17:41] é isso aqui que vai acontecer Ana Paula
+[02:17:43] óh, qual é o melhor
+[02:17:45] estratégia de arquitetura no AMOS S3
+[02:17:47] para otimizar custo
+[02:17:49] sem abrir mão da durabilidade
+[02:17:51] e alta disponibilidade
+[02:17:53] vamos lá pessoal, vamos lá Ana Paula
+[02:17:55] gente, nós temos
+[02:17:57] o ecomacy
+[02:17:59] e nós temos o objeto que é a nota fiscal
+[02:18:01] você está usando ali
+[02:18:05] aquela nota fiscal
+[02:18:07] no dia, óh, estou usando aqui para da baixa
+[02:18:09] faturar, tal
+[02:18:11] ela está no standard
+[02:18:13] mas se você voltar lá no standard
+[02:18:15] o standard é para uso geral
+[02:18:17] é a primeira classe
+[02:18:19] é a que a gente usa normalmente
+[02:18:21] é aquela classe que se você não determinou
+[02:18:23] classes
+[02:18:25] ela vai ser standard, tipo o padrão
+[02:18:27] aquele objeto
+[02:18:29] tem que ter uma classe, se você não determinou
+[02:18:31] ele vai ser standard
+[02:18:35] a movimentação
+[02:18:37] a movimentação
+[02:18:39] eu vou responder
+[02:18:41] essa pergunta aqui do Júlio Pedruzo
+[02:18:43] eu tenho que responder
+[02:18:45] a movimentação
+[02:18:47] quando chegou
+[02:18:49] mais do que 30 dias
+[02:18:51] eu igual a 30 dias, pessoal, aquela nota que eu usei
+[02:18:53] tá, que é 3D
+[02:18:55] 3D
+[02:18:57] cara, eu tenho que guardar ela por compliance
+[02:18:59] pode ser que
+[02:19:01] sei lá, daqui a uns 3 meses
+[02:19:03] eu preciso daquela nota
+[02:19:05] mas aquela nota eu não estou vendo todo dia
+[02:19:07] então
+[02:19:09] passa esses 30 dias Ana Paula
+[02:19:11] pessoal, passa esses 30 dias
+[02:19:13] o que que ele vai contar
+[02:19:15] o que que acontece? aquela nota
+[02:19:17] ela é movimentada para outra classe
+[02:19:19] por que? para baratear
+[02:19:21] ela vai para a baixa
+[02:19:25] para o
+[02:19:27] infracank access
+[02:19:29] ou seja, acesso infrancank
+[02:19:31] aquela nota, ela foi muito usada no dia
+[02:19:33] passou 30 dias, não tá sendo usada mais
+[02:19:35] ela movimentou
+[02:19:37] passou 90 dias
+[02:19:39] aquela nota fiscal
+[02:19:41] ela já tá numa classe fria
+[02:19:43] ó, o floco de neve aqui no ICOIN
+[02:19:46] ela tá já em estado de
+[02:19:48] arquivamento, por que?
+[02:19:50] passou 90 dias e ninguém usou
+[02:19:52] ninguém usou mais
+[02:19:54] ninguém precisou dela
+[02:19:56] passou 6 meses
+[02:19:58] ela foi para a classe
+[02:20:00] mais fria ainda, que é o DPRCive
+[02:20:02] quando eu tô falando mais
+[02:20:07] fria, mais fria ainda
+[02:20:09] pessoal, entenda
+[02:20:11] que a medida que eu vou passando
+[02:20:13] mais barato vai ficando
+[02:20:15] aí, tem de usar outra coisa
+[02:20:19] só precisa de 5 anos
+[02:20:23] pessoal
+[02:20:25] não
+[02:20:27] ficou maior
+[02:20:29] ou igual do que 5 anos
+[02:20:31] é lixo
+[02:20:33] o mais que esteja na mais
+[02:20:35] fria, custando
+[02:20:37] 0,000
+[02:20:39] 0,022 centavos de dólar
+[02:20:41] é um custo
+[02:20:43] ínfio
+[02:20:45] mas não custo
+[02:20:47] pode jogar fora, que é daí
+[02:20:53] vou apresar aquela nota nunca mais
+[02:20:55] então, Ana Paula
+[02:20:57] pessoal, essa questão de
+[02:20:59] movimentação
+[02:21:01] quanto mais movimenta
+[02:21:03] quanto mais movimenta
+[02:21:05] para a direita
+[02:21:07] mais barato vai ficando
+[02:21:09] mas, tem um 5 de vida
+[02:21:11] agora
+[02:21:13] agora eu peguei aqui
+[02:21:15] agora eu vou me dar de bem
+[02:21:17] agora
+[02:21:19] eu tenho um arquivo
+[02:21:21] que eu uso
+[02:21:23] duas, três vezes por semana
+[02:21:25] eu não vou botar no flexible
+[02:21:27] retrieving
+[02:21:31] e nem de ir para cá
+[02:21:33] e pode levar minutos a horas
+[02:21:35] para poder recuperar
+[02:21:37] mas eu vou botar aqui no instante
+[02:21:39] retrieving, que é bem barato
+[02:21:41] é mais barato que o S3
+[02:21:43] é óbvio que é
+[02:21:47] mas olha a malundragem
+[02:21:49] eu vou botar esse arquivo
+[02:21:51] no instante retrieving
+[02:21:53] e vou ficar usando o quanto eu quiser
+[02:21:55] uma vez por semana, duas vezes por semana
+[02:21:57] três vezes por semana, duas vezes por dia
+[02:21:59] que eu vou pagar bem barato
+[02:22:01] e se engana-se
+[02:22:03] a AWS até preta o uso
+[02:22:05] se você
+[02:22:07] começar a usar de mais um objeto
+[02:22:09] que está nessa classe
+[02:22:11] por exemplo
+[02:22:13] a AWS automaticamente
+[02:22:15] vai fazer o que?
+[02:22:17] Camil infeste, ela vai automaticamente
+[02:22:19] jogar a AWS S3 standard
+[02:22:21] então, não existe sim
+[02:22:23] essa malundragem
+[02:22:25] não tem como
+[02:22:27] aí o Julio perguntou
+[02:22:29] o internet colocarmos as armas
+[02:22:31] no internet de theory
+[02:22:33] boa pergunta
+[02:22:35] eu vou devolver o Julio
+[02:22:37] para vocês
+[02:22:42] com outra pergunta
+[02:22:44] vocês acham isso aqui? o internet theory
+[02:22:46] que faz movimentação automática
+[02:22:48] é de graça
+[02:22:55] pessoal, o objeto que é colocado aqui
+[02:22:57] ele
+[02:22:59] paga um cascalho
+[02:23:01] ainda mais para a AWS
+[02:23:03] fazer isso automaticamente
+[02:23:05] ah, eu pago um pouquinho
+[02:23:07] mais
+[02:23:09] pessoal, a gente não está falando de fortuna
+[02:23:11] ah, eu pago um pouquinho mais
+[02:23:13] para a AWS fazer isso para mim
+[02:23:17] certo? agora alguém vai que me devolve
+[02:23:21] e André se visa uma coisa
+[02:23:23] eu posso fazer isso
+[02:23:25] eu mesmo sem a AWS fazer isso
+[02:23:27] pode
+[02:23:29] aí o ato perguntou
+[02:23:31] para renovar o ciclo sobaixo
+[02:23:33] acessar o objeto a maneira que você
+[02:23:35] acessa o objeto
+[02:23:37] ok?
+[02:23:46] eu não entendi o Julio
+[02:23:48] não, o mencioneiro Corriu Cabra não quer ter
+[02:23:50] não quer ter trabalho
+[02:23:52] ah sim
+[02:23:54] eu estou falando, ele paga
+[02:23:56] aqui
+[02:23:58] ele paga pessoal
+[02:24:00] até o perguntou de sempre
+[02:24:02] não é
+[02:24:04] absurdo de ele paga
+[02:24:06] é aquilo como o Julio está falando
+[02:24:08] não tem trabalho
+[02:24:10] a AWS interpreta
+[02:24:12] e ela vai ficar
+[02:24:14] movimentando
+[02:24:16] porém
+[02:24:18] você pode fazer manual
+[02:24:20] e não tem que pagar esse
+[02:24:22] um a mais que você paga aqui
+[02:24:24] você não precisa pagar, é só fazer manualmente
+[02:24:26] você ir lá
+[02:24:28] ó, ó, ó, ó, vou voltar
+[02:24:30] vou voltar, vou voltar
+[02:24:32] vou voltar, vou voltar onde
+[02:24:34] estamos aqui
+[02:24:39] vai ser três, há muita questão de
+[02:24:41] configurar permissões
+[02:24:43] eu posso ir lá no objeto
+[02:24:45] e fazer isso manualmente
+[02:24:47] eu não preciso usar o Internet Steering
+[02:24:49] tá bom?
+[02:24:51] eu não preciso
+[02:24:53] usar o Internet Steering
+[02:24:55] é, o padrão
+[02:24:57] eu posso fazer isso manualmente
+[02:24:59] ok?
+[02:25:03] tá claro aí? Ana Paula
+[02:25:05] Julio, tá tudo bem?
+[02:25:07] tudo tranquilo?
+[02:25:09] deu pra entender?
+[02:25:13] vamos lá, para a próxima
+[02:25:15] é o cenário, né?
+[02:25:17] vamos ter aqui a questão
+[02:25:19] exemplificando
+[02:25:21] vamos lá, pergunta
+[02:25:25] uma empresa deseja rastrear
+[02:25:27] tablets, buckets e prefixes
+[02:25:29] para esses objetos no S3
+[02:25:31] corre o curso do S3 e atenderá esse requisito
+[02:25:33] vamos lá
+[02:25:41] leia pergunta
+[02:25:54] leia pergunta
+[02:25:56] olha as respostas
+[02:25:58] calma
+[02:26:00] respira
+[02:26:02] o local onde?
+[02:26:08] valeu Júlio, show
+[02:26:12] só o Gabriel, pessoal, vamos lá
+[02:26:17] dentre a C, dentre a A
+[02:26:23] dentre a C, dentre a A
+[02:26:25] dois áreas no C, vamos lá, pessoal
+[02:26:29] Cabilo, eu vejo você tá falando aqui
+[02:26:31] pessoal, lembrando que a chamada está nos cléssimos
+[02:26:33] que deve ser preenchida no período da live
+[02:26:35] dentre a C, dentre a A
+[02:26:39] nós estamos aqui com um problema
+[02:26:41] dentre a C e dentre a A
+[02:26:43] pessoal, a tensão
+[02:26:45] uma empresa deseja rastrear tags, buckets, prefis.
+[02:26:49] Eu vou... eu vou tratar...
+[02:26:50] Cara, eu não sei o que é relatório.
+[02:26:53] Eu não sei o que é a CNS3.
+[02:26:57] Mas eu sei o que é ciclo de vida e versão na meta.
+[02:26:59] Vamos lá.
+[02:27:01] Ciclo de vida não pode ser.
+[02:27:04] Que a ciclo de vida está relacionada à movimentação de objetos
+[02:27:07] para baratear em diaconto com o uso do objeto.
+[02:27:11] Não é!
+[02:27:12] Eu fiquei agora com 33,33% de chance de aceito.
+[02:27:20] Vessionamento...
+[02:27:21] Vessionamento não é que o Anderson falou que
+[02:27:25] o versionamento é uma opção que por padrão está desabilitando.
+[02:27:31] Eu como usuário, eu tenho que ir lá e habilitar.
+[02:27:35] O versionamento é para me assegurar de exclusões
+[02:27:41] sem querer ir.
+[02:27:44] Eu quero atualizar um objeto.
+[02:27:46] Quando eu atualizo o objeto, vejo quebrado, ou seja, vejo queifei.
+[02:27:48] Eu quero voltar para outra versão.
+[02:27:52] Eu ia derrumbando o copo de árvores e me disse, meu Deus, chegou a gilir.
+[02:27:56] Eu quero dar para outra versão e não tem nada a ver com rastrear tags e buckets.
+[02:28:05] Já passei agora de 33,35% para 50% de chance de aceito.
+[02:28:11] Eu lembro que o Anderson...
+[02:28:13] Quando estava falando de VPC, que a ACL era Access Control List.
+[02:28:23] Access Control está faltada para a segurança de permissões de acesso, de compartilhamento e afence.
+[02:28:30] Pode ser que não seja, porque ele quer rastrear bugs para fixo.
+[02:28:35] Vamos ficar falando de acesso, de permissões de acesso.
+[02:28:38] Access Control List, lista de controle de acesso.
+[02:28:42] Não sei, mas muito provavelmente vai ser a...
+[02:28:46] Então, pessoal, faça os simulados e pegue a melhor estratégia possível para responder.
+[02:28:57] Bom, qual é o classo de armazenamento?
+[02:29:03] A classo 3M mais econômica para a padrões de acesso desconhecido.
+[02:29:11] Nós temos uma atenção, vamos lá, vamos lá.
+[02:29:15] Deixa eu responder, a gente debate.
+[02:29:17] Responda a gente debate.
+[02:29:31] Letra A, letra D, letra A.
+[02:29:33] Lá, pessoal.
+[02:29:39] Letra A, letra D, letra D, letra C.
+[02:29:43] Letra C.
+[02:29:46] Letra A, letra A, letra A, letra A.
+[02:29:55] Pessoal, classo de armazenamento, no S3, mais econômica para a padrões de acesso desconhecido.
+[02:30:09] Palavra, chave, acesso desconhecido.
+[02:30:15] Pessoal, eu não sei do acesso desse cara aqui.
+[02:30:23] Eu falo para vocês, pessoal.
+[02:30:25] Eu tenho um objeto que eu acesso agora.
+[02:30:27] Eu acesso aqui a três vezes, duas vezes que tinha seguido.
+[02:30:31] Depois eu acesso mais uma vez que semana.
+[02:30:33] Eu acesso mais uma vez que semana.
+[02:30:35] Eu acesso mais uma vez que semana.
+[02:30:37] Pessoal, ele é um objeto de acesso infreqüente.
+[02:30:43] Infreqüente, pessoal.
+[02:30:47] Temos aqui o Internet Theory.
+[02:30:53] Tá errado essa questão aqui, o erro tá no novo fumo.
+[02:30:55] Ela pode ser uma que o Internet Theory, na questão do chão quebrado.
+[02:30:59] Na questão do chão tomático.
+[02:31:01] Mas é assim frequente.
+[02:31:03] Acho que eu editei essa pergunta aqui.
+[02:31:07] Na hora que eu estava ajustando uma tarde.
+[02:31:09] Eu vou retornar para vocês no mesmo jeito que eu fiz no outro assunto aqui, galera.
+[02:31:17] Ok?
+[02:31:19] Vamos para a próxima.
+[02:31:21] Antes de ir para a próxima, deixa eu responder aqui o corrego aqui.
+[02:31:30] Façam bastante simulado.
+[02:31:32] A pessoa também falou.
+[02:31:39] Procuração de tirando.
+[02:31:41] Suponhando-se que um objeto de estado de Internet Theory ficou mais de um ano sem ter acesso a esse arquivo.
+[02:31:45] Caiu desde o Rio de Janeiro, sim.
+[02:31:47] E já tá no Internet Theory,
+[02:31:51] para poder fazer essa movimentação.
+[02:31:53] Internet Theory, ele faz essa movimentação automática.
+[02:31:57] É por isso que eu estou achando que essa questão.
+[02:32:00] Tudo bem, que pode ser Internet Theory.
+[02:32:02] Mas ele está falando de acesso desconhecido.
+[02:32:06] Ele não tem um acesso frequente.
+[02:32:08] Você desconhece por isso que eu botaria ele no instante de frequente access.
+[02:32:14] Vamos lá.
+[02:32:18] Deixa eu ver aqui outra.
+[02:32:20] Ele bota por aí, faz o ciclo novamente.
+[02:32:24] É aquele negócio que eu estava falando, Julio.
+[02:32:28] É aquele negócio que eu estava falando.
+[02:32:32] Ele
+[02:32:34] Acesse o infrequente.
+[02:32:36] Agora,
+[02:32:38] e já está a doença, ela vai interpretar.
+[02:32:40] Se você ficar usando com frequência,
+[02:32:42] atenção,
+[02:32:44] palavra frequência diferente de infrequente.
+[02:32:46] Se você estiver usando com frequência,
+[02:32:50] se você estiver usando com frequência,
+[02:32:54] ele volta no instante.
+[02:32:56] Agora você usou uma vez
+[02:32:58] e continuou a usar.
+[02:33:00] Vai voltar para o instante de principal mexicano
+[02:33:02] e vai ter que esperar mais 30 dias,
+[02:33:04] 60 dias, 90 dias.
+[02:33:06] Não faz sentido.
+[02:33:11] Vamos lá para o próximo.
+[02:33:15] Essa pergunta está mal formulada.
+[02:33:17] Uma empresa deseja armazenar dados no S3.
+[02:33:21] Há empresas raramente acessam os dados
+[02:33:23] e os dados podem ser regenerados
+[02:33:25] se necessário.
+[02:33:27] Há empresa deseja armazenar os dados de classe armazenamento
+[02:33:31] mais econômico.
+[02:33:33] Qual classe da mesma empresa deseja atender a esse requisito?
+[02:33:35] É por isso que eu disse que a outra pergunta
+[02:33:49] está acreditada, está mal formulada.
+[02:33:51] Vamos lá pessoal.
+[02:34:01] Letra A,
+[02:34:05] Letra C,
+[02:34:20] Letra C, Letra C,
+[02:34:22] Letra C.
+[02:34:24] É por isso que eu usei outra opinião.
+[02:34:31] Uma empresa armazenou
+[02:34:34] grande quantidade de dados que os auditoras
+[02:34:36] acessam apenas duas vezes por ano.
+[02:34:38] Pessoal,
+[02:34:40] olha só.
+[02:34:42] É aquele negócio que eu estou dizendo para vocês.
+[02:34:44] Poxa, acessou uma vez,
+[02:34:46] vai mudá-la com o standard.
+[02:34:48] Acessou duas vezes e vai mudar por standard.
+[02:34:54] Pessoal,
+[02:34:56] a tablaça é até preta,
+[02:34:58] se realmente você está usando aquilo
+[02:35:00] com frequência,
+[02:35:04] desconsiderem a primeira pergunta.
+[02:35:06] A segunda pergunta,
+[02:35:08] vai ser a segunda pergunta.
+[02:35:10] Vou retirar ela do slide.
+[02:35:14] O Elton disse que era a mesma,
+[02:35:27] totalmente interpretativa.
+[02:35:37] Vamos lá pessoal.
+[02:35:39] Uma empresa armazenou grande quantidade
+[02:35:41] de dados que os auditoras acessam
+[02:35:43] duas vezes por ano.
+[02:35:45] Qual que o máximo de NS3 a empresa deve usar
+[02:35:47] para armazenar os dados com menor custo?
+[02:35:51] Letra B,
+[02:35:53] C,
+[02:35:55] B,
+[02:35:57] B,
+[02:35:59] B,
+[02:36:01] B,
+[02:36:03] vou com vocês, vou na B.
+[02:36:05] Vamos ver se está certo?
+[02:36:07] Lê a letra B.
+[02:36:10] Pessoal,
+[02:36:14] chegamos ao fim
+[02:36:16] da revisão.
+[02:36:21] Vamos lá,
+[02:36:23] voltar para a minha tela.
+[02:36:25] Pessoal, o seguinte,
+[02:36:33] gostaria de agradecer
+[02:36:35] a presença de vocês
+[02:36:37] nesses quatro dias.
+[02:36:44] Deixo aqui
+[02:36:46] um agradecimento
+[02:36:48] para Camila,
+[02:36:50] que deu suporte para nós
+[02:36:52] durante o chat.
+[02:36:54] Eu fico muito feliz aqui, agradeço
+[02:36:56] pela ajuda, porque já é difícil
+[02:36:58] solsir um pouco,
+[02:37:00] aplicar.
+[02:37:02] Veste a desculpa aí,
+[02:37:06] justamente pelos atrasos
+[02:37:08] ou na última lá
+[02:37:10] eu até beijar depois
+[02:37:12] 10 horas da noite,
+[02:37:14] 10, 10, 10, 15, tá bom?
+[02:37:16] Fico muito feliz,
+[02:37:18] todo de coração,
+[02:37:20] eu estou torcendo para todos vocês
+[02:37:22] lograr éxito no exame.
+[02:37:24] Lembrando
+[02:37:26] que
+[02:37:28] a chamada
+[02:37:31] Fala Memória foi colocada
+[02:37:33] no Clareton,
+[02:37:35] por favor
+[02:37:37] disseram que já o simulado
+[02:37:39] estava disponível,
+[02:37:41] não tenho certeza
+[02:37:43] do que foi.
+[02:37:45] Não sei o que, desculpe-lhes,
+[02:37:47] eu vou formulá-lo.
+[02:37:49] Atenção, um e uma,
+[02:37:51] fique atentos
+[02:37:53] às atividades no Clareton,
+[02:37:55] fique atento ao mural no Clareton,
+[02:37:57] bom?
+[02:38:05] Eu peço a Deus que abenço
+[02:38:07] em cada um de vocês
+[02:38:09] no orex,
+[02:38:11] e eu deixo essa última frase
+[02:38:13] com vocês
+[02:38:15] em
+[02:38:17] 2022 eu estava
+[02:38:19] do outro lado,
+[02:38:21] estava aqui como estudante,
+[02:38:23] uma coisa que eu aprendi,
+[02:38:25] é que nós podemos acontecer,
+[02:38:27] porque a gente tem que continuar
+[02:38:29] estudando, se aperfeituando,
+[02:38:31] se aperfeiçoando,
+[02:38:33] se atualizando,
+[02:38:35] então nós fiquem
+[02:38:37] já sabendo que a gente da área
+[02:38:39] estuda bastante, e ainda continuo estudando,
+[02:38:41] sabe?
+[02:38:43] E eu espero tudo de bom
+[02:38:45] para vocês,
+[02:38:47] bom?
+[02:38:49] Muito obrigado,
+[02:38:51] uma boa noite.
+[02:38:53] Júlio perguntou aqui nos orientes,
+[02:38:55] sobre a manhã, nós vamos estudar, fazer simulada,
+[02:38:57] dia termina de edição, Júlio Duvallcher,
+[02:38:59] ou Júlio, eu não tenho essa
+[02:39:01] informação,
+[02:39:03] mas eu peço a gente ler, tá bom Júlio?
+[02:39:05] Eu peço a gente ler se que vocês fiquem
+[02:39:07] no mural do Klesvun, tá bom?
+[02:39:09] E as avatividades,
+[02:39:11] as vetividades, as simuladas,
+[02:39:13] ok? Eu peço aí,
+[02:39:15] por favor, que vocês fiquem atentos, tá bom?
+[02:39:19] Pessoal, eu muito obrigado,
+[02:39:21] uma boa noite,
+[02:39:23] muito bom estar com vocês.
+[02:39:25] Pegue o guia,
+[02:39:27] estube,
+[02:39:29] no guia tem
+[02:39:31] em porcentagem
+[02:39:33] a contigo peso de cada domínio,
+[02:39:35] ajustem,
+[02:39:37] ajustem,
+[02:39:39] ah, vou estudar.
+[02:39:41] Isso eu,
+[02:39:43] eu trato desse jeito, quando eu pego um guia de cada
+[02:39:45] certificação, pelo óbvio,
+[02:39:47] o domínio 1 tem maior peso
+[02:39:49] do que o 2, que tem maior peso
+[02:39:51] do que o 3, que tem maior peso do que o 4,
+[02:39:53] um exemplo.
+[02:39:55] É claro que, o mesmo tempo que eu vou gastar
+[02:39:57] estudando no domínio 1, eu não vou
+[02:39:59] gastar no 4, então,
+[02:40:01] façam estratégias,
+[02:40:03] respondem perguntas,
+[02:40:05] simuladas, simuladas, simuladas,
+[02:40:07] simuladas, bom?
+[02:40:09] Pessoal,
+[02:40:11] obrigado, boa noite,
+[02:40:13] valeu pessoal,
+[02:40:15] muito obrigado.

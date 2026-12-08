@@ -1,0 +1,219 @@
+    // =========================================================================
+    // EXTRAS DO ROTEIRO: macetes, serviços extras, exercícios de fixação e plano de 14 dias
+    // =========================================================================
+    const EXTRA_SERVICES = {
+      '2.2': [
+        { name: '<b>AWS Service Quotas</b> <span class="text-slate-500 text-xs">➕ extra</span>', kw: '"limite de instâncias", "aumentar a cota da conta"', confuse: '<b>Trusted Advisor</b>: só avisa que está perto do limite' },
+        { name: '<b>AWS Service Catalog</b> <span class="text-slate-500 text-xs">➕ extra</span>', kw: '"catálogo de produtos aprovados", "padronizar o que os times podem lançar"', confuse: '<b>CloudFormation</b>: cria a infraestrutura; o Catalog organiza e libera os modelos' },
+        { name: '<b>AWS Control Tower</b> <span class="text-slate-500 text-xs">➕ extra</span>', kw: '"landing zone", "guardrails", "ambiente multi-conta seguro"', confuse: '<b>Organizations</b>: a Control Tower usa o Organizations para montar o ambiente' },
+        { name: '<b>AWS License Manager</b> <span class="text-slate-500 text-xs">➕ extra</span>', kw: '"gerenciar licenças de software", "não ultrapassar o contrato"', confuse: '<b>Dedicated Hosts</b>: hardware dedicado; o License Manager controla as licenças' }
+      ]
+    };
+
+    const MACETES = {
+      '1.1': ['<b>Escalabilidade</b> = crescer (vertical: máquina maior; horizontal: mais máquinas). <b>Elasticidade</b> = sobe <b>e desce</b> sozinho. <b>Alta disponibilidade</b> = várias AZs. <b>Tolerância a falhas</b> = continua funcionando mesmo com falha.'],
+      '1.2': ['<b>SECO-ES</b>: <b>S</b>egurança · <b>E</b>xcelência operacional · <b>C</b>onfiabilidade · <b>O</b>timização de custos · <b>E</b>ficiência de performance · <b>S</b>ustentabilidade.', 'Elasticidade, escalabilidade e disponibilidade <b>não são</b> pilares.'],
+      '1.3': ['CAF: <b>Negócio</b> = Negócios, Pessoas, Governança · <b>Técnico</b> = Plataforma, Segurança, Operações. Fases: Visualizar ou Imaginar (<i>Envision</i>) → Alinhar → Lançar → Escalar.'],
+      '4.3': ['<b>Planos clássicos</b> (os do guia oficial v1.2 e do professor): Basic, Developer, Business, Enterprise On-Ramp, Enterprise. <b>Planos novos</b> (dez/2025): Business Support+, Enterprise Support, Unified Operations. Confira no guia oficial vigente qual a prova cobra.']
+    };
+
+    const CLASSIFY = {
+      '1.1': { title: 'Classifique: IaaS, PaaS ou SaaS?', cats: ['IaaS', 'PaaS', 'SaaS'], items: [['Amazon EC2', 'IaaS'], ['AWS Elastic Beanstalk', 'PaaS'], ['Amazon Connect', 'SaaS'], ['Amazon RDS', 'PaaS'], ['Amazon VPC', 'IaaS'], ['Gmail', 'SaaS']] },
+      '1.4': { title: 'Classifique: CapEx ou OpEx?', cats: ['CapEx', 'OpEx'], items: [['Comprar 10 servidores', 'CapEx'], ['Conta mensal do EC2', 'OpEx'], ['Construir uma sala-cofre para servidores', 'CapEx'], ['Cobrança por GB armazenado no S3', 'OpEx'], ['Comprar nobreaks', 'CapEx']] }
+    };
+
+    function applyExtras() {
+      PLAN.forEach((d) => d.tasks.forEach((t) => {
+        if (EXTRA_SERVICES[t.id] && !t._extras) { t.services = t.services.concat(EXTRA_SERVICES[t.id]); t._extras = true; }
+      }));
+    }
+
+    // ---- exercícios gerados a partir dos dados do roteiro ----
+    function stripTags(h) { return String(h).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim(); }
+    function seeded(seed) {
+      let a = 0;
+      for (const c of String(seed)) a = (a * 31 + c.charCodeAt(0)) >>> 0;
+      return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    }
+    function seededShuffle(arr, seed) {
+      const r = seeded(seed), a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      return a;
+    }
+    function firstQuotes(kwHtml, n) {
+      const m = stripTags(kwHtml).match(/"([^"]{2,60})"/g) || [];
+      return m.slice(0, n).join(', ');
+    }
+    function buildExercises(t) {
+      const ex = [];
+      if (CLASSIFY[t.id]) {
+        const c = CLASSIFY[t.id];
+        ex.push({ title: c.title, items: c.items.map((it) => ({ prompt: it[0], choices: c.cats, correct: c.cats.indexOf(it[1]) })) });
+      }
+      const seen = new Set(), uniq = [];
+      t.services.forEach((s) => {
+        const name = stripTags(s.name).replace(/➕ extra/, '').trim();
+        const kw = firstQuotes(s.kw, 2);
+        if (name && kw && !seen.has(name)) { seen.add(name); uniq.push({ name, kw }); }
+      });
+      const picks = seededShuffle(uniq, t.id + 'a').slice(0, 5);
+      if (picks.length >= 3) {
+        const options = seededShuffle(picks.map((p) => p.name), t.id + 'b');
+        ex.push({ title: 'Associe a palavra-chave ao serviço ou termo', items: picks.map((p) => ({ prompt: 'Enunciado: ' + p.kw, choices: options, correct: options.indexOf(p.name) })) });
+      }
+      const vf = seededShuffle(uniq, t.id + 'c').slice(0, 6);
+      if (vf.length >= 4) {
+        ex.push({
+          title: 'Verdadeiro ou falso?',
+          items: vf.map((p, i) => {
+            const falso = i % 2 === 1;
+            const shown = falso ? vf[(i + 1) % vf.length].name : p.name;
+            return { prompt: 'Se o enunciado diz ' + p.kw + ', a resposta é ' + shown + '.', choices: ['Verdadeiro', 'Falso'], correct: falso ? 1 : 0, fix: falso ? 'O certo para essas palavras-chave é ' + p.name + '.' : '' };
+          })
+        });
+      }
+      const pool = [...new Set(t.bullets.flatMap((b) => [...b.matchAll(/<b>([^<]{2,40})<\/b>/g)].map((m) => m[1])))];
+      const cl = [];
+      t.bullets.forEach((b) => {
+        const bolds = [...b.matchAll(/<b>([^<]{2,40})<\/b>/g)].map((m) => m[1]);
+        if (bolds.length) cl.push({ html: b, answer: bolds[0], all: bolds });
+      });
+      const clozes = seededShuffle(cl, t.id + 'd').map((c) => {
+        const dist = seededShuffle(pool.filter((p) => p !== c.answer && !c.all.includes(p)), t.id + c.answer).slice(0, 2);
+        if (dist.length < 2) return null;
+        const choices = seededShuffle([c.answer, ...dist], t.id + 'e' + c.answer);
+        return { prompt: stripTags(c.html.replace('<b>' + c.answer + '</b>', '_____')), choices, correct: choices.indexOf(c.answer) };
+      }).filter(Boolean).slice(0, 3);
+      if (clozes.length >= 2) ex.push({ title: 'Complete a lacuna', items: clozes });
+      return ex;
+    }
+    const PLAN_EX = {};
+    function planExList(tid) {
+      if (!PLAN_EX[tid]) PLAN_EX[tid] = buildExercises(planAllTasks().find((x) => x.id === tid));
+      return PLAN_EX[tid];
+    }
+    function renderPlanEx(tid) {
+      const list = planExList(tid);
+      if (!list.length) return '<p class="text-sm text-slate-400">Sem exercícios para esta tarefa.</p>';
+      return list.map((e, ei) => {
+        const st = planUI.ex[tid + '#' + ei] || { sel: [], checked: false };
+        let acertos = 0;
+        const rows = e.items.map((it, ii) => {
+          const sel = st.sel[ii] === undefined ? -1 : st.sel[ii];
+          const ok = st.checked && sel === it.correct;
+          if (ok) acertos++;
+          let ctrl;
+          if (it.choices.length > 4) {
+            ctrl = '<select ' + (st.checked ? 'disabled' : '') + ' onchange="planExPick(\'' + tid + '\',' + ei + ',' + ii + ',+this.value)" class="w-full mt-1.5 px-3 py-2 rounded-xl bg-[#0f172a] border border-[#334155] text-sm text-white"><option value="-1">Escolha…</option>' +
+              it.choices.map((c, k) => '<option value="' + k + '" ' + (sel === k ? 'selected' : '') + '>' + escHtml(c) + '</option>').join('') + '</select>';
+          } else {
+            ctrl = '<div class="flex flex-wrap gap-1.5 mt-1.5">' + it.choices.map((c, k) => {
+              let cls = 'border-[#334155] bg-[#0f172a] text-slate-200 hover:border-slate-500';
+              if (st.checked) {
+                if (k === it.correct) cls = 'border-emerald-500 bg-emerald-500/15 text-emerald-100';
+                else if (k === sel) cls = 'border-rose-500 bg-rose-500/15 text-rose-100';
+                else cls = 'border-[#334155] bg-[#0f172a] text-slate-500';
+              } else if (k === sel) cls = 'border-amber-500 bg-amber-500/15 text-amber-100';
+              return '<button ' + (st.checked ? 'disabled' : '') + ' onclick="planExPick(\'' + tid + '\',' + ei + ',' + ii + ',' + k + ')" class="px-3 py-2 rounded-xl border text-sm transition ' + cls + '">' + escHtml(c) + '</button>';
+            }).join('') + '</div>';
+          }
+          let fb = '';
+          if (st.checked) {
+            if (!ok) fb = '<div class="text-xs text-rose-200 mt-1.5">Resposta certa: <b>' + escHtml(it.choices[it.correct]) + '</b>' + (it.fix ? '. ' + escHtml(it.fix) : '') + '</div>';
+            else fb = '<div class="text-xs text-emerald-200 mt-1.5">✔ Certo</div>';
+          }
+          return '<div class="p-3 rounded-xl bg-[#0f172a]/60 border border-[#334155]"><div class="text-sm text-slate-100">' + escHtml(it.prompt) + '</div>' + ctrl + fb + '</div>';
+        }).join('');
+        const todos = e.items.every((it, ii) => st.sel[ii] !== undefined && st.sel[ii] >= 0);
+        const rodape = st.checked
+          ? '<div class="flex items-center justify-between"><span class="text-sm font-bold text-amber-300">Você acertou ' + acertos + ' de ' + e.items.length + '.</span><button onclick="planExReset(\'' + tid + '\',' + ei + ')" class="text-xs px-3 py-1.5 rounded-lg border border-[#334155] text-slate-300 hover:border-slate-500">Refazer</button></div>'
+          : '<button onclick="planExCheck(\'' + tid + '\',' + ei + ')" ' + (todos ? '' : 'disabled') + ' class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-950 text-sm font-bold">Conferir</button>';
+        return '<div class="space-y-2"><div class="text-sm font-bold text-white">' + (ei + 1) + '. ' + escHtml(e.title) + '</div>' + rows + rodape + '</div>';
+      }).join('<div class="h-4"></div>');
+    }
+    function rerenderPlanEx(tid) { const el = document.getElementById('plan-ex-' + tid); if (el) el.innerHTML = renderPlanEx(tid); }
+    function planExPick(tid, ei, ii, k) {
+      const key = tid + '#' + ei;
+      const st = planUI.ex[key] || (planUI.ex[key] = { sel: [], checked: false });
+      if (st.checked) return;
+      st.sel[ii] = k;
+      rerenderPlanEx(tid);
+    }
+    function planExCheck(tid, ei) {
+      const key = tid + '#' + ei;
+      const st = planUI.ex[key];
+      const e = planExList(tid)[ei];
+      if (!st) return;
+      st.checked = true;
+      const all = e.items.every((it, ii) => st.sel[ii] === it.correct);
+      if (all) {
+        playSound('correct');
+        const aw = 'ex-' + key;
+        if (!state.awardedServices.includes(aw)) { state.awardedServices.push(aw); state.xp += 10; saveState(); showToast('⚡ +10 XP • exercício perfeito', 'amber'); }
+      } else { playSound('wrong'); }
+      rerenderPlanEx(tid);
+    }
+    function planExReset(tid, ei) { delete planUI.ex[tid + '#' + ei]; rerenderPlanEx(tid); }
+
+    // ---- plano de 14 dias ----
+    const PLAN14 = [
+      { d: 1, t: 'Nuvem e infraestrutura global', tasks: ['1.1', '3.2'] },
+      { d: 2, t: 'Well-Architected, CAF, migração e economia', tasks: ['1.2', '1.3', '1.4'] },
+      { d: 3, t: 'Responsabilidade compartilhada e IAM', tasks: ['2.1', '2.3'] },
+      { d: 4, t: 'Serviços de segurança', tasks: ['2.4'] },
+      { d: 5, t: 'Criptografia, auditoria e conformidade', tasks: ['2.2'] },
+      { d: 6, t: 'Acesso, computação e escalabilidade', tasks: ['3.1', '3.3'] },
+      { d: 7, t: 'Armazenamento e bancos de dados', tasks: ['3.6', '3.4'] },
+      { d: 8, t: 'Redes', tasks: ['3.5'] },
+      { d: 9, t: 'IA/ML, analytics e outros serviços', tasks: ['3.7', '3.8'] },
+      { d: 10, t: 'Cobrança, preços e suporte', tasks: ['4.1', '4.2', '4.3'] },
+      { d: 11, t: 'Revisão', tasks: [], note: 'Releia a colinha dos 4 domínios e refaça o que você errou.', action: ['colinha', '📝 Abrir minha colinha'] },
+      { d: 12, t: 'Simulado final', tasks: [], note: '65 questões em 90 minutos, sem consultar. Anote os assuntos que errou.', action: ['exam', '🎯 Ir para o simulado'] },
+      { d: 13, t: 'Reforço', tasks: [], note: 'Estude o que errou no simulado e faça outros simulados, inclusive o oficial gratuito do AWS Skill Builder.' },
+      { d: 14, t: 'Véspera', tasks: [], note: 'Leia só a colinha e as pegadinhas. Durma bem.', action: ['colinha', '📝 Abrir minha colinha'] }
+    ];
+    function taskDone(t) { return t.services.length > 0 && taskStudied(t) === t.services.length; }
+    function toggleDay(d) {
+      const i = state.planDays.indexOf(d);
+      if (i >= 0) state.planDays.splice(i, 1);
+      else { state.planDays.push(d); const aw = 'day-' + d; if (!state.awardedServices.includes(aw)) { state.awardedServices.push(aw); state.xp += 15; showToast('📅 Dia ' + d + ' concluído! +15 XP', 'amber'); playSound('levelup'); } }
+      saveState();
+      renderActiveMainTab();
+    }
+    function gotoPlanTask(id) {
+      state.planView = 'roteiro';
+      saveState();
+      renderActiveMainTab();
+      setTimeout(() => {
+        const c = document.querySelector('[data-task-card="' + id + '"]');
+        if (c) { c.open = true; c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      }, 60);
+    }
+    function planDayAction(kind) {
+      if (kind === 'exam') switchMainTab('exam');
+      else setPlanView('colinha');
+    }
+    function renderPlan14(container) {
+      const feitos = state.planDays.length;
+      const proximo = PLAN14.find((x) => !state.planDays.includes(x.d));
+      const cards = PLAN14.map((x) => {
+        const done = state.planDays.includes(x.d);
+        const hoje = proximo && proximo.d === x.d;
+        const tasks = x.tasks.map((id) => planAllTasks().find((t) => t.id === id)).filter(Boolean);
+        const chips = tasks.map((t) => '<button onclick="gotoPlanTask(\'' + t.id + '\')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ' + (taskDone(t) ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-200' : 'bg-[#0f172a] border-[#334155] text-slate-200 hover:border-amber-500') + '">' + (taskDone(t) ? '✔ ' : '') + t.id + ' ' + escHtml(t.title) + ' <span class="font-mono text-slate-400">' + taskStudied(t) + '/' + t.services.length + '</span></button>').join('');
+        const nota = x.note ? '<p class="text-sm text-slate-300 mt-1.5">' + escHtml(x.note) + '</p>' : '';
+        const act = x.action ? '<button onclick="planDayAction(\'' + x.action[0] + '\')" class="mt-2 px-3 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold">' + x.action[1] + '</button>' : '';
+        return '<div class="rounded-2xl border p-4 flex gap-3 ' + (done ? 'bg-emerald-500/10 border-emerald-500/40' : hoje ? 'bg-amber-500/10 border-amber-500' : 'bg-[#1e293b] border-[#334155]') + '">' +
+          '<input type="checkbox" ' + (done ? 'checked' : '') + ' onchange="toggleDay(' + x.d + ')" class="mt-1 w-5 h-5 accent-emerald-500 shrink-0 cursor-pointer" title="Marcar o dia como concluído">' +
+          '<div class="flex-1 min-w-0"><div class="flex items-center gap-2 flex-wrap"><span class="font-mono text-xs font-bold ' + (hoje ? 'text-amber-300' : 'text-slate-400') + '">DIA ' + x.d + '</span>' + (hoje ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-slate-950">PRÓXIMO</span>' : '') + '</div>' +
+          '<div class="font-bold text-white">' + escHtml(x.t) + '</div>' + nota + (chips ? '<div class="flex flex-wrap gap-1.5 mt-2">' + chips + '</div>' : '') + act + '</div></div>';
+      }).join('');
+      container.innerHTML = '<div class="animate-fade-up space-y-5">' +
+        '<div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-xl sm:text-2xl font-extrabold text-white">📅 Plano intensivo de 14 dias</h2>' +
+        '<p class="text-sm text-slate-400 max-w-2xl">Sugestão: 2 a 3 horas por dia, cerca de 60% teoria e 40% exercícios. Segurança (30%) e Tecnologia (34%) ganham mais dias, como no peso da prova. Plano baseado na cartilha da turma.</p></div>' +
+        '<button onclick="setPlanView(\'roteiro\')" class="px-4 py-2.5 rounded-xl bg-[#1e293b] border border-[#334155] text-sm font-bold text-slate-200 hover:border-slate-500">← Voltar ao roteiro</button></div>' +
+        '<div class="bg-[#1e293b] border border-[#334155] rounded-2xl p-4"><div class="flex items-center justify-between text-xs mb-1"><span class="font-bold text-emerald-300">' + feitos + ' de 14 dias concluídos</span><span class="text-slate-400">' + (proximo ? 'Próximo: dia ' + proximo.d : 'Plano completo!') + '</span></div>' +
+        '<div class="w-full h-2.5 bg-[#0f172a] rounded-full overflow-hidden border border-[#334155]"><div class="h-full bg-gradient-to-r from-amber-500 via-cyan-400 to-emerald-400 rounded-full transition-all" style="width:' + Math.round((feitos / 14) * 100) + '%"></div></div></div>' +
+        '<div class="space-y-3">' + cards + '</div></div>';
+    }
+

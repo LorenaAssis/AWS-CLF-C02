@@ -1,0 +1,204 @@
+    // =========================================================================
+    // ABA AULAS: biblioteca de aulas completas (uma por serviço ou conceito), com leitura,
+    // teste-se, treino com questões reais do tema e marcação de lida
+    // =========================================================================
+    const AULAS = window.QUEST_AULAS || [];
+    const AULA_DOM = { 1: 'Conceitos', 2: 'Segurança', 3: 'Tecnologia', 4: 'Cobrança' };
+    const AULA_COR = { 1: 'amber', 2: 'rose', 3: 'cyan', 4: 'emerald' };
+    const AULA_ICON = { 'em uma frase': '💬', 'explicando': '🧠', 'como funciona': '⚙️', 'quando escolher': '🔑', 'nao confunda': '⚠️', 'preco': '💰', 'seguranca': '🔒', 'o que o professor': '🎓', 'como a prova': '🎯', 'para explicar': '🗣️', 'teste': '✅' };
+    const aulasUI = { busca: '', dom: 0, soNaoLidas: false, aberta: null };
+    const aulaCache = {};
+
+    function aulaNorm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+    function aulaLidasLista() { if (!state.aulasLidas) state.aulasLidas = []; return state.aulasLidas; }
+    function aulaLida(id) { return aulaLidasLista().includes(id); }
+    function aulaIcone(t) { const n = aulaNorm(t); const k = Object.keys(AULA_ICON).find((x) => n.startsWith(x)); return k ? AULA_ICON[k] : '📌'; }
+    function aulaEstrelas(n) { return '⭐'.repeat(Math.max(1, Math.min(3, n || 1))); }
+
+    function aulaQuestoes(a) {
+      if (aulaCache[a.id]) return aulaCache[a.id];
+      const termos = a.busca.map(aulaNorm).filter((t) => t.length >= 2);
+      const escRe = (s) => s.split('').map((ch) => ('.*+?^${}()|[]\\/'.indexOf(ch) >= 0 ? '\\' + ch : ch)).join('');
+      const res0 = termos.map((t) => new RegExp('(^|[^a-z0-9])' + escRe(t) + '([^a-z0-9]|$)'));
+      const pont = (q) => { const x = aulaNorm(q.q + ' ' + q.o.join(' ')), e = aulaNorm(q.q); return res0.reduce((s, r) => s + (r.test(x) ? 1 : 0) + (r.test(e) ? 2 : 0), 0); };
+      const res = termos.length ? ALLQ.map((q) => ({ q, p: pont(q) })).filter((x) => x.p > 0).sort((x, y) => y.p - x.p).map((x) => x.q) : [];
+      return (aulaCache[a.id] = res);
+    }
+
+    function aulasFiltradas() {
+      const b = aulaNorm(aulasUI.busca.trim());
+      return AULAS.filter((a) => {
+        if (aulasUI.dom && a.dom !== aulasUI.dom) return false;
+        if (aulasUI.soNaoLidas && aulaLida(a.id)) return false;
+        if (!b) return true;
+        if (!a._n) a._n = aulaNorm(a.titulo + ' ' + a.busca.join(' ') + ' ' + a.txt);
+        return b.split(/\s+/).every((p) => a._n.includes(p));
+      });
+    }
+
+    function renderAulasView(container) {
+      if (!AULAS.length) {
+        container.innerHTML = '<section class="p-6 rounded-2xl bg-[#1e293b] border border-[#334155] text-slate-300 text-sm">As aulas completas ainda não foram carregadas neste ambiente.</section>';
+        return;
+      }
+      const lidas = AULAS.filter((a) => aulaLida(a.id)).length;
+      const pct = Math.round((lidas / AULAS.length) * 100);
+      const chip = (d, rot) => {
+        const n = d ? AULAS.filter((a) => a.dom === d).length : AULAS.length;
+        const on = aulasUI.dom === d;
+        return `<button onclick="aulasSetDom(${d})" class="px-3 py-1.5 rounded-full text-xs font-bold border transition ${on ? 'bg-amber-400 text-slate-950 border-amber-400' : 'bg-[#0f172a] text-slate-300 border-[#334155] hover:border-slate-500'}">${rot} <span class="opacity-70">${n}</span></button>`;
+      };
+      container.innerHTML = `
+        <section class="animate-fade-up space-y-4">
+          <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#1e293b] to-[#0f172a] border border-[#334155]">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg sm:text-xl font-extrabold text-white">📚 Aulas completas</h2>
+                <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Uma aula por serviço ou conceito, nos 4 domínios. Leia, explique em voz alta e treine com questões reais.</p>
+              </div>
+              <div class="text-right"><div class="text-2xl font-extrabold text-amber-300">${lidas}<span class="text-sm text-slate-400"> / ${AULAS.length}</span></div><div class="text-[11px] text-slate-400 uppercase tracking-wide">aulas lidas</div></div>
+            </div>
+            <div class="mt-3 h-2 rounded-full bg-[#334155] overflow-hidden"><div class="h-2 bg-emerald-400" style="width:${pct}%"></div></div>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="aulas-busca" type="search" value="${escHtml(aulasUI.busca)}" oninput="aulasBusca(this.value)" placeholder="Buscar serviço ou assunto (ex.: s3, ddos, spot, kms)" class="flex-1 px-4 py-2.5 rounded-xl bg-[#0f172a] border border-[#334155] text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+            <label class="flex items-center gap-2 text-xs text-slate-300 px-2 select-none"><input type="checkbox" ${aulasUI.soNaoLidas ? 'checked' : ''} onchange="aulasNaoLidas(this.checked)" class="accent-amber-400"> só não lidas</label>
+          </div>
+          <div class="flex flex-wrap gap-2">${chip(0, 'Todas')}${chip(1, '1 · Conceitos')}${chip(2, '2 · Segurança')}${chip(3, '3 · Tecnologia')}${chip(4, '4 · Cobrança')}</div>
+          <div id="aulas-lista" class="space-y-5"></div>
+        </section>`;
+      aulasRenderLista();
+    }
+
+    function aulasRenderLista() {
+      const el = document.getElementById('aulas-lista');
+      if (!el) return;
+      const lista = aulasFiltradas();
+      if (!lista.length) { el.innerHTML = '<p class="text-sm text-slate-400 px-1">Nenhuma aula encontrada com esse filtro.</p>'; return; }
+      const grupos = [];
+      lista.forEach((a) => {
+        const nome = a.dom + ' · ' + a.grupo + (a.sub ? ' › ' + a.sub : '');
+        let g = grupos.find((x) => x.nome === nome);
+        if (!g) { g = { nome, dom: a.dom, itens: [] }; grupos.push(g); }
+        g.itens.push(a);
+      });
+      el.innerHTML = grupos.map((g) => {
+        const c = AULA_COR[g.dom];
+        const feitas = g.itens.filter((a) => aulaLida(a.id)).length;
+        return `<div>
+          <div class="flex items-center justify-between mb-2"><h3 class="text-sm font-extrabold text-${c}-300 uppercase tracking-wide">${escHtml(g.nome)}</h3><span class="text-[11px] text-slate-400">${feitas}/${g.itens.length}</span></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            ${g.itens.map((a) => `<button onclick="abrirAula('${a.id}')" class="text-left flex items-start gap-3 p-3 rounded-xl border transition ${aulaLida(a.id) ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-[#0f172a] border-[#334155] hover:border-slate-500'}">
+              <span class="mt-0.5 w-5 h-5 shrink-0 rounded-full border flex items-center justify-center text-[11px] ${aulaLida(a.id) ? 'bg-emerald-400 border-emerald-400 text-slate-950 font-bold' : 'border-slate-500 text-transparent'}">✓</span>
+              <span class="min-w-0"><span class="block text-sm font-bold text-white leading-snug">${escHtml(a.titulo)}</span>
+              <span class="block text-[11px] text-slate-400 mt-0.5">${a.tarefa ? 'Tarefa ' + a.tarefa + ' · ' : ''}${aulaEstrelas(a.prio)}${a.nq ? ' · ' + a.nq + ' questões' : ''}</span></span>
+            </button>`).join('')}
+          </div></div>`;
+      }).join('');
+    }
+    function aulasBusca(v) { aulasUI.busca = v; aulasRenderLista(); }
+    function aulasSetDom(d) { aulasUI.dom = d; renderActiveMainTab(); }
+    function aulasNaoLidas(on) { aulasUI.soNaoLidas = on; renderActiveMainTab(); }
+
+    // ---- leitor ----
+    function aulasInjetaCss() {
+      if (document.getElementById('aulas-css')) return;
+      const st = document.createElement('style');
+      st.id = 'aulas-css';
+      st.textContent = `
+        .aula-c { color:#e2e8f0; font-size:.95rem; line-height:1.65; }
+        .aula-c p { margin:.5rem 0; } .aula-c b { color:#fcd34d; } .aula-c i { color:#cbd5e1; }
+        .aula-c ul, .aula-c ol { margin:.5rem 0 .5rem 1.25rem; } .aula-c ul { list-style:disc; } .aula-c ol { list-style:decimal; }
+        .aula-c li { margin:.2rem 0; } .aula-c li > ul, .aula-c li > ol { margin-top:.2rem; }
+        .aula-c code { background:#0f172a; padding:0 5px; border-radius:5px; font-size:.88em; color:#67e8f9; }
+        .aula-c pre { background:#0f172a; padding:.75rem; border-radius:.75rem; overflow:auto; font-size:.85em; }
+        .aula-c blockquote { border-left:3px solid #f59e0b; padding:.25rem .75rem; margin:.6rem 0; background:#0f172a; border-radius:.5rem; }
+        .aula-c h4 { color:#67e8f9; font-weight:800; margin:.8rem 0 .2rem; }
+        .aula-c .tbl { overflow-x:auto; margin:.6rem 0; border:1px solid #334155; border-radius:.75rem; }
+        .aula-c table { width:100%; border-collapse:collapse; font-size:.86rem; }
+        .aula-c th { background:#0f172a; color:#fcd34d; text-align:left; padding:.5rem .65rem; border-bottom:1px solid #334155; }
+        .aula-c td { padding:.5rem .65rem; border-bottom:1px solid #1e293b; vertical-align:top; }
+        .aula-c tr:last-child td { border-bottom:0; }
+        .aula-c details.qa { background:#0f172a; border:1px solid #334155; border-radius:.75rem; margin:.5rem 0; padding:.55rem .8rem; }
+        .aula-c details.qa summary { cursor:pointer; font-weight:700; color:#fff; list-style:none; }
+        .aula-c details.qa[open] { border-color:#34d399; } .aula-c details.qa[open] summary { color:#6ee7b7; margin-bottom:.3rem; }`;
+      document.head.appendChild(st);
+    }
+    function abrirAula(id) {
+      const a = AULAS.find((x) => x.id === id);
+      if (!a) return;
+      aulasInjetaCss();
+      aulasUI.aberta = id;
+      let ov = document.getElementById('aula-overlay');
+      if (!ov) { ov = document.createElement('div'); ov.id = 'aula-overlay'; ov.className = 'fixed inset-0 z-50 bg-[#0b1220] overflow-y-auto'; document.body.appendChild(ov); }
+      document.body.style.overflow = 'hidden';
+      const i = AULAS.indexOf(a), ant = AULAS[i - 1], prox = AULAS[i + 1];
+      const c = AULA_COR[a.dom], lida = aulaLida(a.id), nq = aulaQuestoes(a).length;
+      ov.innerHTML = `
+        <div class="sticky top-0 z-10 bg-[#0b1220]/95 backdrop-blur border-b border-[#334155]">
+          <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+            <button onclick="fechaAula()" class="px-3 py-1.5 rounded-lg bg-[#1e293b] border border-[#334155] text-xs font-bold text-slate-200 hover:bg-slate-700">← Aulas</button>
+            <span class="text-xs text-slate-400 truncate">${a.dom} · ${escHtml(a.sub || a.grupo)} · ${i + 1}/${AULAS.length}</span>
+            <div class="flex gap-1.5">
+              <button ${ant ? `onclick="abrirAula('${ant.id}')"` : 'disabled'} class="px-2.5 py-1.5 rounded-lg bg-[#1e293b] border border-[#334155] text-xs ${ant ? 'text-slate-200 hover:bg-slate-700' : 'text-slate-600'}">‹</button>
+              <button ${prox ? `onclick="abrirAula('${prox.id}')"` : 'disabled'} class="px-2.5 py-1.5 rounded-lg bg-[#1e293b] border border-[#334155] text-xs ${prox ? 'text-slate-200 hover:bg-slate-700' : 'text-slate-600'}">›</button>
+            </div>
+          </div>
+        </div>
+        <div class="max-w-3xl mx-auto px-4 py-5 space-y-4 pb-32">
+          <div>
+            <div class="flex flex-wrap gap-1.5 mb-2">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-${c}-500/20 text-${c}-300 border border-${c}-500/40">Domínio ${a.dom} · ${AULA_DOM[a.dom]}</span>
+              ${a.tarefa ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#1e293b] text-slate-300 border border-[#334155]">Tarefa ${a.tarefa}</span>` : ''}
+              <span class="px-2 py-0.5 rounded-full text-[11px] bg-[#1e293b] text-slate-300 border border-[#334155]">${aulaEstrelas(a.prio)} ${a.prio === 3 ? 'cai sempre' : a.prio === 2 ? 'cai bastante' : 'eventual'}</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white leading-tight">${escHtml(a.titulo)}</h1>
+          </div>
+          ${a.secoes.map((s) => `<section class="p-4 sm:p-5 rounded-2xl bg-[#1e293b] border border-[#334155]">
+            <h2 class="text-sm sm:text-base font-extrabold text-${c}-300 mb-1">${aulaIcone(s.t)} ${escHtml(s.t)}</h2>
+            <div class="aula-c">${s.h}</div></section>`).join('')}
+        </div>
+        <div class="fixed bottom-0 inset-x-0 bg-[#0b1220]/95 backdrop-blur border-t border-[#334155]">
+          <div class="max-w-3xl mx-auto px-3 sm:px-4 py-2 sm:py-3 flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <button onclick="aulaMarca('${a.id}')" class="px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-extrabold ${lida ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/50' : 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950'}">${lida ? '✓ Lida (desmarcar)' : 'Marcar como lida +10 XP'}</button>
+            <button onclick="aulaTreina('${a.id}')" ${nq ? '' : 'disabled'} class="px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold border ${nq ? 'bg-[#1e293b] border-cyan-500/60 text-cyan-200 hover:bg-slate-700' : 'bg-[#1e293b] border-[#334155] text-slate-600'}">🎯 Treinar (${nq ? Math.min(15, nq) + ' de ' + nq : '0'} questões)</button>
+            ${prox ? `<button onclick="abrirAula('${prox.id}')" class="ml-auto px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#1e293b] border border-[#334155] text-slate-200 hover:bg-slate-700">Próxima →</button>` : ''}
+          </div>
+        </div>`;
+      ov.scrollTop = 0;
+    }
+    function fechaAula() {
+      const ov = document.getElementById('aula-overlay');
+      if (ov) ov.remove();
+      document.body.style.overflow = '';
+      aulasUI.aberta = null;
+      if (typeof trilhaUI !== 'undefined' && document.getElementById('cap-overlay') && trilhaUI.capAberto) abrirCap(trilhaUI.capAberto);
+      if (state.activeMainTab === 'aulas') renderActiveMainTab();
+    }
+    function aulaMarca(id) {
+      const lista = aulaLidasLista();
+      const on = !lista.includes(id);
+      if (!state.aulasLidasEm) state.aulasLidasEm = {};
+      if (on) {
+        lista.push(id);
+        state.aulasLidasEm[id] = new Date().toISOString();
+        if (!state.awardedServices.includes('aula-' + id)) { state.awardedServices.push('aula-' + id); state.xp += 10; }
+        playSound('flip');
+        showToast('📚 Aula lida! +10 XP', 'amber');
+      } else {
+        state.aulasLidas = lista.filter((x) => x !== id);
+        delete state.aulasLidasEm[id];
+      }
+      saveState();
+      abrirAula(id);
+    }
+    function aulaTreina(id) {
+      const a = AULAS.find((x) => x.id === id);
+      const qs = aulaQuestoes(a);
+      if (!qs.length) return;
+      const deck = shuffleArray(qs.slice(0, 30)).slice(0, 15);
+      fechaAula();
+      switchMainTab('exam');
+      simStart(deck, 'Aula: ' + a.titulo, null, 'treino');
+    }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && aulasUI.aberta) fechaAula(); });

@@ -1,0 +1,160 @@
+    // =========================================================================
+    // ABA PAINEL: metas até a prova, aulas de revisão do professor, serviços mais cobrados
+    // nos simulados e perguntas que se repetem
+    // =========================================================================
+    const PAINEL = window.QUEST_PAINEL || null;
+    const painelUI = { servTodos: false, repTodas: false, dom: 0 };
+    const PCOR = { 1: 'amber', 2: 'rose', 3: 'cyan', 4: 'emerald' };
+
+    function painelTop40() { return AULAS.slice().sort((a, b) => b.nq - a.nq).slice(0, 40); }
+    function painelRepIds() { return PAINEL ? PAINEL.repetidas.map((r) => r.id).filter((id) => BYID[id]) : []; }
+    function painelDias() {
+      if (!state.provaData) return null;
+      const d = new Date(state.provaData + 'T12:00:00'), h = new Date();
+      h.setHours(12, 0, 0, 0);
+      return Math.round((d - h) / 86400000);
+    }
+    function painelSetProva(v) { state.provaData = v || null; saveState(); renderActiveMainTab(); }
+    function painelBarra(v, total, cor) {
+      const p = total ? Math.min(100, Math.round((v / total) * 100)) : 0;
+      return `<div class="h-2 rounded-full bg-[#334155] overflow-hidden"><div class="h-2 bg-${cor}-400" style="width:${p}%"></div></div>`;
+    }
+    function painelMetas() {
+      simInit();
+      const prio = painelTop40(), lidasP = prio.filter((a) => aulaLida(a.id)).length;
+      const lidas = AULAS.filter((a) => aulaLida(a.id)).length;
+      const rep = painelRepIds(), repOk = rep.filter((id) => state.simQ[id] === 1).length;
+      const top = PAINEL ? PAINEL.servicos.slice(0, 20).filter((s) => s.aula) : [];
+      const topLidas = top.filter((s) => aulaLida(s.aula)).length;
+      const completos = (state.simHist || []).filter((h) => h.n >= 60 && h.nota >= 700).length;
+      const st = simStats();
+      const doms = [1, 2, 3, 4].map((d) => { const x = st.porD[d] || { ok: 0, n: 0 }; return { d, p: x.n ? Math.round((x.ok / x.n) * 100) : null, n: x.n }; });
+      const domOk = doms.filter((x) => x.p !== null && x.p >= 75 && x.n >= 20).length;
+      return [
+        { t: 'Dominar os capítulos essenciais da Trilha', v: (typeof TRILHA !== 'undefined') ? TRILHA.filter((c) => c.nv === 3 && trStatus(c) === 'dom').length : 0, total: (typeof TRILHA !== 'undefined') ? TRILHA.filter((c) => c.nv === 3).length : 0, cor: 'violet', acao: `switchMainTab('trail')`, rot: 'Abrir a Trilha' },
+        { t: 'Ler as 40 aulas mais cobradas nos simulados', v: lidasP, total: prio.length, cor: 'amber', acao: `aulasUI.dom=0;aulasUI.busca='';switchMainTab('aulas')`, rot: 'Ir para Aulas' },
+        { t: 'Ler as aulas dos 20 serviços mais cobrados', v: topLidas, total: top.length, cor: 'cyan', acao: `document.getElementById('painel-serv').scrollIntoView({behavior:'smooth'})`, rot: 'Ver ranking' },
+        { t: 'Acertar as perguntas que se repetem', v: repOk, total: rep.length, cor: 'rose', acao: `painelTreinaRep(false)`, rot: 'Treinar' },
+        { t: '3 simulados completos com nota ≥ 700', v: Math.min(3, completos), total: 3, cor: 'emerald', acao: `switchMainTab('exam')`, rot: 'Simulados' },
+        { t: 'Acerto ≥ 75% nos 4 domínios (mín. 20 questões)', v: domOk, total: 4, cor: 'violet', acao: `switchMainTab('exam')`, rot: 'Treinar', extra: doms },
+        { t: 'Ler todas as aulas', v: lidas, total: AULAS.length, cor: 'slate', acao: `switchMainTab('aulas')`, rot: 'Aulas' },
+      ];
+    }
+
+    function renderPainelView(container) {
+      if (!PAINEL) { container.innerHTML = '<section class="p-6 rounded-2xl bg-[#1e293b] border border-[#334155] text-slate-300 text-sm">Os dados do painel ainda não foram carregados neste ambiente.</section>'; return; }
+      aulasInjetaCss();
+      const dias = painelDias();
+      const metas = painelMetas();
+      const prio = painelTop40().filter((a) => !aulaLida(a.id)).length;
+      const restantes = AULAS.filter((a) => !aulaLida(a.id)).length;
+      const ultimo = (state.simHist || []).slice().reverse().find((h) => h.n >= 20);
+      let plano = '';
+      if (dias !== null && dias > 0) {
+        plano = `Faltam <b class="text-amber-300">${dias} dia${dias > 1 ? 's' : ''}</b>. Para chegar pronta: <b>${Math.max(1, Math.ceil(prio / dias))}</b> das 40 aulas mais cobradas por dia (faltam ${prio}), ou <b>${Math.max(1, Math.ceil(restantes / dias))}</b> por dia para ler todas, mais 1 simulado a cada 2 ou 3 dias.`;
+      } else if (dias === 0) plano = '<b class="text-amber-300">A prova é hoje.</b> Revise as perguntas que se repetem e os macetes do professor. Boa prova!';
+      else if (dias !== null) plano = 'A data da prova já passou. Atualize a data se for refazer.';
+      else plano = 'Informe a data da prova para o painel calcular quanto estudar por dia.';
+
+      const metaCard = (m) => `<div class="p-3.5 rounded-xl bg-[#0f172a] border border-[#334155] flex flex-col gap-2">
+          <div class="flex items-start justify-between gap-2"><span class="text-sm font-bold text-white leading-snug">${m.t}</span><span class="text-sm font-extrabold text-${m.cor}-300 shrink-0">${m.v}/${m.total}</span></div>
+          ${painelBarra(m.v, m.total, m.cor)}
+          ${m.extra ? `<div class="grid grid-cols-4 gap-1 text-[11px] text-center">${m.extra.map((x) => `<span class="rounded-md py-1 border ${x.p === null ? 'border-[#334155] text-slate-500' : x.p >= 75 ? 'border-emerald-500/50 text-emerald-300' : 'border-rose-500/50 text-rose-300'}">D${x.d}<br>${x.p === null ? '—' : x.p + '%'}</span>`).join('')}</div>` : ''}
+          <button onclick="${m.acao}" class="self-start text-xs font-bold text-${m.cor}-300 hover:underline">${m.rot} →</button></div>`;
+
+      container.innerHTML = `
+        <section class="animate-fade-up space-y-5">
+          <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#1e293b] to-[#0f172a] border border-[#334155]">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div><h2 class="text-lg sm:text-xl font-extrabold text-white">📊 Painel até a prova</h2>
+              <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Metas, o que o professor priorizou, o que mais cai nos ${PAINEL.totalSimulados} simulados e as perguntas que sempre voltam.</p></div>
+              <label class="flex items-center gap-2 text-xs text-slate-300">Data da prova <input type="date" value="${state.provaData || ''}" onchange="painelSetProva(this.value)" class="px-2 py-1.5 rounded-lg bg-[#0f172a] border border-[#334155] text-white"></label>
+            </div>
+            <p class="mt-3 text-sm text-slate-200 leading-relaxed">${plano}</p>
+            ${ultimo ? `<p class="mt-1 text-xs text-slate-400">Último simulado: <b class="${ultimo.nota >= 700 ? 'text-emerald-300' : 'text-rose-300'}">${ultimo.nota} pontos</b> (${ultimo.ok}/${ultimo.n}) em ${escHtml(ultimo.titulo || 'treino')}. A prova aprova com 700.</p>` : ''}
+          </div>
+
+          <div><h3 class="text-sm font-extrabold text-slate-200 uppercase tracking-wide mb-2">🎯 Metas</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">${metas.map(metaCard).join('')}</div></div>
+
+          ${painelRevisaoHtml()}
+          ${painelServicosHtml()}
+          ${painelRepetidasHtml()}
+        </section>`;
+    }
+
+    function painelRevisaoHtml() {
+      if (!PAINEL.revisao.length) return '';
+      const doms = PAINEL.revisao;
+      const sel = painelUI.dom && doms.find((r) => r.dom === painelUI.dom) ? painelUI.dom : doms[0].dom;
+      const r = doms.find((x) => x.dom === sel), c = PCOR[r.dom];
+      const tab = (x) => `<button onclick="painelUI.dom=${x.dom};renderActiveMainTab()" class="px-3 py-1.5 rounded-full text-xs font-bold border ${x.dom === sel ? `bg-${PCOR[x.dom]}-400 text-slate-950 border-${PCOR[x.dom]}-400` : 'bg-[#0f172a] text-slate-300 border-[#334155]'}">Domínio ${x.dom}</button>`;
+      return `<div><h3 class="text-sm font-extrabold text-slate-200 uppercase tracking-wide mb-2">🎓 Aulas de revisão do professor</h3>
+        <div class="flex flex-wrap gap-2 mb-3">${doms.map(tab).join('')}</div>
+        <div class="p-4 rounded-2xl bg-[#1e293b] border border-[#334155] space-y-4">
+          <h4 class="text-base font-extrabold text-${c}-300">Domínio ${r.dom}: ${escHtml(r.titulo)}</h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            ${r.assuntos.map((a, i) => `<div class="p-3 rounded-xl bg-[#0f172a] border border-[#334155]">
+              <div class="text-sm font-bold text-white">${i + 1}. ${escHtml(a.titulo)}</div>
+              <div class="text-xs text-slate-300 mt-1 leading-relaxed">${escHtml(a.resumo || '')}</div>
+              ${a.aula ? `<button onclick="abrirAula('${a.aula}')" class="mt-2 text-xs font-bold text-${c}-300 hover:underline">${aulaLida(a.aula) ? '✓ ' : ''}Abrir aula completa →</button>` : ''}
+            </div>`).join('')}
+          </div>
+          ${r.macetes.length ? `<div><div class="text-xs font-extrabold text-slate-300 uppercase mb-1">Macetes e dicas de prova</div>
+            <ul class="aula-c" style="font-size:.88rem">${r.macetes.map((m) => `<li>${escHtml(m)}</li>`).join('')}</ul></div>` : ''}
+          ${r.questoes.length ? `<div><div class="text-xs font-extrabold text-slate-300 uppercase mb-1">Questões que ele fez na aula (${r.questoes.length})</div>
+            <div class="aula-c">${r.questoes.map((q, i) => `<details class="qa"><summary>${i + 1}. ${escHtml(q.q)}</summary>
+              ${q.opcoes && q.opcoes.length ? `<ul style="font-size:.85rem">${q.opcoes.map((o) => `<li>${escHtml(o)}</li>`).join('')}</ul>` : ''}
+              <p><b>Resposta:</b> ${escHtml(q.resposta)}</p><p style="font-size:.85rem">${escHtml(q.porque || '')}</p></details>`).join('')}</div></div>` : ''}
+          ${r.servicos.length ? `<div class="text-xs text-slate-400"><b class="text-slate-300">Serviços citados na aula:</b> ${r.servicos.map(escHtml).join(', ')}</div>` : ''}
+        </div></div>`;
+    }
+
+    function painelServicosHtml() {
+      const lista = PAINEL.servicos.slice(0, painelUI.servTodos ? PAINEL.servicos.length : 25);
+      const max = PAINEL.servicos[0].citam;
+      return `<div id="painel-serv"><h3 class="text-sm font-extrabold text-slate-200 uppercase tracking-wide mb-1">🏆 Serviços mais cobrados nos seus simulados</h3>
+        <p class="text-xs text-slate-400 mb-2">Em ${PAINEL.totalDistintas} perguntas distintas. "Cai" = quantas perguntas citam o serviço (também como alternativa errada); "certa" = quantas vezes ele é a resposta. Clique para abrir a aula.</p>
+        <div class="rounded-2xl bg-[#1e293b] border border-[#334155] divide-y divide-[#334155]">
+          ${lista.map((s, i) => `<button ${s.aula ? `onclick="abrirAula('${s.aula}')"` : 'disabled'} class="w-full text-left flex items-center gap-3 px-3 py-2 hover:bg-[#0f172a]">
+            <span class="w-6 text-right text-xs font-bold text-slate-500">${i + 1}</span>
+            <span class="w-4 text-center text-xs ${s.aula && aulaLida(s.aula) ? 'text-emerald-400' : 'text-transparent'}">✓</span>
+            <span class="flex-1 min-w-0"><span class="block text-sm font-bold text-white truncate">${escHtml(s.nome)}</span>
+              <span class="block h-1.5 mt-1 rounded-full bg-[#334155] overflow-hidden"><span class="block h-1.5 bg-${PCOR[s.dom] || 'slate'}-400" style="width:${Math.round((s.citam / max) * 100)}%"></span></span></span>
+            <span class="text-right text-xs text-slate-300 w-24 shrink-0"><b class="text-white">${s.citam}</b> cai · <b class="text-emerald-300">${s.certa}</b> certa</span>
+          </button>`).join('')}
+        </div>
+        <button onclick="painelUI.servTodos=!painelUI.servTodos;renderActiveMainTab();setTimeout(()=>document.getElementById('painel-serv').scrollIntoView(),50)" class="mt-2 text-xs font-bold text-cyan-300 hover:underline">${painelUI.servTodos ? 'Mostrar só os 25 primeiros' : 'Ver todos os ' + PAINEL.servicos.length}</button></div>`;
+    }
+
+    function painelRepetidasHtml() {
+      const rep = PAINEL.repetidas.filter((r) => BYID[r.id]);
+      const lista = rep.slice(0, painelUI.repTodas ? rep.length : 15);
+      const naoOk = rep.filter((r) => state.simQ[r.id] !== 1).length;
+      return `<div id="painel-rep"><h3 class="text-sm font-extrabold text-slate-200 uppercase tracking-wide mb-1">🔁 Perguntas que sempre voltam</h3>
+        <p class="text-xs text-slate-400 mb-2">${rep.length} perguntas aparecem em 3 ou mais dos seus ${PAINEL.totalSimulados} simulados. Nenhuma aparece em todos; a mais repetida está em ${rep[0] ? rep[0].n : 0}. Saber estas é ponto quase garantido.</p>
+        <div class="flex flex-wrap gap-2 mb-3">
+          <button onclick="painelTreinaRep(false)" class="px-4 py-2 rounded-xl text-sm font-extrabold bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950">🎯 Treinar as ${rep.length}</button>
+          <button onclick="painelTreinaRep(true)" ${naoOk ? '' : 'disabled'} class="px-4 py-2 rounded-xl text-sm font-bold border ${naoOk ? 'border-rose-500/60 text-rose-200 bg-[#1e293b]' : 'border-[#334155] text-slate-600 bg-[#1e293b]'}">Só as que ainda não acertei (${naoOk})</button>
+        </div>
+        <div class="aula-c">${lista.map((r) => `<details class="qa"><summary><span class="text-[11px] font-bold text-amber-300 mr-1">${r.n}×</span> ${state.simQ[r.id] === 1 ? '<span class="text-emerald-400">✓</span> ' : state.simQ[r.id] === 0 ? '<span class="text-rose-400">✗</span> ' : ''}${escHtml(r.q)}</summary>
+          <p><b>Resposta:</b> ${escHtml(r.resp)}</p><p style="font-size:.8rem;color:#94a3b8">Em: ${r.sets.map(escHtml).join(' · ')}</p></details>`).join('')}</div>
+        <button onclick="painelUI.repTodas=!painelUI.repTodas;renderActiveMainTab();setTimeout(()=>document.getElementById('painel-rep').scrollIntoView(),50)" class="mt-2 text-xs font-bold text-cyan-300 hover:underline">${painelUI.repTodas ? 'Mostrar só as 15 primeiras' : 'Ver todas as ' + rep.length}</button></div>`;
+    }
+
+    function painelTreinaRep(soErradas) {
+      let ids = painelRepIds();
+      if (soErradas) ids = ids.filter((id) => state.simQ[id] !== 1);
+      const deck = shuffleArray(ids.map((id) => BYID[id]));
+      switchMainTab('exam');
+      simStart(deck, soErradas ? 'Repetidas que ainda não acertei' : 'Perguntas que sempre voltam', null, 'treino');
+    }
+
+    // ordem das abas: Painel, Aulas, Simulados, Trilha, Roteiro, Revisão relâmpago; o Painel abre primeiro na primeira visita
+    function aplicaPainel() {
+      const ids = ['tab-btn-painel', 'tab-btn-aulas', 'tab-btn-palavras', 'tab-btn-exam', 'tab-btn-trail', 'tab-btn-plan', 'tab-btn-cram', 'tab-btn-historico'];
+      const primeiro = document.getElementById(ids[0]);
+      if (primeiro) { const nav = primeiro.parentElement; ids.forEach((id) => { const b = document.getElementById(id); if (b) nav.appendChild(b); }); }
+      if (!state.provaData) state.provaData = '2026-12-17';
+      if (!state.painelVisto) { state.painelVisto = true; state.activeMainTab = 'painel'; }
+    }

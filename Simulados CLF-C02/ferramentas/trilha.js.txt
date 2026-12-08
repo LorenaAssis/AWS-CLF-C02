@@ -1,0 +1,368 @@
+    // =========================================================================
+    // TRILHA: mapa de arquitetura. Cada serviço é um capítulo com todos os seus tópicos (as aulas completas),
+    // palavras-chave, desafio com questões reais e as ligações com os outros serviços.
+    // =========================================================================
+    const TR_FASES = [
+      { id: 0, nome: 'Terreno', sub: 'o que é a nuvem e como a AWS é organizada', cor: 'amber' },
+      { id: 1, nome: 'Contas e acesso', sub: 'quem pode fazer o quê, e em qual conta', cor: 'rose' },
+      { id: 2, nome: 'Servidores', sub: 'onde o seu código roda', cor: 'cyan' },
+      { id: 3, nome: 'Dados', sub: 'onde tudo fica guardado', cor: 'emerald' },
+      { id: 4, nome: 'Rede', sub: 'como tudo se conecta e chega ao usuário', cor: 'sky' },
+      { id: 5, nome: 'Proteção', sub: 'defender contra ataques e vazamentos', cor: 'rose' },
+      { id: 6, nome: 'Vigilância e conformidade', sub: 'ver, registrar e provar o que acontece', cor: 'violet' },
+      { id: 7, nome: 'Integração, análise e IA', sub: 'serviços que conversam e extraem valor', cor: 'cyan' },
+      { id: 8, nome: 'A conta chega', sub: 'preços, ferramentas de custo e suporte', cor: 'emerald' },
+    ];
+    // nv: 3 = cai muito, 2 = cai bastante, 1 = eventual
+    const TRILHA = [
+      { id: 'nuvem', f: 0, n: 'Nuvem, modelos e vantagens', i: '☁️', nv: 3, a: [PL_D1, '01', '02', '03', '04', '05', '18', '19'] },
+      { id: 'ha', f: 0, n: 'Disponibilidade e resiliência', i: '🛟', nv: 2, a: [PL_D1, '06'] },
+      { id: 'global', f: 0, n: 'Região, AZ e Edge Location', i: '🌍', nv: 3, a: [PL_D1, '07'] },
+      { id: 'wa', f: 0, n: 'Well-Architected e os 6 pilares', i: '🏛️', nv: 3, a: [PL_D1, '08', '09', '10', '11', '12', '13', '14'] },
+      { id: 'caf', f: 0, n: 'CAF e migração', i: '🧭', nv: 2, a: [PL_D1, '15', '16', '17'] },
+      { id: 'acesso', f: 0, n: 'Console, CLI, SDK e IaC', i: '🖥️', nv: 3, a: [PL_A, '01', '02', '03'] },
+
+      { id: 'resp', f: 1, n: 'Responsabilidade compartilhada', i: '🤝', nv: 3, a: [PL_D2, '01', '02'] },
+      { id: 'iam', f: 1, n: 'IAM: usuários, grupos, políticas e roles', i: '🪪', nv: 3, a: [PL_D2, '03', '04', '05', '06'] },
+      { id: 'sso', f: 1, n: 'Identity Center, Cognito e Directory', i: '🎫', nv: 2, a: [PL_D2, '07'] },
+      { id: 'org', f: 1, n: 'Organizations e Control Tower', i: '🏢', nv: 3, a: [PL_D2, '08', '09'] },
+
+      { id: 'ec2', f: 2, n: 'Amazon EC2', i: '🖥️', nv: 3, a: [PL_A, '04', '05', '06', '07', '08'] },
+      { id: 'asg', f: 2, n: 'Auto Scaling e Load Balancer', i: '⚖️', nv: 3, a: [PL_A, '09', '10'] },
+      { id: 'lambda', f: 2, n: 'Lambda e serverless', i: '⚡', nv: 3, a: [PL_A, '11', '12'] },
+      { id: 'cont', f: 2, n: 'Contêineres: ECS, EKS, ECR, Fargate', i: '📦', nv: 2, a: [PL_A, '13'] },
+      { id: 'paas', f: 2, n: 'Beanstalk, Lightsail, Batch, App Runner', i: '🧰', nv: 2, a: [PL_A, '14', '15', '16', '17', '20'] },
+      { id: 'hibrido', f: 2, n: 'Outposts, Local Zones e Wavelength', i: '🛰️', nv: 1, a: [PL_A, '18'] },
+
+      { id: 's3', f: 3, n: 'Amazon S3 completo', i: '🪣', nv: 3, a: [PL_B, '01', '02', '03', '04', '05'] },
+      { id: 'blocos', f: 3, n: 'EBS, EFS e FSx', i: '💽', nv: 3, a: [PL_B, '06', '07', '08', '09'] },
+      { id: 'mover', f: 3, n: 'Snow, Storage Gateway, Backup e DataSync', i: '🚚', nv: 2, a: [PL_B, '10', '11', '12', '13'] },
+      { id: 'rds', f: 3, n: 'RDS e Aurora', i: '🗄️', nv: 3, a: [PL_B, '14', '15', '21'] },
+      { id: 'dynamo', f: 3, n: 'DynamoDB', i: '🔑', nv: 3, a: [PL_B, '16'] },
+      { id: 'cache', f: 3, n: 'ElastiCache e Redshift', i: '⚙️', nv: 2, a: [PL_B, '17', '18'] },
+      { id: 'outrosbd', f: 3, n: 'Outros bancos, DMS e como escolher', i: '🧮', nv: 2, a: [PL_B, '19', '20', '22'] },
+
+      { id: 'vpc', f: 4, n: 'VPC, subnets e gateways', i: '🧱', nv: 3, a: [PL_C, '01', '02'] },
+      { id: 'sg', f: 4, n: 'Security Groups, NACL e endpoints', i: '🔒', nv: 3, a: [PL_D2, '10', PL_C, '03'] },
+      { id: 'r53', f: 4, n: 'Route 53', i: '📍', nv: 3, a: [PL_C, '05'] },
+      { id: 'cf', f: 4, n: 'CloudFront e Global Accelerator', i: '🚀', nv: 3, a: [PL_C, '06', '07'] },
+      { id: 'hib', f: 4, n: 'Direct Connect, VPN e Transit Gateway', i: '🔗', nv: 3, a: [PL_C, '04', '08', '09', '10', '11'] },
+
+      { id: 'shield', f: 5, n: 'Shield, WAF e Firewall Manager', i: '🛡️', nv: 3, a: [PL_D2, '11', '12', '13'] },
+      { id: 'detec', f: 5, n: 'GuardDuty, Inspector, Macie e Security Hub', i: '🔍', nv: 3, a: [PL_D2, '14', '15', '16', '17', '18', '19'] },
+      { id: 'cripto', f: 5, n: 'KMS, CloudHSM, Secrets Manager e ACM', i: '🔐', nv: 3, a: [PL_D2, '20', '21', '22', '23'] },
+
+      { id: 'cw', f: 6, n: 'CloudWatch, CloudTrail e Config', i: '👁️', nv: 3, a: [PL_D2, '24', '25', '26', '27'] },
+      { id: 'conf', f: 6, n: 'Artifact e Audit Manager', i: '📜', nv: 3, a: [PL_D2, '28', '29'] },
+      { id: 'ta', f: 6, n: 'Trusted Advisor e Health Dashboard', i: '💡', nv: 3, a: [PL_D2, '30', PL_E, '19'] },
+      { id: 'boas', f: 6, n: 'Access Analyzer, pen test e boas práticas', i: '✅', nv: 2, a: [PL_D2, '31', '32', '33'] },
+
+      { id: 'fila', f: 7, n: 'SQS, SNS, EventBridge e Step Functions', i: '📬', nv: 3, a: [PL_C, '13', '14', '15', '16', '17', '18'] },
+      { id: 'api', f: 7, n: 'API Gateway', i: '🌐', nv: 2, a: [PL_C, '12'] },
+      { id: 'dados', f: 7, n: 'Athena, Glue, Kinesis, EMR e QuickSight', i: '📊', nv: 2, a: [PL_C, '19', '20', '21', '22', '23', '24', '25'] },
+      { id: 'ia', f: 7, n: 'IA e ML: Rekognition, Polly, Lex, SageMaker', i: '🤖', nv: 2, a: [PL_E, '01', '02', '03', '04', '05', '06', '07', '08', '09'] },
+      { id: 'dev', f: 7, n: 'CI/CD e ferramentas de desenvolvimento', i: '🔧', nv: 2, a: [PL_E, '10', '11', '12'] },
+      { id: 'gest', f: 7, n: 'Systems Manager, Service Catalog, Compute Optimizer', i: '🗂️', nv: 2, a: [PL_E, '15', '16', '17', '18'] },
+      { id: 'extras', f: 7, n: 'WorkSpaces, SES, IoT e Marketplace', i: '🧩', nv: 1, a: [PL_E, '13', '14', '20'] },
+
+      { id: 'preco', f: 8, n: 'Como a AWS cobra e Free Tier', i: '💵', nv: 3, a: [PL_F, '01', '02'] },
+      { id: 'ec2preco', f: 8, n: 'Modelos de compra do EC2', i: '🧾', nv: 3, a: [PL_F, '03', '04', '05', '06', '07', '08', PL_A, '19'] },
+      { id: 'cobradiv', f: 8, n: 'Cobrança de storage, transferência e outros', i: '📤', nv: 2, a: [PL_F, '09', '10'] },
+      { id: 'fatura', f: 8, n: 'Faturamento consolidado e tags', i: '🏷️', nv: 3, a: [PL_F, '11', '12'] },
+      { id: 'ferr', f: 8, n: 'Budgets, Cost Explorer, Pricing Calculator, CUR', i: '📈', nv: 3, a: [PL_F, '13', '14', '15', '16', '17', '18'] },
+      { id: 'tco', f: 8, n: 'TCO e Migration Evaluator', i: '🧮', nv: 1, a: [PL_F, '19'] },
+      { id: 'suporte', f: 8, n: 'Planos de suporte e recursos de ajuda', i: '🆘', nv: 3, a: [PL_F, '20', '21', '22', '23', '24'] },
+      { id: 'ouro', f: 8, n: 'Regras de ouro do Domínio 4', i: '🥇', nv: 2, a: [PL_F, '25'] },
+    ];
+    // ligações: [de, para, frase que liga "de" a "para", tipo]
+    const TR_TIPOS = { dep: ['precisa de', '#38bdf8'], seg: ['protege / controla acesso', '#fb7185'], obs: ['monitora / audita', '#a78bfa'], dados: ['guarda / move dados', '#34d399'], rede: ['rede / entrega', '#fbbf24'], custo: ['custo', '#f472b6'] };
+    const TR_LIGA = [
+      ['ec2', 'vpc', 'roda dentro de uma', 'dep'], ['ec2', 'sg', 'é protegida por', 'seg'], ['ec2', 'blocos', 'usa discos EBS (e EFS compartilhado) de', 'dados'], ['ec2', 'iam', 'recebe permissões por uma role do', 'seg'],
+      ['ec2', 'asg', 'escala e é balanceada pelo', 'dep'], ['ec2', 'cw', 'é monitorada (CPU, disco) pelo', 'obs'], ['ec2', 'ec2preco', 'é cobrada conforme os', 'custo'], ['ec2', 'global', 'fica em uma AZ de uma', 'dep'],
+      ['asg', 'vpc', 'distribui entre as subnets da', 'dep'], ['asg', 'cw', 'escala por alarmes do', 'obs'], ['asg', 'ha', 'entrega a alta disponibilidade (várias AZs) de', 'dep'],
+      ['lambda', 'iam', 'executa com uma role do', 'seg'], ['lambda', 'fila', 'é acionada por eventos de', 'dep'], ['lambda', 'dynamo', 'grava e lê dados no', 'dados'], ['lambda', 's3', 'reage a uploads no', 'dados'], ['lambda', 'cw', 'envia logs para o', 'obs'],
+      ['api', 'lambda', 'aciona funções do', 'dep'], ['cont', 'vpc', 'roda em subnets da', 'dep'], ['cont', 'asg', 'fica atrás do balanceador do', 'dep'], ['paas', 'ec2', 'cria e gerencia por baixo instâncias do', 'dep'],
+      ['s3', 'iam', 'controla acesso com políticas do', 'seg'], ['s3', 'cripto', 'é criptografado com chaves do', 'seg'], ['s3', 'cf', 'é a origem do conteúdo do', 'rede'], ['s3', 'mover', 'recebe dados trazidos por', 'dados'],
+      ['blocos', 'cripto', 'é criptografado com o', 'seg'], ['blocos', 'mover', 'tem backup e cópia pelo', 'dados'],
+      ['rds', 'vpc', 'vive em subnets privadas da', 'dep'], ['rds', 'sg', 'só é acessado se o Security Group permitir, como em', 'seg'], ['rds', 'cripto', 'criptografa em repouso com', 'seg'], ['rds', 'outrosbd', 'chega à AWS migrado pelo DMS, descrito em', 'dados'], ['rds', 'cache', 'ganha leitura rápida com', 'dados'],
+      ['dynamo', 'iam', 'controla acesso com', 'seg'], ['vpc', 'sg', 'é protegida por', 'seg'], ['vpc', 'hib', 'liga ao ambiente local por', 'rede'], ['vpc', 'global', 'fica em uma Região, com subnets em AZs da', 'dep'],
+      ['r53', 'cf', 'aponta o domínio para o', 'rede'], ['r53', 'asg', 'aponta o domínio para o balanceador do', 'rede'], ['cf', 'shield', 'é protegido contra DDoS pelo', 'seg'], ['cf', 'global', 'usa as Edge Locations da', 'rede'], ['cf', 'shield', 'filtra ataques web com o WAF do', 'seg'],
+      ['shield', 'r53', 'protege também o', 'seg'], ['shield', 'asg', 'protege o balanceador do', 'seg'],
+      ['detec', 'cw', 'envia alertas para o', 'obs'], ['detec', 'ec2', 'vigia (GuardDuty, Inspector) a', 'obs'], ['detec', 's3', 'o Macie procura dados sensíveis no', 'obs'],
+      ['cripto', 'iam', 'controla quem usa a chave com políticas do', 'seg'], ['cw', 'fila', 'dispara avisos pelo SNS, descrito em', 'dep'], ['cw', 'conf', 'gera evidências para', 'obs'], ['conf', 'org', 'cobre todas as contas da', 'obs'],
+      ['ta', 'ferr', 'também dá dicas de custo, junto com', 'custo'], ['ta', 'suporte', 'só mostra todas as verificações conforme o plano de', 'custo'], ['ta', 'wa', 'ajuda a aplicar os pilares do', 'obs'],
+      ['org', 'fatura', 'faz o faturamento consolidado, descrito em', 'custo'], ['org', 'iam', 'aplica SCPs sobre as permissões do', 'seg'], ['iam', 'sso', 'se amplia para várias contas com', 'seg'], ['iam', 'resp', 'é a parte do cliente na', 'seg'],
+      ['fatura', 'ferr', 'é acompanhado com', 'custo'], ['ferr', 'ec2preco', 'ajuda a escolher entre os', 'custo'], ['preco', 'ec2preco', 'se detalha nos', 'custo'], ['suporte', 'ta', 'libera mais verificações do', 'custo'],
+      ['dados', 's3', 'consulta e analisa dados do', 'dados'], ['ia', 's3', 'lê imagens, áudios e documentos do', 'dados'], ['dev', 'cont', 'implanta aplicações em', 'dep'], ['gest', 'ec2', 'faz patch e acesso remoto nas instâncias do', 'dep'], ['gest', 'ec2preco', 'ajuda a dimensionar e reduzir os custos de', 'custo'],
+      ['ha', 'global', 'se obtém usando várias AZs da', 'dep'], ['wa', 'ha', 'inclui no pilar de confiabilidade a', 'dep'], ['acesso', 'iam', 'autentica com chaves de acesso do', 'seg'], ['mover', 'rds', 'leva bancos de dados para o', 'dados'], ['sg', 'ec2', 'filtra o tráfego da', 'seg'],
+      ['hib', 'r53', 'complementa a resolução de nomes do', 'rede'], ['fila', 'api', 'desacopla chamadas junto com', 'dep'],
+    ];
+
+    const trilhaUI = { modo: 'mapa', sel: null, capAberto: null };
+    const trIndice = Object.fromEntries(TRILHA.map((c, i) => [c.id, i]));
+    const trCap = (id) => TRILHA[trIndice[id]];
+    const TR_FASE_COR = Object.fromEntries(TR_FASES.map((f) => [f.id, f.cor]));
+    const TR_NV = { 3: ['essencial', 'bg-rose-500/15 text-rose-300 border-rose-500/40'], 2: ['importante', 'bg-amber-500/15 text-amber-300 border-amber-500/40'], 1: ['eventual', 'bg-slate-500/15 text-slate-300 border-slate-500/40'] };
+
+    function trAulas(c) { return c._aulas || (c._aulas = planoAulas(c.a)); }
+    function trLidas(c) { return trAulas(c).filter((a) => aulaLida(a.id)).length; }
+    function trMelhor(c) { return (state.trilhaDesafio || {})[c.id]; }
+    function trDeck(c, n) {
+      n = n || 8;
+      const listas = trAulas(c).map((a) => aulaQuestoes(a).slice(0, 30));
+      const vistos = new Set(), out = [];
+      const un = (s) => String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').toLowerCase().replace(/[^a-z0-9]+/g, ' ').slice(0, 90);
+      for (let r = 0; r < 30 && out.length < n; r++) {
+        for (const l of listas) {
+          const q = l[r];
+          if (!q) continue;
+          const k = un(q.q);
+          if (vistos.has(k)) continue;
+          vistos.add(k); out.push(q);
+          if (out.length >= n) break;
+        }
+      }
+      return out;
+    }
+    function trPrecisaDesafio(c) { return trDeck(c, 8).length >= 4; }
+    function trStatus(c) {
+      const l = trLidas(c), tot = trAulas(c).length, m = trMelhor(c);
+      const desafioOk = !trPrecisaDesafio(c) || (m !== undefined && m >= 0.7);
+      if (tot && l === tot && desafioOk) return 'dom';
+      if (l > 0 || m !== undefined) return 'and';
+      return 'novo';
+    }
+    function trProximo() { return TRILHA.find((c) => trStatus(c) !== 'dom') || null; }
+    function trResumo() {
+      const dom = TRILHA.filter((c) => trStatus(c) === 'dom').length;
+      const lidas = TRILHA.reduce((s, c) => s + trLidas(c), 0), tot = TRILHA.reduce((s, c) => s + trAulas(c).length, 0);
+      return { dom, total: TRILHA.length, lidas, tot };
+    }
+    function trLigacoes(id) {
+      const sai = TR_LIGA.filter((e) => e[0] === id).map((e) => ({ outro: e[1], texto: e[2], tipo: e[3], dir: 'sai' }));
+      const entra = TR_LIGA.filter((e) => e[1] === id).map((e) => ({ outro: e[0], texto: e[2], tipo: e[3], dir: 'entra' }));
+      return sai.concat(entra).filter((x) => trIndice[x.outro] !== undefined);
+    }
+    function trFrase(id, x) {
+      const eu = trCap(id).n, ou = trCap(x.outro).n;
+      return x.dir === 'sai' ? `<b>${escHtml(eu)}</b> ${escHtml(x.texto)} <b>${escHtml(ou)}</b>` : `<b>${escHtml(ou)}</b> ${escHtml(x.texto)} <b>${escHtml(eu)}</b>`;
+    }
+
+    // ---- tela principal ----
+    function renderTrailView(container) {
+      if (trilhaUI.modo === 'licoes') {
+        renderTrailViewOriginal(container);
+        container.insertAdjacentHTML('afterbegin', '<button onclick="trModo(\'mapa\')" class="mb-3 px-4 py-2 rounded-xl bg-[#1e293b] border border-[#334155] text-sm font-bold text-slate-200 hover:border-slate-500">← Voltar ao mapa da trilha</button>');
+        return;
+      }
+      if (!AULAS.length) { container.innerHTML = '<section class="p-6 rounded-2xl bg-[#1e293b] border border-[#334155] text-slate-300 text-sm">As aulas ainda não foram carregadas neste ambiente.</section>'; return; }
+      aulasInjetaCss();
+      const r = trResumo(), prox = trProximo();
+      const modo = (m, rot) => `<button onclick="trModo('${m}')" class="px-4 py-2 rounded-xl text-sm font-bold border ${trilhaUI.modo === m ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200' : 'bg-[#0f172a] border-[#334155] text-slate-300 hover:border-slate-500'}">${rot}</button>`;
+      container.innerHTML = `
+        <section class="animate-fade-up space-y-4">
+          <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#1e293b] to-[#0f172a] border border-[#334155] space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div><h2 class="text-lg sm:text-xl font-extrabold text-white">🗺️ Trilha da arquitetura AWS</h2>
+              <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Monte uma loja online na AWS, serviço por serviço. Cada capítulo tem todos os tópicos do serviço, as palavras-chave e um desafio com questões reais.</p></div>
+              <div class="text-right"><div class="text-2xl font-extrabold text-emerald-300">${r.dom}<span class="text-sm text-slate-400"> / ${r.total}</span></div><div class="text-[11px] text-slate-400 uppercase tracking-wide">capítulos dominados</div></div>
+            </div>
+            ${painelBarra(r.lidas, r.tot, 'emerald')}
+            <div class="text-[11px] text-slate-400">${r.lidas} de ${r.tot} tópicos lidos</div>
+            ${prox ? `<div class="flex flex-wrap items-center gap-2 px-3 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/40 text-sm"><span class="text-amber-200">👉 Próximo recomendado:</span><b class="text-white">${prox.i} ${escHtml(prox.n)}</b><button onclick="abrirCap('${prox.id}')" class="ml-auto px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-extrabold">Abrir capítulo</button></div>` : '<div class="px-3 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/40 text-sm text-emerald-200">🏆 Você dominou todos os capítulos da trilha!</div>'}
+            <div class="flex flex-wrap gap-2">${modo('mapa', '🕸️ Mapa de conexões')}${modo('assunto', '🗂️ Por assunto')}${modo('licoes', '⚡ Lições rápidas do curso')}</div>
+          </div>
+          <div id="tr-corpo"></div>
+        </section>`;
+      if (trilhaUI.modo === 'assunto') trAssuntoRender(); else trMapaRender();
+    }
+    function trModo(m) { trilhaUI.modo = m; trilhaUI.sel = null; renderActiveMainTab(); }
+
+    // ---- mapa de conexões ----
+    function trNo(c) {
+      const st = trStatus(c), cor = TR_FASE_COR[c.f];
+      const base = st === 'dom' ? 'bg-emerald-500/15 border-emerald-400 text-emerald-100' : st === 'and' ? 'bg-amber-500/10 border-amber-400/70 text-white' : 'bg-[#0f172a] border-[#334155] text-slate-200';
+      const marca = st === 'dom' ? '<span class="text-emerald-300">✓</span>' : '';
+      return `<button id="trn-${c.id}" onclick="trSel('${c.id}')" data-nv="${c.nv}" class="tr-no relative text-left px-3 py-2 rounded-xl border text-xs sm:text-sm font-bold leading-snug transition max-w-[15.5rem] ${base} hover:border-slate-400"><span class="mr-1">${c.i}</span>${escHtml(c.n)} ${marca}<span class="block text-[10px] font-semibold opacity-70 mt-0.5">${trLidas(c)}/${trAulas(c).length} tópicos · ${TR_NV[c.nv][0]}</span></button>`;
+    }
+    function trMapaRender() {
+      const el = document.getElementById('tr-corpo');
+      const leg = Object.entries(TR_TIPOS).map(([k, v]) => `<span class="inline-flex items-center gap-1 text-[11px] text-slate-300"><span class="inline-block w-4 h-0.5" style="background:${v[1]}"></span>${v[0]}</span>`).join('');
+      el.innerHTML = `
+        <div id="tr-painel"></div>
+        <div class="flex flex-wrap gap-x-4 gap-y-1 mb-2">${leg}<span class="text-[11px] text-slate-500">· toque num serviço para ver as ligações</span></div>
+        <div id="tr-mapa" class="relative space-y-3">
+          <svg id="tr-svg" class="absolute top-0 left-0 pointer-events-none" style="z-index:6"></svg>
+          ${TR_FASES.map((f) => {
+            const caps = TRILHA.filter((c) => c.f === f.id), dom = caps.filter((c) => trStatus(c) === 'dom').length;
+            return `<div class="p-3 rounded-2xl bg-[#1e293b]/70 border border-[#334155]">
+              <div class="flex items-center justify-between mb-2"><div><span class="text-xs font-extrabold text-${f.cor}-300 uppercase tracking-wide">Fase ${f.id} · ${f.nome}</span><span class="text-[11px] text-slate-500 ml-2">${f.sub}</span></div><span class="text-[11px] text-slate-400">${dom}/${caps.length}</span></div>
+              <div class="flex flex-wrap gap-2">${caps.map(trNo).join('')}</div>
+              <div class="mt-2">${trChefeHtml(f)}</div></div>`;
+          }).join('')}
+        </div>`;
+      trPainel(); trRealce();
+      requestAnimationFrame(trLinhas);
+    }
+    function trChefeHtml(f) {
+      const m = (state.trilhaChefe || {})[f.id];
+      return `<button onclick="trChefe(${f.id})" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold border ${m !== undefined && m >= 0.7 ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-200' : 'bg-[#0f172a] border-[#334155] text-slate-300 hover:border-amber-400'}">🐉 Chefe da fase: 20 questões misturadas${m !== undefined ? ' · melhor ' + Math.round(m * 100) + '%' : ''}</button>`;
+    }
+    function trSel(id) { trilhaUI.sel = trilhaUI.sel === id ? null : id; trPainel(); trRealce(); trLinhas(); const e = document.getElementById('tr-painel'); if (e && trilhaUI.sel) e.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    function trRealce() {
+      const sel = trilhaUI.sel, lig = sel ? trLigacoes(sel) : [], rel = new Set(lig.map((x) => x.outro));
+      document.querySelectorAll('.tr-no').forEach((b) => {
+        const id = b.id.slice(4);
+        b.style.opacity = !sel || id === sel || rel.has(id) ? '1' : '0.35';
+        b.style.boxShadow = id === sel ? '0 0 0 2px #fff' : '';
+      });
+    }
+    function trPainel() {
+      const el = document.getElementById('tr-painel');
+      if (!el) return;
+      const id = trilhaUI.sel;
+      if (!id) { el.innerHTML = ''; return; }
+      const c = trCap(id), lig = trLigacoes(id), st = trStatus(c), m = trMelhor(c);
+      const um = trAulas(c)[0], frase = um && um.secoes.find((s) => /^em uma frase/i.test(s.t));
+      el.innerHTML = `<div class="mb-3 p-4 rounded-2xl bg-[#1e293b] border border-cyan-500/50 space-y-3">
+        <div class="flex flex-wrap items-start justify-between gap-2"><div><div class="text-base font-extrabold text-white">${c.i} ${escHtml(c.n)}</div>
+          <div class="flex flex-wrap gap-1.5 mt-1"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${TR_NV[c.nv][1]}">${TR_NV[c.nv][0]}</span><span class="text-[11px] text-slate-400">${trLidas(c)}/${trAulas(c).length} tópicos lidos${m !== undefined ? ' · desafio ' + Math.round(m * 100) + '%' : ''}${st === 'dom' ? ' · ✓ dominado' : ''}</span></div></div>
+          <div class="flex gap-2"><button onclick="abrirCap('${id}')" class="px-3 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-xs font-extrabold">Abrir capítulo</button><button onclick="trSel('${id}')" class="px-3 py-2 rounded-xl bg-[#0f172a] border border-[#334155] text-xs font-bold text-slate-300">✕</button></div></div>
+        ${frase ? `<div class="aula-c" style="font-size:.88rem">${frase.h}</div>` : ''}
+        <div><div class="text-[11px] font-extrabold text-slate-400 uppercase mb-1">Como se liga na arquitetura (${lig.length})</div>
+          ${lig.length ? `<ul class="space-y-1">${lig.map((x) => `<li class="flex items-start gap-2 text-sm text-slate-200 leading-snug"><span class="mt-2 inline-block w-3 h-0.5 shrink-0" style="background:${TR_TIPOS[x.tipo][1]}"></span><span>${trFrase(id, x)} <button onclick="trSel('${x.outro}')" class="ml-1 text-[11px] font-bold text-cyan-300 hover:underline">ver →</button></span></li>`).join('')}</ul>` : '<p class="text-xs text-slate-500">Este serviço fica mais isolado; veja o capítulo para os detalhes.</p>'}</div></div>`;
+    }
+    function trLinhas() {
+      const wrap = document.getElementById('tr-mapa'), svg = document.getElementById('tr-svg');
+      if (!wrap || !svg) return;
+      const W = wrap.scrollWidth, H = wrap.scrollHeight;
+      svg.setAttribute('width', W); svg.setAttribute('height', H);
+      const sel = trilhaUI.sel;
+      if (!sel) { svg.innerHTML = ''; return; }
+      const wr = wrap.getBoundingClientRect();
+      const caixa = (id) => { const e = document.getElementById('trn-' + id); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left - wr.left, y: r.top - wr.top, w: r.width, h: r.height }; };
+      const a = caixa(sel);
+      if (!a) return;
+      let defs = '<defs>' + Object.entries(TR_TIPOS).map(([k, v]) => `<marker id="seta-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${v[1]}"/></marker>`).join('') + '</defs>';
+      const linhas = trLigacoes(sel).map((x) => {
+        const b = caixa(x.outro);
+        if (!b) return '';
+        const de = x.dir === 'sai' ? a : b, para = x.dir === 'sai' ? b : a, cor = TR_TIPOS[x.tipo][1];
+        const dy = (para.y + para.h / 2) - (de.y + de.h / 2);
+        let x1, y1, x2, y2, c1x, c1y, c2x, c2y;
+        if (Math.abs(dy) > de.h) {
+          const s = dy > 0 ? 1 : -1;
+          x1 = de.x + de.w / 2; y1 = s > 0 ? de.y + de.h : de.y; x2 = para.x + para.w / 2; y2 = s > 0 ? para.y : para.y + para.h;
+          c1x = x1; c1y = y1 + s * 40; c2x = x2; c2y = y2 - s * 40;
+        } else {
+          const s = (para.x + para.w / 2) > (de.x + de.w / 2) ? 1 : -1;
+          x1 = s > 0 ? de.x + de.w : de.x; y1 = de.y + de.h / 2; x2 = s > 0 ? para.x : para.x + para.w; y2 = para.y + para.h / 2;
+          c1x = x1 + s * 30; c1y = y1 - 28; c2x = x2 - s * 30; c2y = y2 - 28;
+        }
+        return `<path d="M${x1},${y1} C${c1x},${c1y} ${c2x},${c2y} ${x2},${y2}" fill="none" stroke="${cor}" stroke-width="2.4" stroke-opacity=".9" marker-end="url(#seta-${x.tipo})"/>`;
+      }).join('');
+      svg.innerHTML = defs + linhas;
+    }
+    window.addEventListener('resize', () => { if (trilhaUI.modo === 'mapa') trLinhas(); });
+
+    // ---- por assunto ----
+    function trAssuntoRender() {
+      const el = document.getElementById('tr-corpo');
+      el.innerHTML = '<div class="space-y-4">' + TR_FASES.map((f) => {
+        const caps = TRILHA.filter((c) => c.f === f.id), dom = caps.filter((c) => trStatus(c) === 'dom').length;
+        return `<div><div class="flex items-center justify-between mb-2"><h3 class="text-sm font-extrabold text-${f.cor}-300 uppercase tracking-wide">Fase ${f.id} · ${f.nome} <span class="text-[11px] font-medium normal-case text-slate-500 ml-1">${f.sub}</span></h3><span class="text-[11px] text-slate-400">${dom}/${caps.length}</span></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">${caps.map((c) => {
+            const st = trStatus(c), m = trMelhor(c), tot = trAulas(c).length, l = trLidas(c);
+            return `<button onclick="abrirCap('${c.id}')" class="text-left p-3 rounded-xl border transition ${st === 'dom' ? 'bg-emerald-500/10 border-emerald-500/40' : st === 'and' ? 'bg-amber-500/5 border-amber-500/40' : 'bg-[#0f172a] border-[#334155] hover:border-slate-500'}">
+              <div class="flex items-start justify-between gap-2"><span class="text-sm font-bold text-white leading-snug">${c.i} ${escHtml(c.n)}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${TR_NV[c.nv][1]}">${TR_NV[c.nv][0]}</span></div>
+              <div class="mt-2">${painelBarra(l, tot, st === 'dom' ? 'emerald' : 'amber')}</div>
+              <div class="text-[11px] text-slate-400 mt-1">${l}/${tot} tópicos${m !== undefined ? ' · desafio ' + Math.round(m * 100) + '%' : ''}${st === 'dom' ? ' · ✓ dominado' : ''}</div></button>`;
+          }).join('')}</div></div>`;
+      }).join('') + '</div>';
+    }
+
+    // ---- capítulo ----
+    function abrirCap(id) {
+      const c = trCap(id);
+      if (!c) return;
+      aulasInjetaCss();
+      trilhaUI.capAberto = id;
+      let ov = document.getElementById('cap-overlay');
+      if (!ov) { ov = document.createElement('div'); ov.id = 'cap-overlay'; ov.className = 'fixed inset-0 z-40 bg-[#0b1220] overflow-y-auto'; document.body.appendChild(ov); }
+      document.body.style.overflow = 'hidden';
+      const aulas = trAulas(c), lig = trLigacoes(id), st = trStatus(c), m = trMelhor(c), deck = trDeck(c, 8), cor = TR_FASE_COR[c.f];
+      const prox = aulas.find((a) => !aulaLida(a.id));
+      const i = trIndice[id], ant = TRILHA[i - 1], seg = TRILHA[i + 1];
+      const grupos = {};
+      lig.forEach((x) => { (grupos[x.tipo] = grupos[x.tipo] || []).push(x); });
+      ov.innerHTML = `
+        <div class="sticky top-0 z-10 bg-[#0b1220]/95 backdrop-blur border-b border-[#334155]"><div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+          <button onclick="fechaCap()" class="px-3 py-1.5 rounded-lg bg-[#1e293b] border border-[#334155] text-xs font-bold text-slate-200 hover:bg-slate-700">← Trilha</button>
+          <span class="text-xs text-slate-400 truncate">Fase ${c.f} · ${TR_FASES[c.f].nome} · ${i + 1}/${TRILHA.length}</span>
+          <div class="flex gap-1.5"><button ${ant ? `onclick="abrirCap('${ant.id}')"` : 'disabled'} class="px-2.5 py-1.5 rounded-lg bg-[#1e293b] border border-[#334155] text-xs ${ant ? 'text-slate-200' : 'text-slate-600'}">‹</button><button ${seg ? `onclick="abrirCap('${seg.id}')"` : 'disabled'} class="px-2.5 py-1.5 rounded-lg bg-[#1e293b] border border-[#334155] text-xs ${seg ? 'text-slate-200' : 'text-slate-600'}">›</button></div></div></div>
+        <div class="max-w-3xl mx-auto px-4 py-5 space-y-4 pb-24">
+          <div><div class="flex flex-wrap gap-1.5 mb-2"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-${cor}-500/20 text-${cor}-300 border border-${cor}-500/40">Fase ${c.f} · ${TR_FASES[c.f].nome}</span><span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${TR_NV[c.nv][1]}">${TR_NV[c.nv][0]}</span>${st === 'dom' ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">✓ dominado</span>' : ''}</div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white leading-tight">${c.i} ${escHtml(c.n)}</h1></div>
+
+          <section class="p-4 rounded-2xl bg-[#1e293b] border border-[#334155]"><h2 class="text-sm font-extrabold text-cyan-300 mb-2">🕸️ Como se liga na arquitetura</h2>
+            ${lig.length ? Object.entries(grupos).map(([t, xs]) => `<div class="mb-2"><div class="text-[11px] font-extrabold uppercase" style="color:${TR_TIPOS[t][1]}">${TR_TIPOS[t][0]}</div><ul class="space-y-1 mt-1">${xs.map((x) => `<li class="text-sm text-slate-200 leading-snug">${trFrase(id, x)} <button onclick="abrirCap('${x.outro}')" class="ml-1 text-[11px] font-bold text-cyan-300 hover:underline">abrir →</button></li>`).join('')}</ul></div>`).join('') : '<p class="text-sm text-slate-400">Serviço mais independente; veja as comparações dentro dos tópicos.</p>'}
+          </section>
+
+          <section class="p-4 rounded-2xl bg-[#1e293b] border border-[#334155]"><div class="flex items-center justify-between mb-2"><h2 class="text-sm font-extrabold text-amber-300">📖 Tópicos (${trLidas(c)}/${aulas.length} lidos)</h2>${prox ? `<button onclick="abrirAula('${prox.id}')" class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-extrabold">${trLidas(c) ? 'Continuar' : 'Começar'}</button>` : ''}</div>
+            <div class="space-y-1.5">${aulas.map((a, k) => `<button onclick="abrirAula('${a.id}')" class="w-full text-left flex items-center gap-3 px-3 py-2 rounded-xl border ${aulaLida(a.id) ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-[#0f172a] border-[#334155] hover:border-slate-500'}"><span class="w-5 h-5 shrink-0 rounded-full border flex items-center justify-center text-[11px] ${aulaLida(a.id) ? 'bg-emerald-400 border-emerald-400 text-slate-950 font-bold' : 'border-slate-500 text-slate-500'}">${aulaLida(a.id) ? '✓' : k + 1}</span><span class="text-sm font-bold text-white leading-snug">${escHtml(a.titulo)}</span></button>`).join('')}</div></section>
+
+          <section class="p-4 rounded-2xl bg-[#1e293b] border border-[#334155]"><h2 class="text-sm font-extrabold text-violet-300 mb-2">🔑 Palavras-chave deste capítulo</h2>
+            <p class="text-xs text-slate-400 mb-2">"Se o enunciado falar isto, pense naquilo", só dos tópicos acima.</p>
+            <div class="flex flex-wrap gap-2"><button onclick="trPalavras('${id}','lista')" class="px-3 py-2 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950">Ver a lista</button><button onclick="trPalavras('${id}','quiz')" class="px-3 py-2 rounded-xl text-xs font-bold bg-[#0f172a] border border-cyan-500/60 text-cyan-200">Quiz</button></div></section>
+
+          <section class="p-4 rounded-2xl bg-[#1e293b] border border-[#334155]"><h2 class="text-sm font-extrabold text-rose-300 mb-2">🎯 Desafio</h2>
+            <p class="text-xs text-slate-400 mb-2">${deck.length ? `${deck.length} questões reais dos seus simulados sobre este capítulo. Com 70% ou mais e todos os tópicos lidos, o capítulo fica dominado (+60 XP).${m !== undefined ? ` Seu melhor: <b class="text-white">${Math.round(m * 100)}%</b>.` : ''}` : 'Poucas questões no banco para este tema: o capítulo se completa lendo os tópicos.'}</p>
+            ${deck.length ? `<button onclick="trDesafio('${id}')" class="px-4 py-2.5 rounded-xl text-sm font-extrabold bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950">Começar o desafio (${deck.length} questões)</button>` : ''}</section>
+        </div>`;
+      ov.scrollTop = 0;
+    }
+    function fechaCap() {
+      const ov = document.getElementById('cap-overlay');
+      if (ov) ov.remove();
+      document.body.style.overflow = '';
+      trilhaUI.capAberto = null;
+      if (state.activeMainTab === 'trail') renderActiveMainTab();
+    }
+    function trPalavras(id, modo) {
+      const c = trCap(id);
+      palUI.ids = trAulas(c).map((a) => a.id); palUI.tema = c.n; palUI.dom = 0; palUI.busca = ''; palUI.q = null; palUI.modo = modo;
+      fechaCap(); switchMainTab('palavras');
+    }
+    function trDesafio(id) {
+      const c = trCap(id), deck = trDeck(c, 8);
+      if (!deck.length) return;
+      fechaCap(); switchMainTab('exam');
+      simStart(shuffleArray(deck), 'Desafio: ' + c.n, null, 'treino');
+    }
+    function trChefe(f) {
+      const caps = TRILHA.filter((c) => c.f === f), vistos = new Set(), out = [];
+      caps.forEach((c) => trDeck(c, 6).forEach((q) => { if (!vistos.has(q.id)) { vistos.add(q.id); out.push(q); } }));
+      if (!out.length) { showToast('Poucas questões para o chefe desta fase.', 'amber'); return; }
+      switchMainTab('exam');
+      simStart(shuffleArray(out).slice(0, 20), 'Chefe: Fase ' + f + ' ' + TR_FASES[f].nome, null, 'treino');
+    }
+    // chamado ao terminar qualquer simulado: registra desafios e chefes
+    function trilhaAposDesafio(titulo, ok, n) {
+      if (!n) return;
+      const p = ok / n;
+      if (/^Desafio: /.test(titulo)) {
+        const c = TRILHA.find((x) => 'Desafio: ' + x.n === titulo);
+        if (!c) return;
+        if (!state.trilhaDesafio) state.trilhaDesafio = {};
+        state.trilhaDesafio[c.id] = Math.max(state.trilhaDesafio[c.id] || 0, p);
+        if (trStatus(c) === 'dom' && !state.awardedServices.includes('cap-' + c.id)) {
+          state.awardedServices.push('cap-' + c.id); state.xp += 60;
+          showToast('🏆 Capítulo dominado: ' + c.n + ' (+60 XP)', 'amber');
+        } else if (p < 0.7) showToast('Desafio abaixo de 70%. Releia os tópicos e tente de novo.', 'amber');
+      } else if (/^Chefe: Fase (\d+)/.test(titulo)) {
+        const f = +titulo.match(/^Chefe: Fase (\d+)/)[1];
+        if (!state.trilhaChefe) state.trilhaChefe = {};
+        state.trilhaChefe[f] = Math.max(state.trilhaChefe[f] || 0, p);
+        if (p >= 0.7 && !state.awardedServices.includes('chefe-' + f)) { state.awardedServices.push('chefe-' + f); state.xp += 100; showToast('🐉 Chefe da Fase ' + f + ' derrotado! +100 XP', 'amber'); }
+      }
+    }

@@ -1,0 +1,295 @@
+    // =========================================================================
+    // ABA EXTRA: MEU ROTEIRO (marcar o que já estudou + resumo com palavras-chave)
+    // =========================================================================
+    const PLAN = window.QUEST_ROTEIRO || [];
+    const PLAN_COLOR = { 1: 'amber', 2: 'rose', 3: 'cyan', 4: 'emerald' };
+    const planUI = { search: '', domain: 0, onlyMissing: false, quiz: {}, ex: {} };
+
+    function escHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function planAllTasks() { return PLAN.flatMap((d) => d.tasks); }
+    function planTotalServices() { return PLAN.reduce((a, d) => a + d.tasks.reduce((b, t) => b + t.services.length, 0), 0); }
+    function svcKey(t, i) { return t.id + '-' + i; }
+    function taskStudied(t) { return t.services.filter((s, i) => state.studiedServices.includes(svcKey(t, i))).length; }
+    function domainStudied(d) { return d.tasks.reduce((a, t) => a + taskStudied(t), 0); }
+    function domainTotal(d) { return d.tasks.reduce((a, t) => a + t.services.length, 0); }
+    function planStudiedTotal() { return PLAN.reduce((a, d) => a + domainStudied(d), 0); }
+
+    function markService(key, on) {
+      const has = state.studiedServices.includes(key);
+      if (on && !has) {
+        state.studiedServices.push(key);
+        if (!state.awardedServices.includes(key)) { state.awardedServices.push(key); state.xp += 5; }
+      } else if (!on && has) {
+        state.studiedServices = state.studiedServices.filter((k) => k !== key);
+      }
+    }
+    function checkTaskReward(t) {
+      const key = 'task-' + t.id;
+      if (taskStudied(t) === t.services.length && !state.awardedServices.includes(key)) {
+        state.awardedServices.push(key);
+        state.xp += 25;
+        playSound('levelup');
+        triggerConfettiBurst();
+        showToast('✅ Tarefa ' + t.id + ' concluída! +25 XP', 'amber');
+      }
+    }
+    function toggleService(key) {
+      const on = !state.studiedServices.includes(key);
+      markService(key, on);
+      playSound('flip');
+      if (on) { const t = planAllTasks().find((x) => x.id === key.split('-')[0]); if (t) checkTaskReward(t); }
+      saveState();
+      refreshPlanProgress();
+    }
+    function toggleTaskAll(taskId) {
+      const t = planAllTasks().find((x) => x.id === taskId);
+      const all = taskStudied(t) === t.services.length;
+      t.services.forEach((s, i) => markService(svcKey(t, i), !all));
+      if (!all) checkTaskReward(t);
+      saveState();
+      refreshPlanProgress();
+    }
+
+    function setRowStyle(el, studied) {
+      el.className = 'plan-row flex items-start gap-3 p-3 rounded-xl border transition ' +
+        (studied ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-[#0f172a] border-[#334155]');
+    }
+
+    function refreshPlanProgress() {
+      const total = planTotalServices();
+      const done = planStudiedTotal();
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      const hc = document.getElementById('plan-hero-count');
+      if (!hc) return;
+      hc.textContent = done + ' de ' + total + ' serviços estudados (' + pct + '%)';
+      document.getElementById('plan-hero-bar').style.width = pct + '%';
+      PLAN.forEach((d) => {
+        const el = document.getElementById('plan-dom-count-' + d.domain);
+        if (el) el.textContent = domainStudied(d) + '/' + domainTotal(d);
+        d.tasks.forEach((t) => {
+          const n = taskStudied(t);
+          const c = document.getElementById('plan-task-count-' + t.id);
+          if (c) c.textContent = n + '/' + t.services.length;
+          const b = document.getElementById('plan-task-bar-' + t.id);
+          if (b) b.style.width = Math.round((n / t.services.length) * 100) + '%';
+          const btn = document.getElementById('plan-task-all-' + t.id);
+          if (btn) btn.textContent = n === t.services.length ? 'Desmarcar todos' : 'Marcar todos';
+        });
+      });
+      document.querySelectorAll('[data-svc]').forEach((row) => {
+        const studied = state.studiedServices.includes(row.dataset.svc);
+        setRowStyle(row, studied);
+        const cb = row.querySelector('input[type=checkbox]');
+        if (cb) cb.checked = studied;
+      });
+      applyPlanFilters();
+      updateHeaderUI();
+    }
+
+    function applyPlanFilters() {
+      const q = planUI.search.trim().toLowerCase();
+      document.querySelectorAll('[data-domain-section]').forEach((sec) => {
+        sec.style.display = planUI.domain === 0 || +sec.dataset.domainSection === planUI.domain ? '' : 'none';
+      });
+      document.querySelectorAll('[data-task-card]').forEach((card) => {
+        let visible = 0;
+        card.querySelectorAll('[data-svc]').forEach((row) => {
+          const studied = state.studiedServices.includes(row.dataset.svc);
+          const hit = (!q || row.textContent.toLowerCase().includes(q)) && !(planUI.onlyMissing && studied);
+          row.style.display = hit ? '' : 'none';
+          if (hit) visible++;
+        });
+        const filtering = q || planUI.onlyMissing;
+        card.style.display = filtering && visible === 0 ? 'none' : '';
+        if (q && visible > 0) card.open = true;
+      });
+    }
+    function setPlanSearch(v) { planUI.search = v; applyPlanFilters(); }
+    function setPlanDomain(d) {
+      planUI.domain = d;
+      document.querySelectorAll('[data-plan-chip]').forEach((b) => {
+        b.className = planChipClass(+b.dataset.planChip === d);
+      });
+      applyPlanFilters();
+    }
+    function setPlanOnlyMissing(v) { planUI.onlyMissing = v; applyPlanFilters(); }
+    function planChipClass(active) {
+      return 'px-3 py-2 rounded-xl text-xs font-bold border transition ' +
+        (active ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-[#0f172a] text-slate-300 border-[#334155] hover:border-slate-500');
+    }
+    function setPlanView(v) { state.planView = v; saveState(); renderActiveMainTab(); window.scrollTo(0, 0); }
+
+    // ---- teste rápido dentro de cada tarefa ----
+    function planQuizKey(tid, i) { return tid + '#' + i; }
+    function renderPlanQuiz(tid) {
+      const t = planAllTasks().find((x) => x.id === tid);
+      if (!t || !t.quiz.length) return '';
+      let acertos = 0, feitas = 0;
+      const blocks = t.quiz.map((q, i) => {
+        const st = planUI.quiz[planQuizKey(tid, i)] || { sel: [], done: false, ok: false };
+        if (st.done) { feitas++; if (st.ok) acertos++; }
+        const multi = q.correct.length > 1;
+        const opts = q.o.map((o, k) => {
+          const picked = st.sel.includes(k);
+          let cls = 'border-[#334155] bg-[#0f172a] hover:border-slate-500 text-slate-200';
+          if (st.done) {
+            if (q.correct.includes(k)) cls = 'border-emerald-500 bg-emerald-500/15 text-emerald-100';
+            else if (picked) cls = 'border-rose-500 bg-rose-500/15 text-rose-100';
+            else cls = 'border-[#334155] bg-[#0f172a] text-slate-400';
+          } else if (picked) cls = 'border-amber-500 bg-amber-500/15 text-amber-100';
+          return '<button ' + (st.done ? 'disabled' : '') + ' onclick="planPick(\'' + tid + '\',' + i + ',' + k + ')" class="w-full text-left flex gap-3 items-start px-3 py-2.5 rounded-xl border text-sm transition ' + cls + '">' +
+            '<span class="font-mono font-bold shrink-0">' + 'ABCDEF'[k] + '</span><span>' + escHtml(o) + '</span></button>';
+        }).join('');
+        let extra = '';
+        if (multi && !st.done) {
+          extra = '<button onclick="planCheck(\'' + tid + '\',' + i + ')" ' + (st.sel.length ? '' : 'disabled') + ' class="mt-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-950 text-sm font-bold">Verificar</button>';
+        }
+        if (st.done) {
+          extra = '<div class="mt-2 p-3 rounded-xl text-sm ' + (st.ok ? 'bg-emerald-500/10 border border-emerald-500/40 text-emerald-100' : 'bg-rose-500/10 border border-rose-500/40 text-rose-100') + '"><b>' + (st.ok ? 'Correto!' : 'Não foi dessa vez.') + '</b> ' + escHtml(q.explanation) + '</div>';
+        }
+        return '<div class="space-y-2"><p class="text-sm text-white"><b>' + (i + 1) + '.</b> ' + escHtml(q.q) + (multi ? '' : '') + '</p><div class="space-y-1.5">' + opts + '</div>' + extra + '</div>';
+      }).join('');
+      const placar = feitas ? '<div class="flex items-center justify-between text-sm"><span class="font-bold text-amber-300">Você acertou ' + acertos + ' de ' + t.quiz.length + (feitas < t.quiz.length ? ' até agora' : '') + '.</span><button onclick="planQuizRetry(\'' + tid + '\')" class="text-xs px-3 py-1.5 rounded-lg border border-[#334155] text-slate-300 hover:border-slate-500">Refazer</button></div>' : '';
+      return '<div class="space-y-4">' + blocks + placar + '</div>';
+    }
+    function rerenderPlanQuiz(tid) {
+      const el = document.getElementById('plan-quiz-' + tid);
+      if (el) el.innerHTML = renderPlanQuiz(tid);
+    }
+    function planPick(tid, i, k) {
+      const t = planAllTasks().find((x) => x.id === tid);
+      const q = t.quiz[i];
+      const key = planQuizKey(tid, i);
+      const st = planUI.quiz[key] || (planUI.quiz[key] = { sel: [], done: false, ok: false });
+      if (st.done) return;
+      if (q.correct.length > 1) {
+        st.sel = st.sel.includes(k) ? st.sel.filter((x) => x !== k) : st.sel.concat(k);
+        rerenderPlanQuiz(tid);
+      } else {
+        st.sel = [k];
+        planCheck(tid, i);
+      }
+    }
+    function planCheck(tid, i) {
+      const t = planAllTasks().find((x) => x.id === tid);
+      const q = t.quiz[i];
+      const st = planUI.quiz[planQuizKey(tid, i)];
+      if (!st || !st.sel.length) return;
+      st.done = true;
+      st.ok = st.sel.length === q.correct.length && q.correct.every((c) => st.sel.includes(c));
+      if (st.ok) {
+        playSound('correct');
+        const aw = 'q-' + q.id;
+        if (!state.awardedServices.includes(aw)) { state.awardedServices.push(aw); state.xp += 10; saveState(); showToast('⚡ +10 XP • resposta certa', 'amber'); }
+      } else {
+        playSound('wrong');
+      }
+      rerenderPlanQuiz(tid);
+    }
+    function planQuizRetry(tid) {
+      const t = planAllTasks().find((x) => x.id === tid);
+      t.quiz.forEach((q, i) => delete planUI.quiz[planQuizKey(tid, i)]);
+      rerenderPlanQuiz(tid);
+    }
+
+    // ---- tela principal do roteiro ----
+    function renderPlanView(container) {
+      if (!PLAN.length) {
+        container.innerHTML = '<div class="p-6 rounded-2xl bg-[#1e293b] border border-[#334155] text-slate-300">Não achei os dados do roteiro (dados/quest-dados.js). Mantenha a pasta dados ao lado deste arquivo.</div>';
+        return;
+      }
+      if (state.planView === 'colinha') { renderPlanCheat(container); return; }
+      if (state.planView === 'plano') { renderPlan14(container); return; }
+      const total = planTotalServices();
+      const done = planStudiedTotal();
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      const domains = PLAN.map((d) => {
+        const color = PLAN_COLOR[d.domain];
+        const tasks = d.tasks.map((t) => {
+          const n = taskStudied(t);
+          const rows = t.services.map((s, i) => {
+            const key = svcKey(t, i);
+            const studied = state.studiedServices.includes(key);
+            return '<div data-svc="' + key + '" class="plan-row flex items-start gap-3 p-3 rounded-xl border transition ' + (studied ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-[#0f172a] border-[#334155]') + '">' +
+              '<input type="checkbox" id="plan-cb-' + key + '" ' + (studied ? 'checked' : '') + ' onchange="toggleService(\'' + key + '\')" class="mt-1 w-5 h-5 accent-emerald-500 shrink-0 cursor-pointer">' +
+              '<label for="plan-cb-' + key + '" class="flex-1 cursor-pointer rt">' +
+              '<div class="font-bold text-white text-sm">' + s.name + '</div>' +
+              '<div class="text-xs text-amber-100 mt-1"><span class="text-slate-400">🔑 Se o enunciado diz:</span> ' + s.kw + '</div>' +
+              '<div class="text-xs text-slate-400 mt-1">⚠️ ' + s.confuse + '</div></label></div>';
+          }).join('');
+          const figs = t.figures.map((f) =>
+            '<a href="' + escHtml(f.src) + '" target="_blank" rel="noopener" title="Abrir em tamanho maior" class="block"><img src="' + escHtml(f.src) + '" alt="' + escHtml(f.alt) + '" class="w-full rounded-xl border border-[#334155]"><div class="text-xs text-slate-500 text-center mt-1">' + escHtml(f.alt) + ' • clique para ampliar</div></a>'
+          ).join('');
+          const peg = t.pitfalls.length ? '<div><div class="text-xs font-bold text-rose-300 uppercase tracking-wider mb-2">Pegadinhas</div><ul class="space-y-1.5 text-sm text-slate-200 rt list-disc pl-5">' + t.pitfalls.map((p) => '<li>' + p + '</li>').join('') + '</ul></div>' : '';
+          const quiz = t.quiz.length ? '<div><div class="text-xs font-bold text-cyan-300 uppercase tracking-wider mb-2">🧪 Teste rápido</div><div id="plan-quiz-' + t.id + '">' + renderPlanQuiz(t.id) + '</div></div>' : '';
+          const mac = MACETES[t.id] ? '<div class="p-3 rounded-xl bg-purple-500/10 border border-purple-500/40"><div class="text-xs font-bold text-purple-300 uppercase tracking-wider mb-1.5">🧠 Macete</div><ul class="space-y-1 text-sm text-slate-100 rt list-disc pl-5">' + MACETES[t.id].map((m) => '<li>' + m + '</li>').join('') + '</ul></div>' : '';
+          const exer = planExList(t.id).length ? '<div><div class="text-xs font-bold text-purple-300 uppercase tracking-wider mb-2">✏️ Exercícios de fixação</div><div id="plan-ex-' + t.id + '">' + renderPlanEx(t.id) + '</div></div>' : '';
+          return '<details data-task-card="' + t.id + '" class="group bg-[#1e293b] border border-[#334155] rounded-2xl overflow-hidden">' +
+            '<summary class="cursor-pointer list-none p-4 flex items-center gap-3">' +
+            '<span class="w-11 h-11 shrink-0 rounded-xl bg-' + color + '-500/15 border border-' + color + '-500/40 text-' + color + '-300 flex items-center justify-center font-mono text-sm font-bold">' + t.id + '</span>' +
+            '<div class="flex-1 min-w-0"><div class="font-bold text-white text-sm sm:text-base">' + escHtml(t.title) + '</div>' +
+            '<div class="mt-1.5 h-1.5 rounded-full bg-[#0f172a] overflow-hidden"><div id="plan-task-bar-' + t.id + '" class="h-full bg-emerald-400 rounded-full transition-all" style="width:' + Math.round((n / t.services.length) * 100) + '%"></div></div></div>' +
+            '<span id="plan-task-count-' + t.id + '" class="font-mono text-xs text-slate-300 shrink-0">' + n + '/' + t.services.length + '</span>' +
+            '<span class="text-slate-400 group-open:rotate-90 transition shrink-0">▸</span></summary>' +
+            '<div class="px-4 pb-5 pt-4 space-y-5 border-t border-[#334155]">' +
+            '<div><div class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-2">Em 30 segundos</div><ul class="space-y-1.5 text-sm text-slate-200 rt list-disc pl-5">' + t.bullets.map((b) => '<li>' + b + '</li>').join('') + '</ul></div>' +
+            (figs ? '<div class="space-y-3">' + figs + '</div>' : '') +
+            '<div><div class="flex items-center justify-between mb-2"><div class="text-xs font-bold text-emerald-300 uppercase tracking-wider">Serviços e palavras-chave • marque o que já estudou</div>' +
+            '<button id="plan-task-all-' + t.id + '" onclick="toggleTaskAll(\'' + t.id + '\')" class="text-xs px-3 py-1.5 rounded-lg border border-[#334155] text-slate-300 hover:border-emerald-500">' + (n === t.services.length ? 'Desmarcar todos' : 'Marcar todos') + '</button></div>' +
+            '<div class="space-y-2">' + rows + '</div></div>' +
+            mac + peg + exer + quiz + '</div></details>';
+        }).join('');
+        return '<section data-domain-section="' + d.domain + '" class="space-y-3">' +
+          '<div class="flex items-center justify-between gap-3"><h3 class="text-base sm:text-lg font-extrabold text-' + color + '-300">Domínio ' + d.domain + ' • ' + d.name + ' <span class="text-xs font-semibold text-slate-400">(' + d.weight + '% da prova)</span></h3>' +
+          '<span id="plan-dom-count-' + d.domain + '" class="font-mono text-xs text-slate-300">' + domainStudied(d) + '/' + domainTotal(d) + '</span></div>' + tasks + '</section>';
+      }).join('');
+
+      const chips = [[0, 'Todos'], [1, 'Domínio 1'], [2, 'Domínio 2'], [3, 'Domínio 3'], [4, 'Domínio 4']]
+        .map((c) => '<button data-plan-chip="' + c[0] + '" onclick="setPlanDomain(' + c[0] + ')" class="' + planChipClass(planUI.domain === c[0]) + '">' + c[1] + '</button>').join('');
+
+      container.innerHTML =
+        '<div class="animate-fade-up space-y-6">' +
+        '<div class="bg-gradient-to-r from-[#1e293b] via-[#1e293b] to-slate-800 border border-[#334155] rounded-2xl p-5 sm:p-6 space-y-4 shadow-lg">' +
+        '<div class="flex flex-wrap items-start justify-between gap-3"><div class="space-y-1.5">' +
+        '<div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">🧭 Meu Roteiro de Estudo • CLF-C02</div>' +
+        '<h2 class="text-xl sm:text-2xl font-extrabold text-white">Marque o que você já estudou</h2>' +
+        '<p class="text-sm text-slate-400 max-w-2xl">Cada serviço traz a <span class="text-amber-300 font-semibold">palavra-chave do enunciado</span> (inclusive as do professor, marcadas com 🎓) e com o que ele costuma ser confundido. Quando terminar, abra a <span class="text-cyan-300 font-semibold">Minha colinha</span> para revisar só o que você marcou.</p></div>' +
+        '<div class="flex flex-wrap gap-2"><button onclick="setPlanView(\'plano\')" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold">🔥 Intensivão até a prova</button><button onclick="setPlanView(\'colinha\')" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-sm font-bold">📝 Minha colinha</button></div></div>' +
+        '<div><div class="flex items-center justify-between text-xs mb-1"><span id="plan-hero-count" class="font-bold text-emerald-300">' + done + ' de ' + total + ' serviços estudados (' + pct + '%)</span></div>' +
+        '<div class="w-full h-2.5 bg-[#0f172a] rounded-full overflow-hidden border border-[#334155]"><div id="plan-hero-bar" class="h-full bg-gradient-to-r from-amber-500 via-cyan-400 to-emerald-400 rounded-full transition-all duration-500" style="width:' + pct + '%"></div></div></div></div>' +
+        '<div class="bg-[#1e293b] border border-[#334155] rounded-2xl p-4 flex flex-col md:flex-row gap-3 md:items-center md:justify-between">' +
+        '<div class="relative flex-1"><span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">🔍</span><input type="text" value="' + escHtml(planUI.search) + '" oninput="setPlanSearch(this.value)" placeholder="Buscar serviço ou palavra-chave (ex.: DDoS, quem excluiu, NoSQL...)" class="w-full pl-10 pr-4 py-3 rounded-xl bg-[#0f172a] border border-[#334155] focus:border-amber-500 focus:outline-none text-sm text-white placeholder-slate-500"></div>' +
+        '<div class="flex flex-wrap items-center gap-1.5">' + chips + '<label class="flex items-center gap-2 text-xs text-slate-300 ml-1 cursor-pointer"><input type="checkbox" ' + (planUI.onlyMissing ? 'checked' : '') + ' onchange="setPlanOnlyMissing(this.checked)" class="w-4 h-4 accent-amber-500"> Só os que faltam</label></div></div>' +
+        domains + '</div>';
+      applyPlanFilters();
+    }
+
+    // ---- colinha: só o que ela marcou ----
+    function renderPlanCheat(container) {
+      const total = planStudiedTotal();
+      let body = '';
+      PLAN.forEach((d) => {
+        const color = PLAN_COLOR[d.domain];
+        let inner = '';
+        d.tasks.forEach((t) => {
+          const items = t.services.map((s, i) => ({ s, i })).filter((x) => state.studiedServices.includes(svcKey(t, x.i)));
+          if (!items.length) return;
+          inner += '<div class="mb-3"><div class="text-sm font-bold text-white mb-1.5">' + t.id + ' • ' + escHtml(t.title) + '</div><ul class="space-y-1.5 text-sm text-slate-200 rt">' +
+            items.map((x) => '<li class="pl-3 border-l-2 border-' + color + '-500/60"><b>' + x.s.name + '</b> — ' + x.s.kw + ' <span class="text-slate-400">• ⚠️ ' + x.s.confuse + '</span></li>').join('') + '</ul></div>';
+        });
+        if (!inner) return;
+        const cola = d.cola.length ? '<details class="mt-2"><summary class="cursor-pointer text-xs font-bold text-' + color + '-300">Cola do domínio: "se o enunciado diz… pense em…"</summary><table class="w-full text-xs mt-2 rt"><tbody>' +
+          d.cola.map((c) => '<tr class="border-b border-[#334155]"><td class="py-1.5 pr-3 text-slate-300">' + escHtml(c.t) + '</td><td class="py-1.5 font-bold text-white">' + escHtml(c.s) + '</td></tr>').join('') + '</tbody></table></details>' : '';
+        body += '<section class="bg-[#1e293b] border border-[#334155] rounded-2xl p-4 sm:p-5"><h3 class="text-base font-extrabold text-' + color + '-300 mb-3">Domínio ' + d.domain + ' • ' + d.name + '</h3>' + inner + cola + '</section>';
+      });
+      if (!body) body = '<div class="p-6 rounded-2xl bg-[#1e293b] border border-[#334155] text-slate-300 text-sm">Você ainda não marcou nenhum serviço. Volte ao roteiro, marque o que já estudou e a colinha aparece aqui.</div>';
+      container.innerHTML =
+        '<div class="animate-fade-up space-y-5">' +
+        '<div class="flex flex-wrap items-center justify-between gap-3 no-print"><div><h2 class="text-xl sm:text-2xl font-extrabold text-white">📝 Minha colinha</h2><p class="text-sm text-slate-400">' + total + ' serviços que você marcou, com as palavras-chave para lembrar na hora da prova.</p></div>' +
+        '<div class="flex gap-2"><button onclick="setPlanView(\'roteiro\')" class="px-4 py-2.5 rounded-xl bg-[#1e293b] border border-[#334155] text-sm font-bold text-slate-200 hover:border-slate-500">← Voltar ao roteiro</button>' +
+        '<button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-sm font-bold">Imprimir</button></div></div>' + body + '</div>';
+    }
+
