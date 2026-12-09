@@ -43,6 +43,8 @@ describe('acesso', () => {
     assert.equal((await anon('GET', '/dados/quest-dados.js')).status, 302);
     assert.equal((await anon('GET', '/dados/simulados-meus.js')).status, 302);
     assert.equal((await anon('GET', '/dados/aulas.js')).status, 302);
+    assert.equal((await anon('GET', '/guia/seguranca.html')).status, 302);
+    assert.equal((await anon('GET', '/imagens/cloudtrail.svg')).status, 302);
     assert.equal((await anon('GET', '/api/estado')).status, 401);
     assert.equal((await anon('PUT', '/api/estado', { estado: {} })).status, 401);
     assert.equal((await anon('GET', '/login')).status, 200);
@@ -74,6 +76,9 @@ describe('acesso', () => {
     assert.equal((await lorena('GET', '/dados/quest-dados.js')).status, 200);
     assert.equal((await lorena('GET', '/dados/simulados-meus.js')).status, 200);
     assert.equal((await lorena('GET', '/dados/aulas.js')).status, 200);
+    assert.equal((await lorena('GET', '/dados/curso.js')).status, 200);
+    assert.equal((await lorena('GET', '/guia/nao-existe.html')).status, 404);
+    assert.equal((await lorena('GET', '/guia/..%2F..%2Fsrc%2Fapp.js')).status, 404);
   });
 
   it('não deixa sair da pasta (path traversal)', async () => {

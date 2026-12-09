@@ -1,0 +1,131 @@
+    // =========================================================================
+    // TEMA DO SITE: Escuro (original), Azul (azul-marinho) e Claro, como no FinanceMe
+    // =========================================================================
+    const TEMA_CHAVE = 'cloudquest.tema';
+    const TEMAS_CQ = [['dark', 'Escuro'], ['navy', 'Azul'], ['light', 'Claro']];
+    function temaAtual() { const t = document.documentElement.dataset.theme; return TEMAS_CQ.some(([id]) => id === t) ? t : 'dark'; }
+    function temaLocal() {
+      try { return { t: localStorage.getItem(TEMA_CHAVE), em: Number(localStorage.getItem(TEMA_CHAVE + '.em')) || 0 }; } catch (e) { return { t: null, em: 0 }; }
+    }
+    function temaGravaLocal(t, em) { try { localStorage.setItem(TEMA_CHAVE, t); localStorage.setItem(TEMA_CHAVE + '.em', String(em)); } catch (e) { /* sem armazenamento */ } }
+
+    const TEMA_CORES = (() => {
+      // [classe sem prefixo, grupo] -> cor no tema; grupos: f = fundo, t = texto, l = linha
+      const azul = {
+        f: { '[#0f172a]': '#0a1a33', '[#1e293b]': '#12294d', '[#334155]': '#1d3a66', '[#0b1220]': '#071327', '[#475569]': '#36598a', 'slate-950': '#061226', 'slate-900': '#0a1a33', 'slate-800': '#12294d', 'slate-700': '#1d3a66' },
+        t: {},
+        l: { '[#334155]': '#24436f', '[#475569]': '#36598a', 'slate-700': '#24436f', 'slate-500': '#4f6f9c' }
+      };
+      const claro = {
+        f: { '[#0f172a]': '#f1f5f9', '[#1e293b]': '#ffffff', '[#334155]': '#e2e8f0', '[#0b1220]': '#e8eef5', '[#475569]': '#cbd5e1', 'slate-950': '#f8fafc', 'slate-900': '#f1f5f9', 'slate-800': '#e2e8f0', 'slate-700': '#e2e8f0',
+             'emerald-950': '#d1fae5', 'rose-950': '#ffe4e6', 'cyan-950': '#cffafe', 'amber-950': '#fef3c7' },
+        t: { 'white': '#0f172a', 'slate-100': '#0f172a', 'slate-200': '#1e293b', 'slate-300': '#334155', 'slate-400': '#475569', 'slate-500': '#64748b', 'slate-600': '#64748b',
+             'amber-100': '#92400e', 'amber-200': '#92400e', 'amber-300': '#b45309', 'amber-400': '#b45309', 'emerald-100': '#065f46', 'emerald-200': '#065f46', 'emerald-300': '#047857', 'emerald-400': '#047857',
+             'cyan-200': '#155e75', 'cyan-300': '#0e7490', 'cyan-400': '#0e7490', 'rose-100': '#9f1239', 'rose-200': '#9f1239', 'rose-300': '#be123c', 'rose-400': '#be123c',
+             'violet-300': '#6d28d9', 'purple-300': '#6d28d9', 'yellow-300': '#a16207', 'sky-300': '#0369a1', 'teal-300': '#0f766e' },
+        l: { '[#334155]': '#cbd5e1', '[#475569]': '#94a3b8', 'slate-700': '#cbd5e1', 'slate-500': '#94a3b8', 'slate-400': '#94a3b8' }
+      };
+      const OP = ['', '5', '10', '15', '20', '25', '30', '35', '40', '50', '60', '70', '80', '85', '90', '95'];
+      const cor = (c, o) => o ? `color-mix(in srgb, ${c} ${o}%, transparent)` : c;
+      const regras = [];
+      const gera = (tema, mapa) => {
+        const raiz = `html[data-theme="${tema}"]`;
+        for (const [k, c] of Object.entries(mapa.f)) for (const o of OP) {
+          const s = o ? `${k}/${o}` : k, v = cor(c, o);
+          for (const pre of ['', 'hover:']) {
+            const hv = pre ? ':hover' : '';
+            regras.push(`${raiz} .${CSS.escape(pre + 'bg-' + s)}${hv}{background-color:${v}}`);
+          }
+          regras.push(`${raiz} .${CSS.escape('from-' + s)}{--tw-gradient-from:${v};--tw-gradient-to:${cor(c, '0')};--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}`);
+          regras.push(`${raiz} .${CSS.escape('via-' + s)}{--tw-gradient-stops:var(--tw-gradient-from),${v},var(--tw-gradient-to)}`);
+          regras.push(`${raiz} .${CSS.escape('to-' + s)}{--tw-gradient-to:${v}}`);
+        }
+        for (const [k, c] of Object.entries(mapa.l)) for (const o of OP) {
+          const s = o ? `${k}/${o}` : k, v = cor(c, o);
+          for (const pre of ['', 'hover:']) {
+            const hv = pre ? ':hover' : '';
+            regras.push(`${raiz} .${CSS.escape(pre + 'border-' + s)}${hv}{border-color:${v}}`);
+          }
+          regras.push(`${raiz} .${CSS.escape('divide-' + s)}>:not([hidden])~:not([hidden]){border-color:${v}}`);
+        }
+        for (const [k, c] of Object.entries(mapa.t)) for (const pre of ['', 'hover:', 'group-hover:']) {
+          const hv = pre === 'hover:' ? ':hover' : '';
+          const sel = pre === 'group-hover:' ? `.group:hover .${CSS.escape(pre + 'text-' + k)}` : `.${CSS.escape(pre + 'text-' + k)}${hv}`;
+          regras.push(`${raiz} ${sel}{color:${c}}`);
+        }
+      };
+      gera('navy', azul);
+      gera('light', claro);
+      regras.push(
+        'html[data-theme="navy"] body{background-color:#0a1a33}',
+        'html[data-theme="light"] body{background-color:#f1f5f9;color:#0f172a}',
+        'html[data-theme="light"] .shadow-lg,html[data-theme="light"] .shadow-xl,html[data-theme="light"] .shadow-2xl{--tw-shadow-color:rgba(15,23,42,.10)}',
+        'html[data-theme="navy"] ::-webkit-scrollbar-track{background:#0a1a33}html[data-theme="navy"] ::-webkit-scrollbar-thumb{background:#24436f}',
+        'html[data-theme="light"] ::-webkit-scrollbar-track{background:#f1f5f9}html[data-theme="light"] ::-webkit-scrollbar-thumb{background:#cbd5e1}',
+        'html[data-theme="navy"] .rt code,html[data-theme="navy"] .aula-c code,html[data-theme="navy"] .aula-c pre,html[data-theme="navy"] .aula-c blockquote,html[data-theme="navy"] .aula-c th,html[data-theme="navy"] .aula-c details.qa{background:#0a1a33}',
+        'html[data-theme="navy"] .aula-c .tbl,html[data-theme="navy"] .aula-c th,html[data-theme="navy"] .aula-c details.qa{border-color:#24436f}html[data-theme="navy"] .aula-c td{border-color:#12294d}',
+        'html[data-theme="light"] .rt b,html[data-theme="light"] .aula-c b,html[data-theme="light"] .aula-c th{color:#b45309}',
+        'html[data-theme="light"] .rt code,html[data-theme="light"] .aula-c code,html[data-theme="light"] .aula-c pre,html[data-theme="light"] .aula-c blockquote,html[data-theme="light"] .aula-c th,html[data-theme="light"] .aula-c details.qa{background:#f1f5f9}',
+        'html[data-theme="light"] .aula-c{color:#1e293b}html[data-theme="light"] .aula-c i{color:#334155}html[data-theme="light"] .aula-c code,html[data-theme="light"] .aula-c h4{color:#0e7490}',
+        'html[data-theme="light"] .aula-c .tbl,html[data-theme="light"] .aula-c th,html[data-theme="light"] .aula-c details.qa{border-color:#cbd5e1}html[data-theme="light"] .aula-c td{border-color:#e2e8f0}',
+        'html[data-theme="light"] .aula-c details.qa summary{color:#0f172a}html[data-theme="light"] .aula-c details.qa[open] summary{color:#047857}',
+        'html[data-theme="light"] svg text[fill="#e2e8f0"]{fill:#1e293b}html[data-theme="light"] svg text[fill="#94a3b8"]{fill:#64748b}',
+        'html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="light"] textarea{color-scheme:light}',
+        '#cq-tema button[aria-pressed="true"]{background-color:rgba(245,158,11,.18);color:#fbbf24}',
+        'html[data-theme="light"] #cq-tema button[aria-pressed="true"]{color:#b45309}',
+        'body{transition:background-color .25s ease}'
+      );
+      return regras.join('\n');
+    })();
+    (function () { const s = document.createElement('style'); s.id = 'cq-tema-css'; s.textContent = TEMA_CORES; document.head.appendChild(s); })();
+
+    function temaIcone(t) {
+      const a = 'viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+      if (t === 'light') return `<svg ${a}><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`;
+      if (t === 'navy') return `<svg ${a}><path d="M12 2.7c3.4 4 6 7.3 6 10.8a6 6 0 0 1-12 0c0-3.5 2.6-6.8 6-10.8z"/></svg>`;
+      return `<svg ${a}><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>`;
+    }
+    function temaSeletor() {
+      if (document.getElementById('cq-tema')) return;
+      const ancora = document.getElementById('btn-toggle-sound');
+      if (!ancora) return;
+      const el = document.createElement('div');
+      el.id = 'cq-tema';
+      el.setAttribute('role', 'group');
+      el.setAttribute('aria-label', 'Tema');
+      el.className = 'flex items-center gap-0.5 p-0.5 rounded-xl bg-[#1e293b] border border-[#334155]';
+      el.innerHTML = TEMAS_CQ.map(([t, r]) => `<button type="button" data-tema="${t}" title="Tema ${r.toLowerCase()}" onclick="temaEscolhe('${t}', event)" class="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 transition">${temaIcone(t)}<span class="hidden xl:inline">${r}</span></button>`).join('');
+      ancora.parentElement.insertBefore(el, ancora);
+    }
+    function temaMarca() {
+      const at = temaAtual();
+      document.querySelectorAll('#cq-tema button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tema === at)));
+    }
+    function temaAplica(t, evento) {
+      const raiz = document.documentElement;
+      if (t === temaAtual()) { temaMarca(); return; }
+      raiz.dataset.theme = t;
+      temaMarca();
+    }
+    function temaEscolhe(t, evento) {
+      const em = Date.now();
+      state.tema = t; state.temaEm = em;
+      temaGravaLocal(t, em);
+      temaAplica(t, evento);
+      saveState();
+    }
+    // Chamado a cada atualização do cabeçalho: escolhe o tema mais recente entre a conta e este navegador (as aulas gravam no navegador).
+    function temaSincroniza() {
+      temaSeletor();
+      const loc = temaLocal(), daConta = state && state.tema ? { t: state.tema, em: state.temaEm || 0 } : null;
+      let t = temaAtual();
+      if (daConta && (!loc.t || daConta.em >= loc.em)) t = daConta.t;
+      else if (loc.t) {
+        t = loc.t;
+        if (state && (state.tema !== loc.t)) { state.tema = loc.t; state.temaEm = loc.em; }
+      }
+      if (!TEMAS_CQ.some(([id]) => id === t)) t = 'dark';
+      if (loc.t !== t) temaGravaLocal(t, (daConta && daConta.em) || loc.em || 0);
+      temaAplica(t);
+    }
+    function temaUrlAula(u) { return u + (u.includes('?') ? '&' : '?') + 'tema=' + temaAtual(); }

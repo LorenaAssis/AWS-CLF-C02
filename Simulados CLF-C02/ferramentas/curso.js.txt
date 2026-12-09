@@ -1,0 +1,64 @@
+    // =========================================================================
+    // ABA CURSO: as 8 aulas guiadas do Guia rápido (uma por tema), na ordem, com marcação de feita
+    // =========================================================================
+    const CURSO = (window.QUEST_CURSO && window.QUEST_CURSO.aulas) || [];
+    function cursoBase() { return typeof CQS !== 'undefined' ? 'guia/' : 'guia-rapido/'; }
+    function cursoFeitas() { if (!state.cursoFeitas) state.cursoFeitas = []; return state.cursoFeitas; }
+    function cursoProxima() { return CURSO.find((a) => a.disponivel && !cursoFeitas().includes(a.id)) || null; }
+    function cursoAbrir(id) {
+      const a = CURSO.find((x) => x.id === id);
+      if (!a || !a.disponivel) return;
+      if (!state.cursoAbertas) state.cursoAbertas = {};
+      state.cursoAbertas[id] = new Date().toISOString();
+      saveState();
+      window.open(temaUrlAula(cursoBase() + a.arquivo), '_blank', 'noopener');
+    }
+    function cursoMarca(id) {
+      const l = cursoFeitas(), i = l.indexOf(id);
+      if (i >= 0) l.splice(i, 1);
+      else {
+        l.push(id);
+        if (!state.awardedServices.includes('curso-' + id)) { state.awardedServices.push('curso-' + id); state.xp += 40; showToast('🎓 Aula concluída! +40 XP', 'amber'); playSound('levelup'); }
+      }
+      saveState();
+      renderActiveMainTab();
+    }
+    function renderCursoView(container) {
+      if (!CURSO.length) { container.innerHTML = '<section class="p-6 rounded-2xl bg-[#1e293b] border border-[#334155] text-slate-300 text-sm">A lista de aulas do curso ainda não foi carregada neste ambiente.</section>'; return; }
+      const feitas = CURSO.filter((a) => cursoFeitas().includes(a.id)).length, prontas = CURSO.filter((a) => a.disponivel).length, prox = cursoProxima();
+      const card = (a) => {
+        const feita = cursoFeitas().includes(a.id), aberta = state.cursoAbertas && state.cursoAbertas[a.id];
+        const ehProx = prox && prox.id === a.id;
+        const borda = feita ? 'border-emerald-500/50 bg-emerald-500/5' : ehProx ? 'border-amber-400 bg-amber-500/5' : 'border-[#334155] bg-[#1e293b]';
+        return `<div class="relative p-4 rounded-2xl border ${borda} flex flex-col gap-3 ${a.disponivel ? '' : 'opacity-60'}">
+          <div class="flex items-start gap-3">
+            <div class="w-12 h-12 shrink-0 rounded-xl bg-[#0f172a] border border-[#334155] flex items-center justify-center text-2xl">${a.e}</div>
+            <div class="min-w-0 flex-1">
+              <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Aula ${a.n}${ehProx ? ' · <span class="text-amber-300">próxima</span>' : ''}${feita ? ' · <span class="text-emerald-300">feita</span>' : ''}</div>
+              <div class="text-base font-extrabold text-white leading-snug">${escHtml(a.t)}</div>
+              <div class="text-xs text-slate-400 mt-1 leading-relaxed">${escHtml(a.d)}</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 mt-auto">
+            ${a.disponivel
+              ? `<button onclick="cursoAbrir('${a.id}')" class="px-4 py-2 rounded-xl text-sm font-extrabold ${feita ? 'bg-[#0f172a] border border-[#334155] text-slate-200 hover:border-slate-500' : 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950'}">${feita ? 'Rever a aula' : aberta ? 'Continuar a aula' : 'Começar a aula'}</button>
+                 <button onclick="cursoMarca('${a.id}')" class="px-3 py-2 rounded-xl text-xs font-bold border ${feita ? 'border-emerald-500/50 text-emerald-300' : 'border-[#334155] text-slate-300 hover:border-slate-500'}">${feita ? '✓ Feita (desmarcar)' : 'Marcar como feita'}</button>`
+              : '<span class="px-3 py-2 rounded-xl text-xs font-bold border border-dashed border-[#475569] text-slate-400">em produção</span>'}
+          </div>
+        </div>`;
+      };
+      container.innerHTML = `
+        <section class="animate-fade-up space-y-4">
+          <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#1e293b] to-[#0f172a] border border-[#334155] space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div><h2 class="text-lg sm:text-xl font-extrabold text-white">🎓 Curso CLF-C02</h2>
+              <p class="text-xs sm:text-sm text-slate-400 mt-0.5">8 aulas guiadas, uma por tema: telas curtas, a linguagem da prova e prática com resposta na hora. Faça na ordem, uma por dia.</p></div>
+              <div class="text-right"><div class="text-2xl font-extrabold text-emerald-300">${feitas}<span class="text-sm text-slate-400"> / ${CURSO.length}</span></div><div class="text-[11px] text-slate-400 uppercase tracking-wide">aulas feitas</div></div>
+            </div>
+            ${painelBarra(feitas, CURSO.length, 'emerald')}
+            ${prox ? `<div class="flex flex-wrap items-center gap-2 px-3 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/40 text-sm"><span class="text-amber-200">👉 Próxima:</span><b class="text-white">${prox.e} Aula ${prox.n} · ${escHtml(prox.t)}</b><button onclick="cursoAbrir('${prox.id}')" class="ml-auto px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-extrabold">Começar</button></div>` : (prontas < CURSO.length ? '<div class="px-3 py-2.5 rounded-xl bg-[#0f172a] border border-[#334155] text-sm text-slate-300">As próximas aulas estão em produção e aparecem aqui quando ficarem prontas.</div>' : '<div class="px-3 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/40 text-sm text-emerald-200">🏆 Você terminou o curso. Agora é treinar nos Simulados.</div>')}
+            <p class="text-[11px] text-slate-500">Cada aula abre numa aba nova. Ao terminar, volte aqui e marque como feita. Depois de cada aula, faça o quiz do tema em Meu Roteiro.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${CURSO.map(card).join('')}</div>
+        </section>`;
+    }

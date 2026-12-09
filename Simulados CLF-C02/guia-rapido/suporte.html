@@ -1,0 +1,1058 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Suporte e recursos de ajuda · CLF-C02</title>
+<style>
+/* Guided lesson shell. Replace the tokens per subject; keep the hierarchy:
+   progress → title → scene → one narration line + one primary action. */
+:root {
+  --font:'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --bg:#f6f5f1;
+  --surface:#fff;
+  --ink:#14161b;
+  --muted:#6b6f78;
+  --faint:#a3a6ad;
+  --line:#e6e3dc;
+  --accent:#3b5bdb;
+  --accent-soft:#e9edff;
+  --accent-ink:#2a44b8;
+  --warm:#f59f00;
+  --warm-soft:#fff3d6;
+  --good:#0c8a5f;
+  --good-soft:#e3f6ee;
+  --bad:#d9480f;
+  --bad-soft:#fdebe2;
+  --radius:20px;
+  font-family:var(--font);
+  color:var(--ink);
+  background:var(--bg);
+  font-feature-settings:'cv11','ss01';
+  -webkit-font-smoothing:antialiased
+}
+* { box-sizing:border-box }
+html,body { margin:0; height:100% }
+body { background:var(--bg) }
+button,input,select,textarea { font:inherit; color:inherit }
+button { cursor:pointer }
+button:disabled { cursor:default }
+:focus-visible { outline:3px solid var(--accent); outline-offset:3px; border-radius:8px }
+
+.lp { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto; height:100dvh; max-width:1360px; margin:0 auto; padding:0 clamp(16px,3vw,44px) }
+.lp-top { display:flex; align-items:center; gap:24px; height:64px }
+.lp-course { margin:0; font-size:14px; font-weight:600; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:30%}
+.lp-progress { flex:1; display:flex; gap:4px }
+.lp-progress button { flex:1; background:none; border:0; padding:12px 0 }
+.lp-progress span { display:block; height:5px; border-radius:99px; background:var(--line) }
+.lp-progress .done span { background:color-mix(in srgb,var(--accent) 45%,var(--line)) }
+.lp-progress [aria-current] span { background:var(--accent) }
+.lp-progress button:hover span { background:var(--faint) }
+
+.lp-stage { display:flex; flex-direction:column; min-height:0; padding-top:6px }
+.lp-kicker { margin:0; font-size:13px; font-weight:650; letter-spacing:.12em; text-transform:uppercase; color:var(--accent) }
+.lp-stage h1 { margin:6px 0 0; font-size:clamp(28px,3vw,42px); line-height:1.08; font-weight:720; letter-spacing:-.025em; max-width:30ch; text-wrap:balance }
+.lp-scene { position:relative; flex:1; min-height:0; margin:18px 0 12px; background:var(--surface); border-radius:var(--radius); box-shadow:0 1px 2px rgba(20,22,27,.04),0 12px 40px rgba(20,22,27,.06); overflow:hidden; display:flex }
+.lp-scene > * { flex:1; min-width:0 }
+.lp-inputs { display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin:0 0 6px }
+.lp-inputs[hidden] { display:none }
+.lp-label { font-size:15px; font-weight:600; color:var(--muted) }
+.lp-value { font:600 18px var(--mono); min-width:4ch; color:var(--ink) }
+.lp-inputs input[type=range] { width:min(320px,60vw); accent-color:var(--accent) }
+.lp-inputs select { padding:10px 12px; border:1.5px solid var(--line); border-radius:12px; background:var(--surface) }
+.lp-choices { display:flex; flex-wrap:wrap; align-items:center; gap:10px }
+.lp-choice { padding:11px 18px; border:1.5px solid var(--line); border-radius:14px; background:var(--surface); font-size:17px; font-weight:550 }
+.lp-choice:hover { border-color:var(--faint) }
+.lp-choice[aria-pressed=true] { border-color:var(--accent); background:var(--accent-soft); color:var(--accent-ink) }
+
+.lp-bar { display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; align-items:center; gap:18px; padding:12px 0 18px; border-top:1px solid var(--line) }
+.lp-narration p { margin:0; min-height:2.8em; display:flex; align-items:center; font-size:clamp(17px,1.45vw,21px); line-height:1.4; font-weight:520; text-wrap:pretty }
+.lp-dots { display:flex; gap:6px; margin-top:4px; height:6px }
+.lp-dots i { width:6px; height:6px; border-radius:99px; background:var(--line) }
+.lp-dots .done { background:color-mix(in srgb,var(--accent) 45%,var(--line)) }
+.lp-dots .now { width:20px; background:var(--accent) }
+.lp-go { display:flex; flex-direction:column; align-items:center; gap:4px }
+.lp-primary { min-width:170px; padding:15px 28px; border:0; border-radius:999px; background:var(--ink); color:#fff; font-size:17px; font-weight:650; box-shadow:0 6px 18px rgba(20,22,27,.18) }
+/* No CSS transitions on anything the timeline or the capture touches: they would run outside seek. */
+.lp-primary:hover:not(:disabled) { background:#000; transform:translateY(-1px) }
+.lp-primary:disabled { background:var(--faint); box-shadow:none }
+.lp-keys { font-size:12px; color:var(--faint) }
+.lp-ghost { background:none; border:0; border-radius:10px; padding:10px 14px; font-size:15px; font-weight:550; color:var(--muted) }
+.lp-ghost:hover:not(:disabled) { background:color-mix(in srgb,var(--line) 70%,transparent); color:var(--ink) }
+.lp-ghost:disabled { opacity:.35 }
+.lp-replay { font-size:22px; padding:6px 12px }
+.lp-replay[hidden] { display:block; visibility:hidden }
+
+.lp-drawer { position:fixed; inset:0 0 0 auto; width:min(440px,92vw); background:var(--surface); box-shadow:-20px 0 60px rgba(20,22,27,.15); padding:24px 28px; overflow:auto; z-index:10; font-size:15px; line-height:1.55 }
+.lp-drawer[hidden] { display:none }
+.lp-drawer-head { display:flex; justify-content:space-between; align-items:center }
+.lp-drawer h2 { margin:0; font-size:20px }
+.lp-drawer h3 { margin:22px 0 6px; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted) }
+.lp-drawer ul { margin:0; padding-left:18px }
+.lp-drawer li { margin:8px 0 }
+.lp-drawer a { color:var(--accent-ink) }
+.lp-drawer p { margin:2px 0 0; color:var(--muted) }
+
+/* Scene building blocks. A scene uses one of them; text inside stays short. */
+.sc-split { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(20px,3vw,48px); align-items:center; padding:clamp(20px,3vw,44px) }
+.sc-center { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:18px; padding:clamp(20px,3vw,44px) }
+.sc-full { display:flex; padding:clamp(12px,2vw,28px) }
+.sc-full > svg, .sc-visual > svg { width:100%; height:100%; display:block }
+.sc-visual { min-height:0; height:100%; display:flex; align-items:center }
+.sc-say { margin:0; font-size:clamp(24px,2.3vw,34px); line-height:1.22; font-weight:650; letter-spacing:-.015em; text-wrap:balance }
+.sc-sub { margin:14px 0 0; font-size:clamp(16px,1.3vw,19px); line-height:1.5; color:var(--muted); text-wrap:pretty }
+/* Deeper explanation: body style, comfortable measure, same place on every screen that has one. */
+.sc-read { margin:16px 0 0; font-size:clamp(16px,1.25vw,18px); line-height:1.65; color:var(--ink); max-width:62ch; text-wrap:pretty }
+.sc-term { display:inline-block; padding:2px 10px; border-radius:8px; background:var(--accent-soft); color:var(--accent-ink); font-weight:650 }
+.sc-big { font-size:clamp(56px,7vw,112px); line-height:1; font-weight:760; letter-spacing:-.04em; font-variant-numeric:tabular-nums }
+.sc-label { font-size:14px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted) }
+.sc-note { font-size:13px; color:var(--faint) }
+.sc-feedback { margin:18px 0 0; padding:16px 18px; border-radius:14px; font-size:18px; line-height:1.5; background:var(--good-soft); color:#075c3f }
+.sc-feedback.wrong { background:var(--bad-soft); color:#9a330a }
+.lp svg text { font-family:var(--font) }
+.sc-only-narrow { display:none!important }
+
+/* Practice: the question and its answer cards form one group in the middle of the screen. */
+.lp[data-kind=pratica] .lp-stage { justify-content:center }
+.lp[data-kind=pratica] .lp-scene { flex:0 1 auto; min-height:260px }
+.lp[data-kind=pratica] .lp-inputs { justify-content:center; margin:6px 0 24px }
+.lp[data-kind=pratica] .lp-inputs .lp-label { display:none }
+.lp[data-kind=pratica] .lp-choice { padding:16px 26px; font-size:19px }
+
+/* kit.js blocks */
+.sc-copy { max-width:44ch }
+.sc-question { max-width:780px }
+.sc-question .sc-say { font-size:clamp(26px,2.4vw,34px) }
+.sc-cards { flex:1; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:22px; padding:clamp(20px,3vw,44px); align-content:center }
+.sc-card { padding:28px; border-radius:18px; background:var(--bg) }
+.sc-card b { display:block; font-size:44px; margin-bottom:12px }
+.sc-card p { margin:0; font-size:21px; line-height:1.35; font-weight:620 }
+.sc-card span { display:block; margin-top:10px; font-size:16px; color:var(--muted) }
+.mock-app { width:min(clamp(380px,40vw,600px),100%); font-size:clamp(16px,1.3vw,19px); border-radius:28px; background:var(--surface); border:1px solid var(--line); box-shadow:0 24px 60px rgba(20,22,27,.16); overflow:hidden; text-align:left }
+.mock-app-bar { display:flex; align-items:center; justify-content:space-between; padding:18px 22px; border-bottom:1px solid var(--line); font-size:16px }
+.mock-app-bar em { font-style:normal; font-size:12px; font-weight:600; color:var(--muted); padding:2px 8px; border-radius:6px; background:var(--bg) }
+.mock-app-body { padding:20px 22px 24px; display:flex; flex-direction:column; gap:14px }
+.app-row { display:flex; justify-content:space-between; align-items:center; padding:clamp(14px,1.4vw,20px) 18px; border-radius:14px; background:var(--bg); font-size:inherit }
+.app-row b { font:650 1.2em var(--font); font-variant-numeric:tabular-nums }
+.app-row.on { background:var(--accent-soft); color:var(--accent-ink) }
+.app-hero { padding:6px 4px 10px }
+.app-hero span { display:block; color:var(--muted) }
+.app-hero b { display:block; margin-top:6px; font-size:2.4em; font-weight:720; letter-spacing:-.02em; font-variant-numeric:tabular-nums }
+.app-btn { padding:14px; border-radius:14px; background:var(--accent); color:#fff; text-align:center; font-weight:650 }
+.app-toast { padding:12px 14px; border-radius:12px; background:var(--good-soft); color:#075c3f; font-weight:600 }
+
+/* Realistic mock of a tool. Label it as a simulation inside the scene. */
+/* A mock fills the scene: it is the evidence the screen is about, not a thumbnail. */
+.mock { width:100%; max-width:1040px; border-radius:16px; overflow:hidden; background:#16181d; color:#e8e9ec; box-shadow:0 20px 50px rgba(20,22,27,.25); font:clamp(15px,1.35vw,20px)/1.6 var(--mono); text-align:left }
+.mock-bar { display:flex; align-items:center; gap:8px; padding:12px 16px; background:#202329; font:600 13px var(--font); color:#9aa0aa }
+.mock-bar i { width:12px; height:12px; border-radius:99px; background:#3a3e46 }
+.mock-bar span { margin-left:10px }
+.mock-bar em { margin-left:auto; font-style:normal; font-weight:500; padding:2px 8px; border-radius:6px; background:#2c3038 }
+.mock pre { margin:0; padding:22px 26px; min-height:clamp(220px,38vh,420px); white-space:pre-wrap; font:inherit }
+.mock .p { color:#7c8494 }
+.mock .k { color:#8fb4ff }
+.mock .s { color:#ffd479 }
+.mock .ok { color:#5ee0a5 }
+.mock .warn { color:#ff9f6e }
+.mock .hl { background:rgba(255,212,121,.16); border-radius:4px; box-shadow:0 0 0 3px rgba(255,212,121,.16) }
+.mock .cursor { display:inline-block; width:.6em; height:1.1em; vertical-align:-.15em; background:#e8e9ec }
+
+@media (max-width:760px), (max-height:640px) {
+  .lp { height:auto; min-height:100dvh; grid-template-rows:auto auto auto }
+  .lp-course { display:none }
+  .lp-scene { min-height:340px }
+  .lp-bar { grid-template-columns:auto 1fr auto }
+  .lp-narration { grid-column:1/-1; order:-1 }
+  .lp-keys { display:none }
+  .lp-primary { min-width:0 }
+  .sc-split { grid-template-columns:1fr }
+  .sc-only-wide { display:none!important }
+  .sc-only-narrow { display:block!important }
+  .sc-wide { overflow-x:auto }
+  .sc-wide > svg { width:760px!important; height:auto!important; flex:none }
+  .mock { font-size:13px }
+}
+@media (prefers-reduced-motion:reduce) { * { transition:none!important; scroll-behavior:auto!important } }
+
+</style>
+<style>
+:root { --font:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif; --bg:#f3f3f0; --surface:#fff; --ink:#16181d; --muted:#5e636c; --faint:#9b9fa6; --line:#e2e2dd;
+  --accent:#0b6e63; --accent-soft:#e1f1ee; --accent-ink:#0a5249; --warm:#0b6e63; --warm-soft:#e1f1ee; --radius:16px }
+svg .nd { fill:var(--surface); stroke:#3b4048; stroke-width:2.5 }
+svg .nd.on { fill:var(--accent-soft); stroke:var(--accent); stroke-width:4 }
+svg .nd.dash { fill:none; stroke-dasharray:9 8; stroke:#8a8f97 }
+svg .nd.dash.on { fill:none; stroke:var(--accent) }
+svg .pl { fill:var(--bg); stroke:#c9cac4; stroke-width:2 }
+svg .pl.on { fill:var(--accent-soft); stroke:var(--accent); stroke-width:3 }
+svg .pl.dash { stroke-dasharray:7 6; stroke:#8a8f97 }
+svg .tx { font-size:26px; font-weight:650; fill:var(--ink); text-anchor:middle; dominant-baseline:central }
+svg .tm { font-size:22px; font-weight:650; fill:var(--ink); text-anchor:middle; dominant-baseline:central }
+svg .tn { font-size:22px; font-weight:520; fill:var(--muted); text-anchor:middle; dominant-baseline:central }
+svg .ta { font-size:22px; font-weight:650; fill:var(--accent-ink); text-anchor:middle; dominant-baseline:central }
+svg .l { text-anchor:start } svg .r { text-anchor:end }
+svg .ic { fill:none; stroke:#3b4048; stroke-width:3; stroke-linecap:round; stroke-linejoin:round }
+svg .ar line { stroke:#7b8089; stroke-width:3; stroke-linecap:round } svg .ar polygon { fill:#7b8089 }
+svg .ar.on line { stroke:var(--accent) } svg .ar.on polygon { fill:var(--accent) }
+svg .xx { stroke:var(--accent); stroke-width:5; stroke-linecap:round }
+.kw { background:var(--accent-soft); color:var(--accent-ink); padding:0 5px; border-radius:6px; font-weight:650 }
+.lp[data-kind=pratica] .lp-stage { justify-content:flex-start; padding-top:clamp(8px,3vh,32px) }
+.lp[data-kind=pratica] .sc-center { justify-content:flex-start; gap:16px }
+.lp[data-kind=pratica] .sc-question { max-width:860px }
+.lp[data-kind=pratica] .sc-question .sc-say { font-size:clamp(22px,2vw,28px); line-height:1.35; font-weight:600; text-align:left }
+.lp[data-kind=pratica] .sc-sub { text-align:left }
+.lp[data-kind=pratica] .sc-feedback { text-align:left; font-size:17px }
+.lp[data-kind=mock] .sc-center { justify-content:flex-start; padding-top:clamp(16px,4vh,44px) }
+.lp[data-kind=mock] .mock { max-width:1000px; font-size:clamp(16px,1.75vw,25px) } .lp[data-kind=mock] .mock pre { min-height:340px; padding:28px 34px }
+.lp[data-kind=resumo] .sc-card p { font-size:23px } .lp[data-kind=resumo] .sc-card b { font-size:34px; color:var(--accent) }
+.cola { display:grid; grid-template-columns:1fr 1fr; gap:18px; padding:clamp(14px,2vw,28px); align-content:center }
+.cb { border:1.5px solid var(--line); border-radius:14px; padding:20px 24px 22px; background:var(--surface) }
+.cb.on { border-color:var(--accent); background:var(--accent-soft) }
+.cb h4 { margin:0 0 14px; font-size:15px; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); font-weight:650 }
+.cb .r { display:grid; grid-template-columns:minmax(96px,auto) 1fr; gap:9px 18px; font-size:18px; line-height:1.35 }
+.cb .r b { color:var(--accent-ink); font-weight:650 } .cb .r span { color:var(--ink) }
+@media (max-width:760px) {
+  .cola { grid-template-columns:1fr; padding:12px; gap:10px } .cb .r { font-size:14px; gap:6px 12px } .cb { padding:14px 16px }
+  .lp[data-kind=mock] .sc-center { padding:10px } .lp[data-kind=mock] .mock { font-size:11px } .lp[data-kind=mock] .mock pre { padding:14px 12px; min-height:220px }
+  .lp[data-kind=pratica] .lp-choice { padding:11px 16px; font-size:16px } .lp[data-kind=pratica] .sc-question .sc-say { font-size:20px }
+  .lp[data-kind=resumo] .sc-cards { gap:10px; padding:14px } .lp[data-kind=resumo] .sc-card { padding:16px 18px } .lp[data-kind=resumo] .sc-card b { font-size:24px; margin-bottom:4px } .lp[data-kind=resumo] .sc-card p { font-size:18px }
+}
+</style>
+<!--cq-tema-inicio-->
+<script>
+(function () {
+  var ok = { light: 1, navy: 1, dark: 1 }, t = null, em = 0;
+  try { var q = new URLSearchParams(location.search).get('tema'); if (ok[q]) t = q; } catch (e) { }
+  try { var s = localStorage.getItem('cloudquest.tema'); em = Number(localStorage.getItem('cloudquest.tema.em')) || 0; if (!t && ok[s]) t = s; } catch (e) { }
+  document.documentElement.dataset.theme = t || 'light';
+  function grava(v) { try { localStorage.setItem('cloudquest.tema', v); localStorage.setItem('cloudquest.tema.em', String(Date.now())); } catch (e) { } }
+  if (t) { try { if (localStorage.getItem('cloudquest.tema') !== t) localStorage.setItem('cloudquest.tema', t); } catch (e) { } }
+  var TEMAS = [['light', 'Claro'], ['navy', 'Azul'], ['dark', 'Escuro']];
+  var ICONES = {
+    light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    navy: '<path d="M12 2.7c3.4 4 6 7.3 6 10.8a6 6 0 0 1-12 0c0-3.5 2.6-6.8 6-10.8z"/>',
+    dark: '<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>'
+  };
+  function marca(el) {
+    var at = document.documentElement.dataset.theme;
+    el.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.tema === at)); });
+  }
+  function seletor() {
+    var topo = document.querySelector('.lp-top');
+    if (!topo) return false;
+    if (topo.querySelector('.cq-tema')) return true;
+    var el = document.createElement('div');
+    el.className = 'cq-tema';
+    el.setAttribute('role', 'group');
+    el.setAttribute('aria-label', 'Tema');
+    el.innerHTML = TEMAS.map(function (x) {
+      return '<button type="button" data-tema="' + x[0] + '" title="Tema ' + x[1].toLowerCase() + '"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONES[x[0]] + '</svg><span>' + x[1] + '</span></button>';
+    }).join('');
+    el.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button[data-tema]');
+      if (!b) return;
+      document.documentElement.dataset.theme = b.dataset.tema;
+      grava(b.dataset.tema);
+      marca(el);
+      b.blur();
+    });
+    el.addEventListener('keydown', function (ev) { ev.stopPropagation(); });
+    topo.appendChild(el);
+    marca(el);
+    return true;
+  }
+  if (!seletor()) {
+    var n = 0, id = setInterval(function () { if (seletor() || ++n > 100) clearInterval(id); }, 100);
+  }
+})();
+</script>
+<style>
+.cq-tema { display:flex; gap:2px; padding:3px; margin-left:4px; border:1px solid var(--line); border-radius:12px; background:var(--surface); flex-shrink:0 }
+.cq-tema button { display:flex; align-items:center; gap:5px; padding:6px 9px; border:0; border-radius:9px; background:none; color:var(--muted); font:600 12px var(--font); cursor:pointer }
+.cq-tema button:hover { color:var(--ink) }
+.cq-tema button[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent-ink) }
+@media (max-width: 900px) { .cq-tema span { display:none } .cq-tema button { padding:6px 7px } }
+html[data-theme="dark"] { --bg:#111318; --surface:#1a1d24; --ink:#eceef2; --muted:#a3a8b3; --faint:#717683; --line:#2d313a; color-scheme:dark }
+html[data-theme="navy"] { --bg:#0a1a33; --surface:#12294d; --ink:#eef3fb; --muted:#a9b8d0; --faint:#7387a7; --line:#24436f; color-scheme:dark }
+html[data-theme="dark"], html[data-theme="navy"] {
+  --accent-soft:color-mix(in srgb, var(--accent) 30%, var(--surface));
+  --accent-ink:color-mix(in srgb, var(--accent) 45%, #fff);
+  --warm-soft:color-mix(in srgb, var(--warm) 24%, var(--surface));
+  --good-soft:color-mix(in srgb, var(--good) 26%, var(--surface));
+  --bad-soft:color-mix(in srgb, var(--bad) 26%, var(--surface));
+}
+html[data-theme="dark"] body, html[data-theme="navy"] body { background:var(--bg); color:var(--ink) }
+html[data-theme="dark"] .lp-kicker, html[data-theme="navy"] .lp-kicker { color:var(--accent-ink) }
+html[data-theme="dark"] .lp-primary, html[data-theme="navy"] .lp-primary { color:var(--bg); box-shadow:0 6px 18px rgba(0,0,0,.35) }
+html[data-theme="dark"] .lp-primary:hover:not(:disabled), html[data-theme="navy"] .lp-primary:hover:not(:disabled) { background:#fff }
+html[data-theme="dark"] .sc-feedback, html[data-theme="navy"] .sc-feedback,
+html[data-theme="dark"] .app-toast, html[data-theme="navy"] .app-toast { color:#b5f0d3 }
+html[data-theme="dark"] .sc-feedback.wrong, html[data-theme="navy"] .sc-feedback.wrong { color:#ffc9a8 }
+html[data-theme="dark"] svg .nd, html[data-theme="navy"] svg .nd,
+html[data-theme="dark"] svg .ic, html[data-theme="navy"] svg .ic { stroke:var(--muted) }
+html[data-theme="dark"] svg .nd.on, html[data-theme="navy"] svg .nd.on { stroke:var(--accent-ink) }
+html[data-theme="dark"] svg .nd.dash, html[data-theme="navy"] svg .nd.dash { stroke:var(--faint) }
+html[data-theme="dark"] svg .pl, html[data-theme="navy"] svg .pl { stroke:var(--line) }
+html[data-theme="dark"] svg .ar line, html[data-theme="navy"] svg .ar line { stroke:var(--faint) }
+html[data-theme="dark"] svg .ar polygon, html[data-theme="navy"] svg .ar polygon { fill:var(--faint) }
+html[data-theme="dark"] .lp-scene, html[data-theme="navy"] .lp-scene { box-shadow:0 1px 2px rgba(0,0,0,.25) }
+html[data-theme="dark"] .lp-drawer, html[data-theme="navy"] .lp-drawer { box-shadow:-20px 0 60px rgba(0,0,0,.45) }
+html[data-theme="dark"] a, html[data-theme="navy"] a { color:var(--accent-ink) }
+html[data-theme="dark"] svg .bar.base, html[data-theme="navy"] svg .bar.base { fill:var(--line); stroke:var(--faint) }
+html[data-theme="dark"] svg rect[fill="#f3f3f0"], html[data-theme="navy"] svg rect[fill="#f3f3f0"] { fill:var(--surface) }
+</style>
+<!--cq-tema-fim-->
+</head><body><div id="lesson"></div>
+<script>
+/* Pure motion helpers. No clocks, timers, DOM reads or hidden random state. */
+(function (global) {
+  'use strict';
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const linear = x => clamp(x);
+  const easeInOutCubic = x => (x = clamp(x)) < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2;
+  const easeOutCubic = x => 1 - (1 - clamp(x)) ** 3;
+  const lerp = (a, b, p) => a + (b - a) * p;
+  function segment(t, start, end, easing = linear) {
+    if (end <= start) return t >= end ? 1 : 0;
+    return easing(clamp((t - start) / (end - start)));
+  }
+  function cubic(a, b, c, d, p) {
+    const u = 1 - clamp(p); p = clamp(p);
+    return {
+      x: u ** 3 * a.x + 3 * u ** 2 * p * b.x + 3 * u * p ** 2 * c.x + p ** 3 * d.x,
+      y: u ** 3 * a.y + 3 * u ** 2 * p * b.y + 3 * u * p ** 2 * c.y + p ** 3 * d.y
+    };
+  }
+  function contain(source, destination) {
+    if (source.w <= 0 || source.h <= 0) throw new Error('Source must have positive dimensions');
+    const scale = Math.min(destination.w / source.w, destination.h / source.h);
+    return {
+      scale,
+      x: destination.x + (destination.w - source.w * scale) / 2 - source.x * scale,
+      y: destination.y + (destination.h - source.h * scale) / 2 - source.y * scale
+    };
+  }
+  function seeded(seed, index) {
+    let x = ((seed | 0) ^ Math.imul((index | 0) + 1, 0x9e3779b1)) >>> 0;
+    x ^= x >>> 16; x = Math.imul(x, 0x85ebca6b) >>> 0;
+    x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35) >>> 0;
+    return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+  }
+  const easeOutQuint = x => 1 - (1 - clamp(x)) ** 5;
+  const easeInOutQuart = x => (x = clamp(x)) < .5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2;
+  // Damped spring from 0 to 1, evaluated analytically so any seek gives the same frame.
+  // Overshoot stays small (~4%): use for emphasis only, never for quantities with limits.
+  function spring(x, { damping = .72, frequency = 2.2 } = {}) {
+    x = clamp(x); if (x >= 1) return 1;
+    const w = 2 * Math.PI * frequency, d = Math.sqrt(1 - damping ** 2);
+    return 1 - Math.exp(-damping * w * x) * (Math.cos(w * d * x) + damping / d * Math.sin(w * d * x));
+  }
+  // Text and objects enter by fading and rising a few pixels; nothing slides across the screen.
+  function enter(t, start, length = .55, rise = 14) {
+    const p = easeOutCubic(segment(t, start, start + length));
+    return { opacity: p, y: (1 - p) * rise, p, style: `opacity:${p.toFixed(3)};transform:translateY(${((1 - p) * rise).toFixed(2)}px)` };
+  }
+  // i-th item of a group: start + i * gap.
+  const stagger = (t, i, start, gap = .08, length = .5, easing = easeOutCubic) => segment(t, start + i * gap, start + i * gap + length, easing);
+  // 0 → 1 → 0 bump, e.g. a highlight that pulses once when something arrives.
+  const pulse = (t, at, length = .6) => Math.sin(Math.PI * segment(t, at, at + length));
+  // Interpolated SVG viewBox: a camera that frames the part being explained.
+  function camera(a, b, p) { return [a.x, a.y, a.w, a.h].map((v, i) => lerp(v, [b.x, b.y, b.w, b.h][i], p).toFixed(2)).join(' '); }
+  // Characters typed at a constant rate; the frame depends only on t.
+  const typed = (text, t, start, cps = 28) => text.slice(0, Math.max(0, Math.floor((t - start) * cps)));
+  function escape(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  }
+  function number(value, { locale = 'pt-BR', digits = 1 } = {}) {
+    return new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value);
+  }
+  global.LessonMotion = Object.freeze({ clamp, linear, easeInOutCubic, easeOutCubic, easeOutQuint, easeInOutQuart, spring, enter, stagger, pulse, camera, typed, lerp, segment, cubic, contain, seeded, escape, number });
+})(window);
+
+</script><script>
+/* Scene kit: building blocks for the screen kinds of a guided lesson.
+   Every function is pure: same state and time → same markup. Requires motion.js. */
+(function (global) {
+  'use strict';
+  const M = global.LessonMotion, esc = M.escape;
+  const op = v => `opacity="${M.clamp(v).toFixed(3)}"`;
+  // SVG attributes for an element entering with fade + small rise (see M.enter).
+  const rise = e => `opacity="${e.opacity.toFixed(3)}" transform="translate(0 ${e.y.toFixed(2)})"`;
+
+  // Full-width drawing. Size w×h to the content itself, with no empty margins: the drawing then
+  // fills the scene on desktop and stays readable when it shrinks to a phone width.
+  // `view` lets a camera frame part of the drawing; mark it so the checker knows clipping is
+  // intended and only data-qa-focal must stay in frame. `scroll` is a last resort for drawings
+  // that cannot be recomposed: a phone then pans a 760 px wide copy.
+  // `narrow: { body, w, h }` is a recomposed version (e.g. stacked vertically) shown only on phones;
+  // render both from the same state: CSS picks one, so render stays independent of the viewport.
+  function diagram(body, { w = 1200, h = 560, view, camera = false, scroll = false, defs = '', narrow = null } = {}) {
+    const one = (b, box, cls) => `<svg class="${cls}" viewBox="${box}" preserveAspectRatio="xMidYMid meet" role="img" ${camera ? 'data-qa-camera="câmera segue o foco"' : ''}>${defs}${b}</svg>`;
+    const wide = one(body, view || `0 0 ${w} ${h}`, narrow ? 'sc-only-wide' : '');
+    const tall = narrow ? one(narrow.body, narrow.view || `0 0 ${narrow.w} ${narrow.h}`, 'sc-only-narrow') : '';
+    return `<div class="sc-full ${scroll ? 'sc-wide" data-qa-scroll="diagrama rola no celular' : ''}">${wide}${tall}</div>`;
+  }
+  // Copy on the left, visual on the right: the screen's single text region. `say` is the idea in one sentence;
+  // `sub` a short complement; `read` an optional deeper explanation (up to ~5 lines) in the body style.
+  function split({ say, sub = '', read = '', visual, kicker = '' }) {
+    return `<div class="sc-split"><div class="sc-copy">${kicker ? `<p class="sc-label">${kicker}</p>` : ''}<p class="sc-say" data-qa-text="say">${say}</p>${sub ? `<p class="sc-sub" data-qa-text="sub">${sub}</p>` : ''}${read ? `<p class="sc-read" data-qa-text="read">${read}</p>` : ''}</div><div class="sc-visual">${visual}</div></div>`;
+  }
+  // One big statement or number in the middle of the screen.
+  function hero({ big = '', say = '', sub = '', style = '' }) {
+    return `<div class="sc-center" style="${style}">${big ? `<p class="sc-big" data-qa-text="big">${big}</p>` : ''}${say ? `<p class="sc-say" data-qa-text="say">${say}</p>` : ''}${sub ? `<p class="sc-sub" data-qa-text="sub">${sub}</p>` : ''}</div>`;
+  }
+
+  // Terminal mock. `script[k]` holds the lines shown during step k: earlier steps appear complete,
+  // later steps are absent. A line is typed ({type:true,text,at,cps}) or shown ({text,at,cls,hl}).
+  // A highlight (hl) belongs to its own step only, so one thing is lit at a time; `keep: true` keeps it.
+  function terminal(state, time, script, { title = 'terminal', prompt = '$ ', badge = 'simulação' } = {}) {
+    let out = '';
+    script.forEach((lines, k) => {
+      if (k > state.step) return;
+      const t = k < state.step ? 1e9 : time;
+      for (const line of lines) {
+        if (t < line.at) continue;
+        if (line.type) {
+          const typed = M.typed(line.text, t, line.at, line.cps || 30), typing = typed.length < line.text.length;
+          out += `<span class="p">${esc(line.prompt ?? prompt)}</span><span class="k">${esc(typed)}</span>${typing ? '<span class="cursor"></span>' : ''}\n`;
+        } else {
+          const e = M.enter(t, line.at, .35, 6), hl = line.hl !== undefined && t >= line.hl && (k === state.step || line.keep);
+          out += `<span class="${line.cls || ''} ${hl ? 'hl' : ''}" style="${e.style};display:inline-block">${esc(line.text)}</span>\n`;
+        }
+      }
+    });
+    return `<div class="sc-center"><div class="mock" data-qa-text="terminal"><div class="mock-bar"><i></i><i></i><i></i><span>${esc(title)}</span><em>${esc(badge)}</em></div><pre>${out}</pre></div></div>`;
+  }
+  // App/screen mock: a device-like card with a title bar. `body` is HTML built from .app-* classes.
+  function app({ title, body, badge = 'simulação', note = '' }) {
+    return `<div class="sc-center"><div class="mock-app" data-qa-text="app"><div class="mock-app-bar"><b>${esc(title)}</b><em>${esc(badge)}</em></div><div class="mock-app-body">${body}</div></div>${note ? `<p class="sc-note">${esc(note)}</p>` : ''}</div>`;
+  }
+
+  // Practice screen with choice cards. Continuar stays disabled until an answer exists;
+  // the second step ("Conferir") reveals feedback specific to the chosen answer.
+  function quiz({ id, kicker = '', title, question, hint = '', options, correct, feedback, sources, lang = 'pt-BR' }) {
+    const T = { 'pt-BR': ['Escolha uma resposta', 'Conferir', 'Escolha uma resposta abaixo.', 'Boa. Agora confira.', 'Isso. Siga quando quiser.', 'Leia a explicação: ela mostra o que muda o resultado.', 'Resposta'], en: ['Choose an answer', 'Check', 'Choose an answer below.', 'Good. Now check it.', 'Right. Continue when ready.', 'Read the explanation: it shows what changes the result.', 'Answer'], es: ['Elige una respuesta', 'Comprobar', 'Elige una respuesta abajo.', 'Bien. Ahora compruébalo.', 'Correcto. Sigue cuando quieras.', 'Lee la explicación: muestra qué cambia el resultado.', 'Respuesta'] }[lang] || [];
+    for (const o of options) if (!feedback[o.value]) throw new Error(`Quiz ${id}: feedback missing for ${o.value}`);
+    return {
+      // The default (no answer) cannot reach the feedback step, so it is not a capture scenario.
+      id, kind: 'pratica', kicker, title, sources, initialInputs: { a: '' }, auditDefault: false,
+      controls: [{ key: 'a', type: 'choice', label: T[6], options }],
+      auditCases: [{ id: 'certa', inputs: { a: correct } }, { id: 'errada', inputs: { a: options.find(o => o.value !== correct).value } }],
+      ready: s => s.step > 0 || s.inputs.a !== '', waitLabel: T[0],
+      steps: [{ id: 'pergunta', label: '', duration: .6 }, { id: 'resposta', label: '', duration: .6, cta: T[1] }],
+      render({ state, time }) {
+        const a = state.inputs.a, e = M.enter(state.step === 0 ? time : 9, 0, .5), f = M.enter(state.step === 1 ? time : 0, .05, .5);
+        // The longest feedback is laid out invisibly before the answer, so nothing moves when it appears.
+        const longest = Object.values(feedback).reduce((x, y) => y.length > x.length ? y : x, '');
+        const fb = state.step === 1 && a ? `<p class="sc-feedback ${a === correct ? '' : 'wrong'}" style="${f.style}" data-qa-text="feedback">${esc(feedback[a])}</p>` : `<p class="sc-feedback" style="visibility:hidden" aria-hidden="true">${esc(longest)}</p>`;
+        return { html: `<div class="sc-center"><div class="sc-question" style="${e.style}"><p class="sc-say" data-qa-text="pergunta">${esc(question)}</p>${hint ? `<p class="sc-sub" data-qa-text="dica">${esc(hint)}</p>` : ''}${fb}</div></div>`, caption: state.step === 0 || !a ? (a ? T[3] : T[2]) : a === correct ? T[4] : T[5] };
+      }
+    };
+  }
+  // Summary cards: [{icon, text, sub}], entering one after another.
+  function cards(items, time) {
+    return `<div class="sc-cards">${items.map((c, n) => `<div class="sc-card" style="${M.enter(time, .1 + n * .18, .55).style}" data-qa-text="card${n}"><b aria-hidden="true">${c.icon || ''}</b><p>${c.text}</p>${c.sub ? `<span>${c.sub}</span>` : ''}</div>`).join('')}</div>`;
+  }
+  global.LessonKit = Object.freeze({ op, rise, diagram, split, hero, terminal, app, quiz, cards });
+})(window);
+
+</script><script>
+/* Guided lesson player. Inline with pack.mjs for a self-contained lesson.
+   The learner sees one primary action (Continuar) and one narration line; the
+   capture tools drive the same state through seek/nextStep/play. */
+(function (global) {
+  'use strict';
+  const clone = value => structuredClone(value);
+  const UI = {
+    'pt-BR': { next: 'Continuar', finish: 'Fim da aula', back: 'Voltar', replay: 'Rever animação', sources: 'Fontes', close: 'Fechar', answer: 'Escolha uma resposta', index: 'Progresso da aula', slide: 'Tela', keys: 'ou use → e ←', failed: 'Não foi possível preparar a aula', none: 'Esta tela não depende de fonte externa.' },
+    en: { next: 'Continue', finish: 'End of lesson', back: 'Back', replay: 'Replay animation', sources: 'Sources', close: 'Close', answer: 'Choose an answer', index: 'Lesson progress', slide: 'Screen', keys: 'or use → and ←', failed: 'The lesson could not be prepared', none: 'This screen does not rely on an external source.' },
+    es: { next: 'Continuar', finish: 'Fin de la clase', back: 'Volver', replay: 'Repetir animación', sources: 'Fuentes', close: 'Cerrar', answer: 'Elige una respuesta', index: 'Progreso de la clase', slide: 'Pantalla', keys: 'o usa → y ←', failed: 'No se pudo preparar la clase', none: 'Esta pantalla no depende de una fuente externa.' }
+  };
+  function create({ root, title, slides, sources = [], lang = 'pt-BR', resources = [] }) {
+    root = typeof root === 'string' ? document.querySelector(root) : root;
+    if (!root || !slides?.length) throw new Error('A mount element and slides are required');
+    const t = UI[lang] || UI['pt-BR'];
+    const ids = new Set();
+    slides.forEach(slide => {
+      if (!slide.id || ids.has(slide.id)) throw new Error('Slide IDs must be unique');
+      ids.add(slide.id);
+      if (typeof slide.render !== 'function' || !slide.steps?.length) throw new Error(`Invalid scene ${slide.id}`);
+      const steps = new Set();
+      slide.steps.forEach(step => {
+        if (!step.id || steps.has(step.id) || !Number.isFinite(step.duration) || step.duration < 0) throw new Error(`Invalid step in ${slide.id}`);
+        steps.add(step.id);
+      });
+      for (const id of slide.sources || []) if (!sources.some(s => s.id === id)) throw new Error(`Unknown source ${id} in ${slide.id}`);
+    });
+    const esc = global.LessonMotion.escape;
+    const $ = role => root.querySelector(`[data-player="${role}"]`);
+    let state = { slide: 0, step: 0, time: 0, inputs: {} };
+    let playing = false, sequence = false, clock = 0, raf = 0, renderedSlide = -1;
+    const drafts = new Map();
+    const media = matchMedia('(prefers-reduced-motion: reduce)');
+    root.innerHTML = `<div class="lp" data-kind="">
+<header class="lp-top"><p class="lp-course">${esc(title)}</p><nav class="lp-progress" data-player="index" aria-label="${t.index}"></nav><button class="lp-ghost" data-command="sources" aria-expanded="false">${t.sources}</button></header>
+<main class="lp-stage"><div class="lp-head"><p class="lp-kicker" data-player="chapter"></p><h1 data-player="title" data-qa-text="lesson-title"></h1></div>
+<section class="lp-scene" data-player="scene" data-qa-boundary="scene" aria-live="off"></section>
+<section class="lp-inputs" data-player="inputs"></section></main>
+<footer class="lp-bar"><button class="lp-ghost lp-back" data-command="back">← ${t.back}</button>
+<div class="lp-narration"><p data-player="caption" aria-live="polite"></p><div class="lp-dots" data-player="steps" aria-hidden="true"></div></div>
+<button class="lp-ghost lp-replay" data-command="replay" aria-label="${t.replay}" title="${t.replay}">↺</button>
+<div class="lp-go"><button class="lp-primary" data-command="continue" data-player="continue"></button><span class="lp-keys">${t.keys}</span></div></footer>
+<aside class="lp-drawer" data-player="drawer" hidden><div class="lp-drawer-head"><h2>${t.sources}</h2><button class="lp-ghost" data-command="sources">${t.close}</button></div><div data-player="sources"></div></aside></div>`;
+    $('index').innerHTML = slides.map((s, i) => `<button data-slide="${i}" aria-label="${t.slide} ${i + 1}: ${esc(s.title)}"><span></span></button>`).join('');
+    function defaults(i) { return clone(slides[i].initialInputs || {}); }
+    function normalize(i, inputs) {
+      const result = { ...defaults(i), ...clone(inputs) };
+      for (const control of slides[i].controls || []) {
+        const key = control.key;
+        if (control.type === 'range' || control.type === 'number') {
+          const value = Number(result[key]);
+          if (!Number.isFinite(value)) throw new Error(`Invalid numeric input ${key}`);
+          result[key] = Math.max(control.min, Math.min(control.max, value));
+        }
+        if (control.options && !control.options.some(o => String(o.value) === String(result[key])) && result[key] !== '') throw new Error(`Invalid option ${key}`);
+      }
+      return result;
+    }
+    function getState() { return clone(state); }
+    function duration() { return slides[state.slide].steps[state.step].duration; }
+    const lastStep = () => state.step === slides[state.slide].steps.length - 1;
+    const lastSlide = () => state.slide === slides.length - 1;
+    // A practice step may hold the learner until an answer exists: slide.ready(state) === false.
+    const blocked = () => !playing && slides[state.slide].ready?.(getState()) === false;
+    function pause() {
+      playing = false; cancelAnimationFrame(raf);
+      $('caption')?.setAttribute('aria-live', 'polite');
+      if ($('continue')) updateBar();
+    }
+    function updateBar() {
+      const slide = slides[state.slide], step = slide.steps[state.step];
+      const go = $('continue'), wait = blocked();
+      go.disabled = wait || (!playing && lastStep() && lastSlide());
+      const following = lastStep() ? null : slide.steps[state.step + 1];
+      go.textContent = wait ? (slide.waitLabel || t.answer) : !playing && !following && lastSlide() ? t.finish : `${(!playing && following?.cta) || t.next} →`;
+      root.querySelector('[data-command="back"]').disabled = state.slide === 0 && state.step === 0;
+      root.querySelector('[data-command="replay"]').hidden = !(step.duration > 0);
+    }
+    function render() {
+      const slide = slides[state.slide], step = slide.steps[state.step];
+      const context = { state: getState(), slide, step, time: state.time, progress: step.duration ? Math.min(1, state.time / step.duration) : 1, motion: global.LessonMotion };
+      const output = slide.render(context);
+      // Rebuilding the scene would reset a scrollable diagram to 0 on every frame; keep the learner's position.
+      const scrolled = renderedSlide === state.slide ? [...$('scene').querySelectorAll('[data-qa-scroll]')].map(e => [e.scrollLeft, e.scrollTop]) : [];
+      $('scene').innerHTML = typeof output === 'string' ? output : output.html;
+      $('scene').querySelectorAll('[data-qa-scroll]').forEach((e, i) => { if (scrolled[i]) [e.scrollLeft, e.scrollTop] = scrolled[i]; });
+      renderedSlide = state.slide;
+      const caption = typeof output === 'string' ? step.label : output.caption ?? step.label;
+      // Do not announce animated numeric changes dozens of times per second.
+      if ($('caption').textContent !== caption) $('caption').textContent = caption;
+      $('steps').innerHTML = slide.steps.length > 1 ? slide.steps.map((_, i) => `<i class="${i < state.step ? 'done' : i === state.step ? 'now' : ''}"></i>`).join('') : '';
+      root.querySelectorAll('[data-output]').forEach(o => { const c = (slide.controls || []).find(c => c.key === o.dataset.output); o.textContent = c.format ? c.format(state.inputs[c.key]) : `${state.inputs[c.key]}${c.unit || ''}`; });
+      root.querySelectorAll('[data-choice]').forEach(b => b.setAttribute('aria-pressed', String(String(state.inputs[b.dataset.choice]) === b.dataset.value)));
+      updateBar();
+    }
+    function mountInputs() {
+      const controls = slides[state.slide].controls || [];
+      $('inputs').hidden = !controls.length;
+      $('inputs').innerHTML = controls.map(c => {
+        const id = `input-${state.slide}-${c.key}`, value = state.inputs[c.key];
+        if (c.type === 'choice') return `<div class="lp-choices" role="group" aria-label="${esc(c.label)}"><span class="lp-label">${esc(c.label)}</span>${c.options.map(o => `<button class="lp-choice" data-choice="${esc(c.key)}" data-value="${esc(o.value)}" aria-pressed="false">${esc(o.label)}</button>`).join('')}</div>`;
+        if (c.type === 'select') return `<label class="lp-label" for="${id}">${esc(c.label)}</label><select id="${id}" data-input="${esc(c.key)}">${c.options.map(o => `<option value="${esc(o.value)}" ${String(value) === String(o.value) ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select>`;
+        if (c.type === 'textarea') return `<label class="lp-label" for="${id}">${esc(c.label)}</label><textarea id="${id}" data-input="${esc(c.key)}">${esc(value)}</textarea>`;
+        const output = c.type === 'range' ? `<output for="${id}" class="lp-value" data-output="${esc(c.key)}"></output>` : '';
+        return `<label class="lp-label" for="${id}">${esc(c.label)}</label><input id="${id}" data-input="${esc(c.key)}" type="${c.type === 'range' ? 'range' : 'number'}" min="${c.min}" max="${c.max}" step="${c.step || 1}" value="${esc(value)}">${output}`;
+      }).join('');
+    }
+    function mountSources() {
+      const own = slides[state.slide].sources || [];
+      const item = s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>${s.note ? `<p>${esc(s.note)}</p>` : ''}</li>`;
+      $('sources').innerHTML = `<h3>${esc(slides[state.slide].title)}</h3>${own.length ? `<ul>${sources.filter(s => own.includes(s.id)).map(item).join('')}</ul>` : `<p>${t.none}</p>`}${sources.length ? `<h3>${t.sources}</h3><ul>${sources.map(item).join('')}</ul>` : ''}`;
+    }
+    function mountSlide() {
+      const slide = slides[state.slide];
+      root.querySelector('.lp').dataset.kind = slide.kind || '';
+      root.querySelector('.lp').dataset.layout = slide.layout || 'stage';
+      $('title').textContent = slide.title;
+      $('chapter').textContent = slide.kicker || slide.chapter || '';
+      $('index').querySelectorAll('button').forEach((b, i) => { b.className = i < state.slide ? 'done' : ''; i === state.slide ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); });
+      mountInputs(); mountSources();
+    }
+    function seek(query = {}) {
+      pause();
+      const i = query.slide ?? 0;
+      if (!Number.isInteger(i) || i < 0 || i >= slides.length) throw new Error('Slide index out of range');
+      const k = query.step ?? 0;
+      if (!Number.isInteger(k) || k < 0 || k >= slides[i].steps.length) throw new Error('Step index out of range');
+      const time = query.time ?? slides[i].steps[k].duration;
+      if (!Number.isFinite(time) || time < 0) throw new Error('Invalid local time');
+      state = { slide: i, step: k, time: Math.min(time, slides[i].steps[k].duration), inputs: normalize(i, query.inputs || {}) };
+      mountSlide(); render();
+      return getState();
+    }
+    function updateInputs(patch) {
+      pause(); state.inputs = normalize(state.slide, { ...state.inputs, ...patch });
+      render(); return getState();
+    }
+    function tick(now) {
+      if (!playing) return;
+      state.time = Math.min(duration(), (now - clock) / 1000);
+      render();
+      if (state.time >= duration()) {
+        if (sequence && !lastStep()) { state.step++; state.time = 0; clock = now; }
+        else { pause(); return; }
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    function start(wholeScene) {
+      sequence = wholeScene;
+      if (media.matches || duration() === 0) { state.time = duration(); pause(); render(); return; }
+      playing = true; $('caption').setAttribute('aria-live', 'off');
+      clock = performance.now() - state.time * 1000;
+      raf = requestAnimationFrame(tick);
+    }
+    function nextStep({ animate = true } = {}) {
+      pause();
+      if (lastStep()) return getState();
+      state.step++; state.time = animate && !media.matches ? 0 : duration();
+      render();
+      if (animate && !media.matches) start(false);
+      return getState();
+    }
+    function previousStep() { pause(); state.step = Math.max(0, state.step - 1); state.time = duration(); render(); return getState(); }
+    function reset() { pause(); state.step = 0; state.time = 0; render(); start(false); return getState(); }
+    function play() {
+      pause();
+      if (state.time >= duration()) {
+        if (lastStep()) { state.step = 0; state.time = 0; }
+        else { state.step++; state.time = 0; }
+      }
+      start(true);
+    }
+    function replay() { pause(); state.time = 0; render(); start(false); }
+    function goToSlide(i, { atEnd = false } = {}) {
+      i = Math.max(0, Math.min(slides.length - 1, i));
+      drafts.set(state.slide, state.inputs);
+      const step = atEnd ? slides[i].steps.length - 1 : 0;
+      seek({ slide: i, step, time: atEnd ? undefined : 0, inputs: drafts.get(i) || {} });
+      if (!atEnd) start(false); // entering a screen plays its first step, then waits
+    }
+    // The single forward action: finish a running step, else advance a step, else the next screen.
+    function proceed() {
+      if (playing) { pause(); state.time = duration(); render(); return getState(); }
+      if (blocked()) return getState();
+      if (!lastStep()) return nextStep();
+      if (!lastSlide()) goToSlide(state.slide + 1);
+      return getState();
+    }
+    function back() {
+      if (playing || state.step > 0) return previousStep();
+      if (state.slide > 0) goToSlide(state.slide - 1, { atEnd: true });
+      return getState();
+    }
+    function toggleSources(force) {
+      const drawer = $('drawer'), open = force ?? drawer.hidden;
+      drawer.hidden = !open;
+      root.querySelectorAll('[data-command="sources"]')[0].setAttribute('aria-expanded', String(open));
+    }
+    const commands = { continue: proceed, back, replay, sources: () => toggleSources(), nextStep, previousStep, reset, play, pause, previousSlide: () => goToSlide(state.slide - 1), nextSlide: () => goToSlide(state.slide + 1) };
+    root.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button || !root.contains(button) || button.disabled) return;
+      if (button.dataset.slide !== undefined) goToSlide(Number(button.dataset.slide));
+      else if (button.dataset.choice) updateInputs({ [button.dataset.choice]: button.dataset.value });
+      else if (commands[button.dataset.command]) commands[button.dataset.command]();
+    });
+    root.addEventListener('input', event => {
+      const key = event.target.dataset.input;
+      if (key) updateInputs({ [key]: event.target.type === 'range' || event.target.type === 'number' ? Number(event.target.value) : event.target.value });
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !$('drawer').hidden) { toggleSources(false); return; }
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]') || event.target.closest('input,textarea,select,[contenteditable="true"]')) return;
+      const action = { ArrowRight: proceed, ArrowLeft: back, PageDown: proceed, PageUp: back }[event.key];
+      if (action) { event.preventDefault(); action(); }
+      if (event.code === 'Space' && !event.target.closest('button,a,summary')) { event.preventDefault(); proceed(); }
+    });
+    const api = {
+      ready: false, seek, getState, updateInputs, nextStep, previousStep, reset, play, pause, replay, proceed, back,
+      get playing() { return playing; },
+      getManifest: () => ({ title, lang, sources: clone(sources), slides: slides.map(s => ({ id: s.id, kind: s.kind || '', kicker: s.kicker || s.chapter || '', title: s.title, sources: clone(s.sources || []), auditDefault: s.auditDefault !== false, steps: s.steps.map(step => ({ ...step })), initialInputs: clone(s.initialInputs || {}), auditCases: clone(s.auditCases || []) })) }),
+      getCaptureRoot: () => $('scene')
+    };
+    api.readyPromise = Promise.all([
+      document.fonts.ready,
+      ...resources.map(src => new Promise((resolve, reject) => { const image = new Image(); image.onload = resolve; image.onerror = () => reject(new Error(`Asset failed: ${src.slice(0, 100)}`)); image.src = src; }))
+    ]).then(() => { seek({ slide: 0, step: 0, time: 0 }); start(false); api.ready = true; return api; }).catch(error => { api.error = error.message; $('scene').textContent = `${t.failed}: ${error.message}`; throw error; });
+    return api;
+  }
+  global.LessonPlayer = Object.freeze({ create });
+})(window);
+
+</script><script>
+const M = LessonMotion, K = LessonKit, esc = M.escape;
+const lt = (s, t, k) => s.step > k ? 1e9 : (s.step === k ? t : -1);
+const R = (s, t, k, d = .08) => K.rise(M.enter(lt(s, t, k), d, .5, 10));
+const sv = (w, h, b) => `<svg viewBox="0 0 ${w} ${h}" role="img">${b}</svg>`;
+const nd = (x, y, w, h, { on = false, dash = false, rx = 14 } = {}) => `<rect class="nd${dash ? ' dash' : ''}${on ? ' on' : ''}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/>`;
+const tx = (x, y, s, c = 'tx') => `<text class="${c}" x="${x}" y="${y}" data-qa-text="t">${s}</text>`;
+const ml = (x, y, lines, c = 'tn', lh = 28) => lines.map((s, i) => tx(x, y + i * lh, s, c)).join('');
+const pill = (x, y, w, h, t, on = false, c = 'tn', dash = false) => `<rect class="pl${on ? ' on' : ''}${dash ? ' dash' : ''}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}"/>${tx(x + w / 2, y + h / 2 + 1, t, on ? 'ta' : c)}`;
+const ar = (x1, y1, x2, y2, on = false, dash = false) => {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 12, p = d => `${(x2 - h * Math.cos(a + d)).toFixed(1)},${(y2 - h * Math.sin(a + d)).toFixed(1)}`;
+  return `<g class="ar${on ? ' on' : ''}"><line x1="${x1}" y1="${y1}" x2="${x2 - 6 * Math.cos(a)}" y2="${y2 - 6 * Math.sin(a)}" ${dash ? 'stroke-dasharray="6 9"' : ''}/><polygon points="${x2},${y2} ${p(.45)} ${p(-.45)}"/></g>`;
+};
+const cap = (state, arr) => arr[state.step];
+const S = (n, d = 1.2) => Array.from({ length: n }, (_, i) => ({ id: 's' + i, label: '', duration: d }));
+const kw = t => `<span class="kw">${t}</span>`;
+
+// ---------- Prática ----------
+function Q({ id, kicker, title, q, hint = '', opts, correct, fb, sources }) {
+  for (const [v] of opts) if (!fb[v]) throw new Error('feedback ausente: ' + id + ' ' + v);
+  return {
+    id, kind: 'pratica', kicker, title, sources, initialInputs: { a: '' }, auditDefault: false,
+    controls: [{ key: 'a', type: 'choice', label: 'Resposta', options: opts.map(([value, label]) => ({ value, label })) }],
+    auditCases: [{ id: 'certa', inputs: { a: correct } }, { id: 'errada', inputs: { a: opts.find(o => o[0] !== correct)[0] } }],
+    ready: s => s.step > 0 || s.inputs.a !== '', waitLabel: 'Escolha uma resposta',
+    steps: [{ id: 'pergunta', label: '', duration: .6 }, { id: 'resposta', label: '', duration: .6, cta: 'Conferir' }],
+    render({ state, time }) {
+      const a = state.inputs.a, e = M.enter(state.step === 0 ? time : 9, 0, .5), f = M.enter(state.step === 1 ? time : 0, .05, .5);
+      const longest = Object.values(fb).reduce((x, y) => y.length > x.length ? y : x, '');
+      const box = state.step === 1 && a ? `<p class="sc-feedback ${a === correct ? '' : 'wrong'}" style="${f.style}" data-qa-text="feedback">${fb[a]}</p>` : `<p class="sc-feedback" style="visibility:hidden" aria-hidden="true">${longest}</p>`;
+      return { html: `<div class="sc-center"><div class="sc-question" style="${e.style}"><p class="sc-say" data-qa-text="pergunta">${q}</p>${hint ? `<p class="sc-sub" data-qa-text="dica">${hint}</p>` : ''}${box}</div></div>`,
+        caption: state.step === 0 || !a ? (a ? 'Boa. Agora confira.' : 'Escolha uma resposta abaixo.') : a === correct ? 'Isso. Siga quando quiser.' : 'Leia a explicação: ela mostra a expressão que decide a resposta.' };
+    }
+  };
+}
+
+// ---------- 1 · abertura ----------
+const abertura = {
+  id: 'abertura', kind: 'abertura', kicker: 'Suporte na AWS', title: 'A loja da Bia saiu do ar numa sexta. Quem atende?', sources: ['planos'],
+  steps: [{ id: 'loja', label: '', duration: 1.4 }, { id: 'perguntas', label: '', duration: 1.4 }],
+  render({ state, time }) {
+    const parts = [['EC2', 'servidor'], ['S3', 'arquivos'], ['RDS', 'banco']];
+    const store = `<g ${R(state, time, 0, .1)}>${nd(10, 20, 260, 310)}${tx(140, 62, 'Loja da Bia')}${parts.map(([a, b], i) => `${nd(30, 95 + i * 62, 220, 52, { rx: 10 })}${tx(92, 121 + i * 62, a)}${tx(188, 121 + i * 62, b, 'tn')}`).join('')}${pill(60, 288, 160, 34, 'parada', true)}</g>`;
+    const qs = ['Quem atende?', 'Em quanto tempo?'];
+    const list = qs.map((b, i) => `<g ${K.rise(M.enter(lt(state, time, 1), .1 + i * .15, .5, 10))}>${pill(360, 80 + i * 100, 320, 70, b, true, 'tn')}</g>`).join('');
+    const arrow = `<g ${R(state, time, 1, 0)}>${ar(282, 175, 352, 175, true)}</g>`;
+    const nStore = `<g ${R(state, time, 0, .1)}>${nd(50, 0, 300, 215)}${tx(200, 36, 'Loja da Bia')}${parts.map(([a, b], i) => `${nd(70, 60 + i * 50, 260, 42, { rx: 10 })}${tx(130, 81 + i * 50, a)}${tx(262, 81 + i * 50, b, 'tn')}`).join('')}</g>`;
+    const nList = qs.map((b, i) => `<g ${K.rise(M.enter(lt(state, time, 1), .1 + i * .15, .5, 10))}>${pill(40, 280 + i * 80, 320, 60, b, true)}</g>`).join('');
+    const nArrow = `<g ${R(state, time, 1, 0)}>${ar(200, 222, 200, 270, true)}</g>`;
+    return { html: K.diagram(store + arrow + list, { w: 700, h: 350, narrow: { body: nStore + nArrow + nList, w: 400, h: 430 } }), caption: cap(state, ['A Bia vende pela internet. A loja roda em produção na AWS e parou.', 'A resposta depende do plano de suporte da conta. A aula responde às duas perguntas e depois mostra onde buscar ajuda fora do plano.']) };
+  }
+};
+
+// ---------- 2 · cinco planos em degraus ----------
+const degraus = {
+  id: 'degraus', kind: 'diagrama', kicker: 'Bloco 1 · Planos', title: 'Cinco planos em degraus, do Basic ao Enterprise', sources: ['planos', 'caso'],
+  steps: S(5, 1.1),
+  render({ state, time }) {
+    const s = state.step, base = 372;
+    const P = [['Basic', ['nem água'], 160], ['Developer', ['testes'], 205], ['Business', ['produção'], 250], ['On-Ramp', ['TAM', 'em pool'], 295], ['Enterprise', ['missão', 'crítica'], 340]];
+    const on = i => (s === 1 && i === 0) || (s === 2 && i === 1) || (s === 3 && i === 2) || (s === 4 && i >= 3);
+    const body = P.map(([n, t, h], i) => { const x = i * 153, g = K.rise(M.enter(lt(state, time, 0), .05 + i * .12, .5, 10)), g2 = s > 0 ? '' : '';
+      return `<g ${s === 0 ? g : ''}>${nd(x, base - h, 148, h, { on: on(i) })}${tx(x + 74, base - h + 36, n, 'tm')}${ml(x + 74, base - h + 80, t, 'tn', 32)}</g>`; }).join('');
+    const nBody = P.map(([n, t, h], i) => { const y = i * 92, g = K.rise(M.enter(lt(state, time, 0), .05 + i * .1, .5, 10));
+      return `<g ${s === 0 ? g : ''}>${nd(0, y, 400, 80, { on: on(i) })}${tx(20, y + 40, n, 'tm l')}${tx(250, y + 40, t.join(' '), 'tn')}</g>`; }).join('');
+    return { html: K.diagram(body, { w: 760, h: 380, narrow: { body: nBody, w: 400, h: 460 } }), caption: cap(state, ['A prova cobra cinco planos clássicos. Cada degrau soma benefícios ao anterior.', 'Basic: vem em toda conta, sem custo, e só atende conta e cobrança. Macete do professor: Basic nem água.', 'Developer: para testes e desenvolvimento. Um contato abre casos por e-mail, em horário comercial.', 'Business: para produção. É o plano mais barato com 24x7 por telefone e chat e com Trusted Advisor completo.', 'Enterprise On-Ramp e Enterprise somam o TAM. O Enterprise é o de missão crítica, com TAM designado.']) };
+  }
+};
+
+// ---------- 3 · mock Support Center ----------
+const casoMock = (state, time) => {
+  const s = state.step;
+  const A = [['Criar caso', 0], ['', 0], ['  Tipo de caso', 0], ['  (•) Conta e cobrança', 0], ['  ( ) Aumento de limite de serviço', 0], ['  ( ) Técnico             indisponível no Basic', 1]];
+  const B = [['  Gravidade do caso           a partir do plano', 0], ['  Orientação geral            Developer', 0], ['  Sistema com problema        Developer', 0], ['  Produção com problema       Business', 0], ['  Produção parada             Business', 0], ['  Sistema crítico parado      On-Ramp', 2]];
+  const lines = s < 2 ? A : B, t = s > 0 ? 1e9 : time;
+  const out = lines.map((l, i) => { const e = M.enter(t, .1 + i * .1, .35, 6); const hl = l[1] === s && s > 0; return `<span class="${hl ? 'hl' : ''}" style="${e.style};display:block;white-space:pre">${esc(l[0])}</span>`; }).join('');
+  return `<div class="sc-center"><div class="mock" data-qa-text="caso"><div class="mock-bar"><i></i><i></i><i></i><span>Support Center · caso da Bia</span><em>simulação</em></div><pre>${out}</pre></div></div>`;
+};
+const mockCaso = {
+  id: 'mock-caso', kind: 'mock', kicker: 'Na prática', title: 'No Support Center, o Basic não abre caso técnico', sources: ['caso', 'planos'],
+  steps: S(3, 1.3),
+  render({ state, time }) {
+    return { html: casoMock(state, time), caption: cap(state, ['A Bia tem o plano Basic. No Support Center, ela abre caso de conta e cobrança ou de aumento de limite de serviço.', 'O caso técnico, que chama um engenheiro de suporte, não existe no Basic.', 'Nos planos pagos, a gravidade do caso sobe com o plano. Sistema crítico parado só do On-Ramp em diante.']) };
+  }
+};
+
+// ---------- 4 · fronteira Developer x Business ----------
+const fronteira = {
+  id: 'fronteira', kind: 'diagrama', kicker: 'Bloco 1 · Planos', title: 'A fronteira entre Developer e Business', sources: ['planos', 'ta', 'caso'],
+  steps: S(5, 1.1),
+  render({ state, time }) {
+    const s = state.step;
+    const rows = [['Quem abre caso', ['1 contato'], ['vários', 'contatos']], ['Canal e horário', ['e-mail, em', 'horário comercial'], ['24x7: telefone,', 'chat e e-mail']], ['Trusted Advisor', ['limitado'], ['completo']], ['Software de terceiros', ['não'], ['sim']]];
+    const hdr = `${pill(210, 4, 220, 52, 'Developer', s === 5, 'tm')}${pill(450, 4, 230, 52, 'Business', s >= 1, 'tm')}`;
+    const rowEls = rows.map((r, i) => { const y = 76 + i * 98, vis = true;
+      return vis ? `<g>${nd(0, y, 680, 86, { on: s === i })}${tx(20, y + 43, r[0], 'tm l')}${ml(320, y + (r[1].length > 1 ? 30 : 43), r[1], 'tn', 28)}${ml(565, y + (r[2].length > 1 ? 30 : 43), r[2], s === i ? 'ta' : 'tn', 28)}</g>` : ''; }).join('');
+    const end = s === 4 ? `<g ${R(state, time, 4, 0)}>${nd(430, 70, 250, 396, { on: true, dash: true })}</g>` : '';
+    const nRows = rows.map((r, i) => { const y = i * 128, vis = true;
+      return vis ? `<g>${nd(0, y, 400, 114, { on: s === i })}${tx(20, y + 26, r[0], 'tm l')}${tx(20, y + 62, 'Dev: ' + r[1].join(' '), 'tn l')}${tx(20, y + 94, 'Bus: ' + r[2].join(' '), s === i ? 'ta l' : 'tn l')}</g>` : ''; }).join('');
+    return { html: K.diagram(`${hdr}${rowEls}${end}`, { w: 680, h: 470, narrow: { body: nRows, w: 400, h: 500 } }), caption: cap(state, ['Na linha de baixo, a Bia vê quem pode abrir caso. No Developer, uma pessoa. No Business, várias.', 'O Developer atende por e-mail em horário comercial. O Business abre 24x7, com engenheiro por telefone e chat.', 'O Trusted Advisor completo começa no Business. Antes, só um conjunto limitado.', 'O Business também cobre software de terceiros. O Developer não.', 'Do Business para a direita essas linhas não mudam. É a fronteira: Developer testa, Business roda produção.']) };
+  }
+};
+
+// ---------- 5 · tempos de resposta ----------
+const tempos = {
+  id: 'tempos', kind: 'diagrama', kicker: 'Bloco 1 · Tempo de resposta', title: 'Caso crítico: 60, 30 e 15 minutos', sources: ['caso', 'planos', 'eos'],
+  steps: S(4, 1.1),
+  render({ state, time }) {
+    const s = state.step;
+    const R3 = [['Business', 'produção parada', 60, 0], ['On-Ramp', 'sistema crítico parado', 30, 1], ['Enterprise', 'sistema crítico parado', 15, 2]];
+    const body = R3.map(([n, sub, m, k], i) => { const y = 10 + i * 112, w = m * 5.5, vis = true, on = s === k || s === 3;
+      return vis ? `<g>${nd(0, y, 760, 96, { on })}${tx(24, y + 34, n, 'tx l')}${tx(24, y + 68, sub, 'tn l')}<rect x="300" y="${y + 24}" width="${w}" height="48" rx="10" fill="${on ? 'var(--accent)' : '#8a8f97'}"/>${tx(300 + w + 18, y + 49, m + ' min', on ? 'ta l' : 'tx l')}</g>` : ''; }).join('');
+    const half = s === 3 ? `<g ${R(state, time, 3, 0)}>${pill(630, 146, 100, 44, '÷ 2', true)}${pill(630, 258, 100, 44, '÷ 2', true)}</g>` : '';
+    const nBody = R3.map(([n, sub, m, k], i) => { const y = i * 138, w = m * 4.4, vis = true, on = s === k || s === 3;
+      return vis ? `<g>${nd(0, y, 400, 124, { on })}${tx(20, y + 30, n, 'tx l')}${tx(20, y + 62, sub, 'tn l')}<rect x="20" y="${y + 80}" width="${w}" height="30" rx="8" fill="${on ? 'var(--accent)' : '#8a8f97'}"/>${tx(20 + w + 14, y + 95, m + ' min', on ? 'ta l' : 'tx l')}</g>` : ''; }).join('');
+    return { html: K.diagram(body + half, { w: 760, h: 346, narrow: { body: nBody, w: 400, h: 410 } }), caption: cap(state, ['Business: 1 hora para sistema de produção parado.', 'Enterprise On-Ramp: 30 minutos para sistema crítico parado.', 'Enterprise: 15 minutos para sistema crítico parado.', 'Macete do professor: divide por dois. Basic não abre caso técnico, e o Developer não tem prazo para caso crítico.']) };
+  }
+};
+
+// ---------- 6-7 · checagem do bloco 1 ----------
+const q1 = Q({
+  id: 'q-dev', kicker: 'Checagem · Planos', title: 'O cliente está em testes. Qual plano?', sources: ['planos'],
+  q: `A Padaria Lume está em ${kw('fase de testes')} e quer orientação por ${kw('e-mail')} de engenheiros de suporte em ${kw('horário comercial')}, pelo ${kw('menor custo')}. Qual plano é o mais indicado?`, hint: 'Pense em quem pode abrir caso técnico.',
+  opts: [['a', 'Developer'], ['b', 'Basic'], ['c', 'Business'], ['d', 'Enterprise On-Ramp']], correct: 'a',
+  fb: {
+    a: `Certo. O Developer é o plano mais barato com caso técnico por e-mail em horário comercial, para testes. Gatilho: ${kw('testes')} e ${kw('horário comercial')}.`,
+    b: `O Basic não tem caso técnico: atende só conta e cobrança. Não há engenheiro por e-mail. Gatilho dele: ${kw('sem custo')}, ${kw('incluído em todas as contas')}.`,
+    c: `O Business traz 24x7 por telefone e chat e Trusted Advisor completo, para produção. Custa mais do que o enunciado pede. Gatilho dele: ${kw('produção')}.`,
+    d: `O On-Ramp soma TAM e Concierge: é o mais caro dos quatro para quem só testa. Gatilho dele: ${kw('TAM')}.`
+  }
+});
+const q2 = Q({
+  id: 'q-bus', kicker: 'Checagem · Planos', title: 'A carga está em produção. Qual plano?', sources: ['planos'],
+  q: `Uma transportadora executa a ${kw('carga de trabalho de produção')} na AWS e precisa escolher um plano de suporte pelo ${kw('menor custo')}. Qual plano atende?`, hint: 'Qual é o primeiro plano indicado para produção?',
+  opts: [['a', 'Business'], ['b', 'Developer'], ['c', 'Enterprise On-Ramp'], ['d', 'Enterprise']], correct: 'a',
+  fb: {
+    a: `Certo. O Business é o plano indicado para produção, com 24x7 e Trusted Advisor completo, e o mais barato com isso. Gatilho: ${kw('produção')} e ${kw('menor custo')}.`,
+    b: `O Developer é para experimentação: suporte por e-mail em horário comercial, sem 24x7. Gatilho dele: ${kw('testes')}.`,
+    c: `O On-Ramp acrescenta TAM e Concierge, que o enunciado não pede. Custa mais do que o Business. Gatilho dele: ${kw('TAM')}.`,
+    d: `O Enterprise é o plano de ${kw('missão crítica')}, com TAM designado, e o mais caro. Não é o menor custo: para produção, a resposta é Business.`
+  }
+});
+
+// ---------- 8 · TAM, Concierge, IEM ----------
+const tam = {
+  id: 'tam', kind: 'diagrama', kicker: 'Bloco 2 · Benefícios', title: 'TAM, Concierge e IEM: só nos planos mais caros', sources: ['planos', 'caso'],
+  steps: S(4, 1.1),
+  render({ state, time }) {
+    const s = state.step;
+    const hdr = ['Business', 'On-Ramp', 'Enterprise'].map((n, i) => pill(300 + i * 160, 4, 150, 46, n, false, 'tm')).join('');
+    const rows = [['TAM', 'gerente técnico', ['não', 'pool de TAMs', 'designado']], ['Concierge', 'conta e cobrança', ['não', 'sim', 'sim']], ['IEM', 'evento de pico', ['pago à parte', '1 por ano', 'incluído']]];
+    const body = rows.map(([n, sub, c], i) => { const y = 68 + i * 98, vis = true, on = s === i || s === 3;
+      return vis ? `<g>${nd(0, y, 780, 86, { on })}${tx(20, y + 30, n, 'tx l')}${tx(20, y + 62, sub, 'tn l')}${c.map((t, j) => tx(375 + j * 160, y + 43, t, on && j > 0 && !(i === 2 && j === 1) ? 'ta' : 'tn')).join('')}</g>` : ''; }).join('');
+    const nHdr = '';
+    const nBody = rows.map(([n, sub, c], i) => { const y = i * 168, vis = true, on = s === i || s === 3;
+      return vis ? `<g>${nd(0, y, 400, 154, { on })}${tx(20, y + 26, n + ' · ' + sub, 'tm l')}${['Business', 'On-Ramp', 'Enterprise'].map((h, j) => tx(20, y + 66 + j * 32, h + ': ' + c[j], on && j > 0 ? 'ta l' : 'tn l')).join('')}</g>` : ''; }).join('');
+    return { html: K.diagram(hdr + body, { w: 780, h: 360, narrow: { body: nHdr + nBody, w: 400, h: 500 } }), caption: cap(state, ['TAM, o gerente técnico de contas, é proativo. Só no On-Ramp, em pool, e no Enterprise, designado. O Business não tem.', 'Concierge: equipe para questões de conta e cobrança. Também só no On-Ramp e no Enterprise.', 'Infrastructure Event Management prepara um evento de pico, como o lançamento de um produto. No Enterprise está incluído; no On-Ramp, 1 por ano; no Business, é pago à parte.', 'Do Business para o Enterprise, o benefício adicional é o TAM. Trusted Advisor completo e 24x7 o Business já tem.']) };
+  }
+};
+
+// ---------- 9 · checagem do bloco 2 ----------
+const q3 = Q({
+  id: 'q-tam', kicker: 'Checagem · Benefícios', title: 'Do Business para o Enterprise, o que muda?', sources: ['planos'],
+  q: `Uma empresa tem o plano ${kw('Business')} e avalia mudar para o ${kw('Enterprise')}. Qual ${kw('benefício adicional')} ela passa a receber?`, hint: 'O que o Business ainda não tem?',
+  opts: [['a', 'Um TAM designado para monitoramento e otimização'], ['b', 'O conjunto completo de verificações do Trusted Advisor'], ['c', 'Acesso 24x7 por telefone, e-mail e chat a engenheiros'], ['d', 'Revisão consultiva e orientação de arquitetura']], correct: 'a',
+  fb: {
+    a: `Certo. O TAM é o benefício adicional: só vem no On-Ramp e no Enterprise. Gatilho: ${kw('gerente técnico de contas')} ou ${kw('TAM designado')}.`,
+    b: `O Trusted Advisor completo já existe no Business. Não é benefício adicional do Enterprise.`,
+    c: `O atendimento 24x7 por telefone, chat e e-mail já vem no Business. Não é adicional.`,
+    d: `O Business já oferece orientação de arquitetura no contexto de uso. Quem soma o TAM designado é o Enterprise, e o gatilho é gerente técnico de contas.`
+  }
+});
+
+// ---------- 10 · planos novos ----------
+const novos = {
+  id: 'novos', kind: 'diagrama', kicker: 'Fora da prova atual', title: 'Planos novos de dezembro de 2025, em uma tela', sources: ['planos-novos', 'eos', 'caso'],
+  steps: S(4, 1.2),
+  render({ state, time }) {
+    const s = state.step;
+    const L = [['Basic', 0, 52], ['Developer', 64, 52], ['Business', 128, 52], ['On-Ramp', 192, 52], ['Enterprise', 256, 52]];
+    const Rn = [['Basic', 0, 52], ['Business Support+', 64, 116], ['Enterprise Support', 192, 116], ['Unified Operations', 320, 52]];
+    const going = i => s === 2 && (i === 1 || i === 2 || i === 3);
+    const left = L.map(([n, y, h], i) => `${nd(0, 70 + y, 260, h, { on: s === 3, dash: going(i) })}${tx(130, 70 + y + h / 2, n, 'tm')}`).join('');
+    const hl = `${tx(130, 32, 'Clássicos', s === 3 ? 'ta' : 'tn')}`;
+    const right = `<g opacity="${s === 0 ? .2 : 1}">${tx(630, 32, 'Desde dez/2025', 'tn')}${Rn.map(([n, y, h]) => `${nd(430, 70 + y, 260, h)}${tx(560, 70 + y + h / 2, n, 'tm')}`).join('')}${s > 0 ? ar(266, 96, 424, 96, true) + ar(266, 160, 424, 165, true) + ar(266, 224, 424, 215, true) + ar(266, 288, 424, 295, true) + ar(266, 352, 424, 345, true) : ''}</g>`;
+    const tag = s === 2 ? `<g ${R(state, time, 2, 0)}>${pill(10, 390, 240, 44, 'saem em 1/1/2027', true)}</g>` : '';
+    const nLeft = L.map(([n, , ], i) => `${nd(0, 36 + i * 60, 400, 48, { on: s === 3, dash: going(i) })}${tx(200, 60 + i * 60, n, 'tm')}`).join('');
+    const nRight = `<g ${R(state, time, 1, .05)}>${tx(200, 360, 'Desde dez/2025', 'tn')}${['Basic', 'Business Support+', 'Enterprise Support', 'Unified Operations'].map((n, i) => `${nd(0, 380 + i * 58, 400, 48)}${tx(200, 404 + i * 58, n, 'tm')}`).join('')}</g>`;
+    const nTag = s === 2 ? `<g ${R(state, time, 2, 0)}>${pill(80, 590, 240, 44, 'saem em 1/1/2027', true)}</g>` : '';
+    return { html: K.diagram(`${hl}${left}${right}${tag}`, { w: 700, h: 450, narrow: { body: `${tx(200, 14, 'Clássicos', s === 3 ? 'ta' : 'tn')}${nLeft}${nRight}${nTag}`, w: 400, h: 650 } }), caption: cap(state, ['Estes são os cinco planos clássicos, os que a prova atual cobra.', 'Em dezembro de 2025 a AWS lançou outra linha: Basic, Business Support+, Enterprise Support e Unified Operations. As setas mostram a correspondência aproximada.', 'Developer, Business e On-Ramp saem de linha em 1º de janeiro de 2027. Isso muda o trabalho com a AWS, não a prova.', 'Para o CLF-C02, estude a coluna da esquerda. Se Business Support+ aparecer ao lado de planos clássicos, é distrator.']) };
+  }
+};
+
+// ---------- 11 · Trusted Advisor ----------
+const ta = {
+  id: 'ta', kind: 'explicar', kicker: 'Bloco 3 · Recomendações', title: 'Trusted Advisor: recomenda, e o plano decide o quanto', sources: ['ta', 'tachk'],
+  steps: S(3),
+  render({ state, time }) {
+    const s = state.step, e = (k, d) => R(state, time, k, d);
+    const cat = ['custo', 'segurança', 'desempenho', 'tolerância a falhas', 'limites de serviço'];
+    const head = `${nd(10, 10, 540, 70, { on: s === 0 })}${tx(280, 46, 'Trusted Advisor')}`;
+    const pills = cat.map((c, i) => pill(10 + (i % 2) * 280, 100 + Math.floor(i / 2) * 58, 270, 46, c, false)).join('');
+    const sixth = `<g ${e(1)}>${pill(290, 216, 270, 46, 'excelência operacional', s === 1, 'tn', true)}</g>`;
+    const plans = `<g ${e(2)}>${nd(10, 290, 270, 96, { on: false })}${tx(145, 322, 'Basic · Developer', 'tm')}${tx(145, 358, 'limitado', 'tn')}${nd(290, 290, 270, 96, { on: true })}${tx(425, 322, 'Business em diante', 'tm')}${tx(425, 358, 'completo', 'ta')}</g>`;
+    return { html: K.split({ say: 'O <span class="sc-term">Trusted Advisor</span> inspeciona a conta e recomenda melhorias.', read: 'Ele só recomenda: quem corrige é você. No Basic e no Developer aparecem só os limites de serviço e algumas verificações de segurança e de tolerância a falhas. Do Business em diante, todas as verificações, e o conjunto completo é o que a prova pergunta.', visual: sv(570, 400, head + pills + sixth + plans) }),
+      caption: cap(state, ['Cinco categorias, as que o guia do exame lista: custo, desempenho, segurança, tolerância a falhas e limites de serviço.', 'A AWS hoje soma uma sexta, excelência operacional. O guia do exame ainda lista cinco.', 'O que aparece depende do plano: Business em diante vê todas as verificações. Basic e Developer veem um conjunto limitado.']) };
+  }
+};
+
+// ---------- 12 · Trusted Advisor x Health Dashboard ----------
+const health = {
+  id: 'health', kind: 'diagrama', kicker: 'Bloco 3 · Recomendar ou avisar', title: 'Trusted Advisor x Health Dashboard', sources: ['ta', 'health'],
+  steps: S(4, 1.1),
+  render({ state, time }) {
+    const s = state.step;
+    const C = [['Trusted Advisor', 'a sua conta', 'recomendações', 'melhores práticas', 'completo: Business em diante'], ['Health Dashboard', 'a AWS', 'avisos de eventos', 'evento que afeta recursos', 'todas as contas, sem custo']];
+    const body = C.map((c, i) => { const x = i * 350, on = s === i || s === 2, g = K.rise(M.enter(s === i ? time : (s > i ? 1e9 : -1), .05, .5, 10));
+      return `${nd(x, 10, 330, 340, { on })}${tx(x + 165, 56, c[0])}<g ${g}>${tx(x + 165, 108, 'olha para', 'tn')}${tx(x + 165, 140, c[1], 'tm')}${tx(x + 165, 192, 'entrega', 'tn')}${tx(x + 165, 224, c[2], 'tm')}${tx(x + 165, 276, 'gatilho', 'tn')}${tx(x + 165, 308, c[3], on ? 'ta' : 'tm')}</g>`; }).join('');
+    const extra = s === 3 ? `<g ${R(state, time, 3, 0)}>${pill(0, 366, 330, 44, C[0][4], true)}${pill(350, 366, 330, 44, C[1][4], true)}</g>` : '';
+    const nBody = C.map((c, i) => { const y = i * 232, on = s === i || s === 2, g = K.rise(M.enter(s === i ? time : (s > i ? 1e9 : -1), .05, .5, 10));
+      return `${nd(0, y, 400, 218, { on })}${tx(20, y + 34, c[0], 'tx l')}<g ${g}>${tx(20, y + 76, 'olha para ' + c[1], 'tm l')}${tx(20, y + 112, 'entrega ' + c[2], 'tm l')}${tx(20, y + 148, c[3], on ? 'ta l' : 'tm l')}${s === 3 ? tx(20, y + 190, c[4], 'ta l') : ''}</g>`; }).join('');
+    return { html: K.diagram(body + extra, { w: 680, h: 420, narrow: { body: nBody, w: 400, h: 450 } }), caption: cap(state, ['O Trusted Advisor olha a sua conta e recomenda melhorias. Ele só aponta: quem muda é você.', 'O Health Dashboard olha a AWS e avisa de eventos que afetam os seus recursos, como uma degradação.', 'Na prova: recomendação de melhores práticas é Trusted Advisor. Evento da AWS que afeta seus recursos é Health Dashboard.', 'O Health Dashboard está em todas as contas, sem custo. O Trusted Advisor completo depende do plano.']) };
+  }
+};
+const q4 = Q({
+  id: 'q-health', kicker: 'Checagem · Recomendar ou avisar', title: 'O cliente quer ser avisado de um evento. Qual serviço?', sources: ['health', 'ta'],
+  q: `Uma empresa quer ser alertada sobre ${kw('eventos do serviço AWS')}, como uma degradação, que afetam ${kw('especificamente os recursos que ela utiliza')}. Qual serviço atende?`, hint: 'Aponta a sua configuração ou avisa da AWS?',
+  opts: [['a', 'AWS Health Dashboard'], ['b', 'AWS Trusted Advisor'], ['c', 'AWS Cost Explorer'], ['d', 'AWS Artifact']], correct: 'a',
+  fb: {
+    a: `Certo. O Health Dashboard mostra eventos da AWS que afetam os serviços e recursos da conta. Gatilho: ${kw('evento')} e ${kw('afeta os recursos que ela utiliza')}.`,
+    b: `O Trusted Advisor recomenda melhorias na sua configuração. Ele não avisa de degradação da AWS. Gatilho dele: ${kw('recomendações de melhores práticas')}.`,
+    c: `O Cost Explorer analisa o gasto em gráficos. Não trata de eventos de serviço.`,
+    d: `O Artifact entrega relatórios de conformidade da AWS. Não avisa de eventos nos seus recursos.`
+  }
+});
+
+// ---------- 14 · ajuda sem contratar ----------
+const gratis = {
+  id: 'gratis', kind: 'diagrama', kicker: 'Bloco 4 · Recursos de ajuda', title: 'Onde buscar ajuda sem contratar consultoria', sources: ['caso', 'ajuda'],
+  steps: S(4, 1.1),
+  render({ state, time }) {
+    const s = state.step;
+    const Rw = [['Documentação e whitepapers', 'manual de uso e boas práticas', 'como configuro isso'], ['Knowledge Center', 'respostas oficiais ao suporte', 'perguntas mais frequentes'], ['re:Post', 'comunidade de perguntas e respostas', 'plataforma gratuita da comunidade'], ['Support Center', 'onde você abre o caso', 'o plano define o alcance']];
+    const body = Rw.map(([n, a, g], i) => { const y = i * 108, vis = true, on = s === i;
+      return vis ? `<g>${nd(0, y, 760, 96, { on })}${tx(24, y + 32, n, 'tx l')}${tx(24, y + 68, a, 'tn l')}${tx(736, y + 32, g, on ? 'ta r' : 'tn r')}</g>` : ''; }).join('');
+    const nBody = Rw.map(([n, a, g], i) => { const y = i * 122, vis = true, on = s === i;
+      return vis ? `<g>${nd(0, y, 400, 110, { on })}${tx(20, y + 30, n, 'tm l')}${tx(20, y + 62, a, 'tn l')}${tx(20, y + 92, g, on ? 'ta l' : 'tn l')}</g>` : ''; }).join('');
+    return { html: K.diagram(body, { w: 760, h: 420, narrow: { body: nBody, w: 400, h: 490 } }), caption: cap(state, ['Documentação e whitepapers: o manual de uso e as boas práticas de arquitetura da AWS.', 'Knowledge Center: respostas oficiais às perguntas mais frequentes que os clientes fazem ao suporte, inclusive de segurança.', 're:Post: comunidade gratuita de perguntas e respostas. É da comunidade, não é o conteúdo oficial do suporte.', 'Support Center: onde a Bia abre o caso, como no mock. Quem pode abrir caso técnico depende do plano.']) };
+  }
+};
+
+// ---------- 15 · contratar ajuda ----------
+const contratar = {
+  id: 'contratar', kind: 'diagrama', kicker: 'Bloco 4 · Recursos de ajuda', title: 'Professional Services, APN, Marketplace e IQ', sources: ['ps', 'apn', 'mkt', 'iq'],
+  steps: S(4, 1.1),
+  render({ state, time }) {
+    const s = state.step;
+    const Rw = [['Professional Services', 'da AWS', 'equipe global da AWS para migração e adoção. Contrato à parte.', true], ['AWS Partner Network (APN)', 'terceiro', 'parceiros: consultores e integradores certificados.', false], ['AWS Marketplace', 'terceiro', 'catálogo de software de terceiros, cobrado na fatura da AWS.', false], ['AWS IQ', 'descontinuado', 'especialistas freelancers. A prova clássica ainda pode citar.', false]];
+    const body = Rw.map(([n, who, d, own], i) => { const y = i * 112, vis = true, on = s === i;
+      return vis ? `<g>${nd(0, y, 760, 100, { on })}${tx(24, y + 30, n, 'tm l')}${pill(560, y + 10, 190, 40, who, own && on, 'tn', i === 3)}${tx(24, y + 72, d, on ? 'ta l' : 'tn l')}</g>` : ''; }).join('');
+    const nBody = Rw.map(([n, who, d], i) => { const y = i * 150, vis = true, on = s === i;
+      return vis ? `<g>${nd(0, y, 400, 138, { on })}${tx(20, y + 28, n, 'tm l')}${pill(20, y + 46, 170, 36, who, on && i === 0, 'tn', i === 3)}${tx(20, y + 108, d.split(':')[0].split(',')[0].length < 40 ? d.split(' ').slice(0, 4).join(' ') + '…' : d, on ? 'ta l' : 'tn l')}</g>` : ''; }).join('');
+    return { html: K.diagram(body, { w: 760, h: 448, narrow: { body: Rw.map(([n, who, d], i) => { const y = i * 150, vis = true, on = s === i; return vis ? `<g>${nd(0, y, 400, 138, { on })}${tx(20, y + 28, n, 'tm l')}${pill(20, y + 46, 170, 36, who, on && i === 0, 'tn', i === 3)}${tx(20, y + 112, ['da AWS: especialistas', 'terceiros: consultoria', 'terceiros: software', 'freelancers'][i], on ? 'ta l' : 'tn l')}</g>` : ''; }).join(''), w: 400, h: 600 } }), caption: cap(state, ['Professional Services: consultoria da própria AWS, contratada à parte. Gatilho: equipe global de especialistas da AWS em projeto de migração.', 'APN: parceiros, ou seja, terceiros. Gatilho: parceiro de consultoria certificado e consultores terceirizados.', 'Marketplace: catálogo de software de terceiros, com cobrança na fatura da AWS. Gatilho: SIEM ou fornecedor independente.', 'AWS IQ conectava a empresa a especialistas freelancers. Foi descontinuado, mas a prova clássica ainda pode citá-lo.']) };
+  }
+};
+
+// ---------- 16-17 · checagem do bloco 4 ----------
+const q5 = Q({
+  id: 'q-quem', kicker: 'Checagem · Quem atende', title: 'O banco não conecta. Quem o cliente contata?', sources: ['caso', 'planos'],
+  q: `Uma empresa com o plano ${kw('Developer')} criou um banco Amazon RDS e ${kw('não consegue se conectar')} a ele. Quem o desenvolvedor deve contatar nesse nível de suporte?`, hint: 'Problema técnico de um serviço, dentro do plano.',
+  opts: [['a', 'O AWS Support, por meio de um caso de suporte'], ['b', 'Um TAM da AWS'], ['c', 'O AWS Professional Services'], ['d', 'Parceiros de consultoria da APN']], correct: 'a',
+  fb: {
+    a: `Certo. Problema técnico de um serviço, dentro do plano, vai para o AWS Support por caso. Gatilho: ${kw('não consegue se conectar')} com plano Developer.`,
+    b: `O TAM só existe no On-Ramp e no Enterprise. O Developer não tem. Gatilho do TAM: ${kw('gerente técnico de contas')}.`,
+    c: `O Professional Services é consultoria contratada à parte, para projetos como migração. Não resolve um caso pontual do plano.`,
+    d: `A APN reúne parceiros terceiros, que cobram pelo serviço. Não são o canal do plano de suporte.`
+  }
+});
+const q6 = Q({
+  id: 'q-ps', kicker: 'Checagem · Quem atende', title: 'O cliente quer especialistas da AWS. Qual recurso?', sources: ['ps', 'apn', 'mkt'],
+  q: `Uma empresa global vai migrar aplicativos e quer uma ${kw('equipe global de especialistas da AWS')} para concluir a migração com as ${kw('melhores práticas')} da AWS. O que ela deve contratar?`, hint: 'Da própria AWS ou de terceiros?',
+  opts: [['a', 'AWS Professional Services'], ['b', 'AWS Partner Network (APN)'], ['c', 'AWS Marketplace'], ['d', 'AWS re:Post']], correct: 'a',
+  fb: {
+    a: `Certo. O Professional Services é a consultoria da própria AWS, contratada à parte, para projetos como migração. Gatilho: ${kw('equipe global de especialistas da AWS')}.`,
+    b: `A APN reúne parceiros terceiros de consultoria. O enunciado pede especialistas da própria AWS. Gatilho da APN: ${kw('parceiro certificado')}.`,
+    c: `O Marketplace vende software de terceiros, com cobrança na fatura da AWS. Não fornece equipe de migração.`,
+    d: `O re:Post é a comunidade gratuita de perguntas e respostas. Não é uma equipe que você contrata.`
+  }
+});
+
+// ---------- 18 · cola ----------
+const cola = {
+  id: 'cola', kind: 'explicar', kicker: 'Revisão de véspera', title: 'Cola: as quatro pegadinhas lado a lado', sources: ['planos', 'caso', 'ta', 'health', 'ps', 'apn', 'mkt'],
+  steps: S(4, 1),
+  render({ state, time }) {
+    const B = [
+      ['Plano por cenário', [['Basic', 'nem água: só conta e cobrança'], ['Developer', 'testes, e-mail, horário comercial'], ['Business', 'produção, 24x7, TA completo, menor custo'], ['On-Ramp', 'TAM em pool, 30 min'], ['Enterprise', 'missão crítica, TAM designado, 15 min']]],
+      ['Só nos dois mais caros', [['TAM', 'pool no On-Ramp, designado no Enterprise'], ['Concierge', 'conta e cobrança'], ['IEM', 'evento de pico: incluído no Enterprise']]],
+      ['Recomenda x avisa', [['Trusted Advisor', 'recomenda melhores práticas; completo do Business em diante'], ['Health Dashboard', 'avisa de evento da AWS que afeta seus recursos']]],
+      ['Quem atende', [['re:Post', 'comunidade'], ['Knowledge Center', 'oficial, perguntas ao suporte'], ['Prof. Services', 'AWS, contratada à parte'], ['APN', 'terceiros, consultoria'], ['Marketplace', 'software, fatura da AWS']]]
+    ];
+    const html = B.map((b, i) => { const g = M.enter(lt(state, time, i), .05, .45, 8); return `<div class="cb ${state.step === i ? 'on' : ''}" style="opacity:${(.3 + .7 * g.p).toFixed(3)}"><h4>${b[0]}</h4><div class="r">${b[1].map(r => `<b>${r[0]}</b><span>${r[1]}</span>`).join('')}</div></div>`; }).join('');
+    return { html: `<div class="cola" data-qa-text="cola">${html}</div>`, caption: cap(state, ['Plano: Basic nem água, Developer testa, Business roda produção, Enterprise é missão crítica.', 'TAM, Concierge e IEM: só nos dois mais caros. Do Business ao Enterprise, o adicional é o TAM.', 'Recomenda é Trusted Advisor. Avisa de evento da AWS é Health Dashboard.', 'Comunidade é re:Post, oficial é Knowledge Center. Da AWS, Professional Services. De terceiros, APN e Marketplace.']) };
+  }
+};
+
+// ---------- 19-21 · recuperação ----------
+const r1 = Q({
+  id: 'r-iem', kicker: 'Recuperação 1 de 3', title: 'O que ficou: preparar um lançamento', sources: ['planos', 'caso'],
+  q: `Uma empresa com o plano ${kw('Enterprise')} lança um produto popular em 2 meses e espera um ${kw('grande aumento de tráfego')}. Como ela deve ${kw('avaliar a prontidão')} para escalar?`, hint: 'Evento de pico, não conta e cobrança.',
+  opts: [['a', 'Usar o Infrastructure Event Management (IEM)'], ['b', 'Acionar o Concierge'], ['c', 'Consultar o Health Dashboard'], ['d', 'Contratar o Professional Services']], correct: 'a',
+  fb: {
+    a: `Certo. O IEM planeja e acompanha eventos de pico, e no Enterprise está incluído. Gatilho: ${kw('avaliar a prontidão')} para ${kw('aumento de tráfego')}.`,
+    b: `O Concierge cuida de questões de conta e cobrança. Não prepara a infraestrutura para um pico.`,
+    c: `O Health Dashboard avisa de eventos da AWS que afetam seus recursos. Não avalia a prontidão do seu lançamento.`,
+    d: `O Professional Services é projeto contratado à parte, como migração. Gatilho do IEM: evento de pico dentro do plano.`
+  }
+});
+const r2 = Q({
+  id: 'r-repost', kicker: 'Recuperação 2 de 3', title: 'O que ficou: comunidade', sources: ['ajuda'],
+  q: `Qual recurso oferece uma ${kw('plataforma gratuita')} para ingressar em ${kw('grupos da comunidade')}, fazer perguntas, encontrar respostas e ler artigos sobre práticas recomendadas?`, hint: 'Comunidade ou conteúdo oficial?',
+  opts: [['a', 'AWS re:Post'], ['b', 'AWS Knowledge Center'], ['c', 'AWS IQ'], ['d', 'AWS Enterprise Support']], correct: 'a',
+  fb: {
+    a: `Certo. O re:Post é a comunidade gratuita de perguntas e respostas. Gatilho: ${kw('grupos da comunidade')}.`,
+    b: `O Knowledge Center reúne respostas oficiais às perguntas mais frequentes feitas ao suporte. Gatilho dele: ${kw('perguntas mais frequentes')}.`,
+    c: `O AWS IQ conectava a empresa a especialistas freelancers, que cobram pelo trabalho. Não é uma comunidade gratuita.`,
+    d: `O Enterprise Support é plano pago, com TAM. Não é plataforma gratuita de comunidade.`
+  }
+});
+const r3 = Q({
+  id: 'r-mkt', kicker: 'Recuperação 3 de 3', title: 'O que ficou: software de terceiros', sources: ['mkt'],
+  q: `Uma empresa quer usar o mesmo ${kw('software de segurança')} que já usa no data center. O ${kw('fornecedor oferece o software como serviço na AWS')}. Onde a empresa pode adquirir a solução?`, hint: 'Catálogo de software, cobrado na fatura da AWS.',
+  opts: [['a', 'AWS Marketplace'], ['b', 'AWS Partner Network (APN)'], ['c', 'AWS Support Center'], ['d', 'AWS Professional Services']], correct: 'a',
+  fb: {
+    a: `Certo. O Marketplace é o catálogo de software de terceiros, com cobrança na fatura da AWS. Gatilho: ${kw('fornecedor de software')} e ${kw('adquirir a solução')}.`,
+    b: `A APN reúne parceiros, como consultorias e fornecedores. Não é o catálogo onde se assina o software. Gatilho dela: ${kw('parceiro de consultoria')}.`,
+    c: `O Support Center é onde se abre e acompanha caso de suporte. Não vende software.`,
+    d: `O Professional Services é consultoria da AWS, contratada à parte. Não vende software de terceiros.`
+  }
+});
+
+// ---------- 22 · resumo ----------
+const resumo = {
+  id: 'resumo', kind: 'resumo', kicker: 'Resumo', title: 'A loja da Bia, plano por plano', sources: ['planos'],
+  steps: [{ id: 'cards', label: '', duration: 1.2 }],
+  render({ time }) {
+    return { html: K.cards([
+      { icon: '1', text: 'Business roda produção: 24x7 e Trusted Advisor completo.', sub: 'Developer testa. Basic nem água.' },
+      { icon: '2', text: 'TAM e Concierge só nos dois mais caros.', sub: 'Pool no On-Ramp, designado no Enterprise.' },
+      { icon: '3', text: 'Recomenda é Trusted Advisor. Avisa é Health Dashboard.', sub: 'Configuração da conta, evento da AWS.' },
+      { icon: '4', text: 'Ajuda: re:Post, Knowledge Center, Professional Services, APN, Marketplace.', sub: 'Comunidade, oficial, AWS, terceiros, software.' }], time), caption: 'Na sexta à noite, a loja da Bia tem resposta: o plano define quem atende e em quanto tempo.' };
+  }
+};
+
+const sources = [
+  { id: 'planos', title: 'Planos do AWS Support', url: 'https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html', note: 'Basic: conta e cobrança, fóruns, documentação. Developer, Business e On-Ramp saem em 1/1/2027. A prova CLF-C02 cobra os cinco planos clássicos; a documentação atual descreve a linha nova' },
+  { id: 'caso', title: 'Gerenciamento de casos do AWS Support', url: 'https://docs.aws.amazon.com/awssupport/latest/user/case-management.html', note: 'Tipos de caso: conta e cobrança, limite de serviço e técnico; Basic não cria caso técnico. A tabela de severidades da página mostra a linha nova (menos de 1 hora produção parada; menos de 30 e 15 minutos para crítico). Os valores clássicos desta aula (Business 60 min, On-Ramp 30, Enterprise 15; Developer por e-mail em horário comercial; IEM, TAM e Concierge por plano) vêm do material do professor e da comparação clássica de planos, que a documentação atual não repete' },
+  { id: 'planos-novos', title: 'Compare os planos do AWS Support', url: 'https://aws.amazon.com/premiumsupport/plans/', note: 'Business Support+, Enterprise Support e Unified Operations: menos de 30, 15 e 5 minutos para sistema crítico parado' },
+  { id: 'eos', title: 'Fim de suporte: Developer, Business e Enterprise On-Ramp', url: 'https://docs.aws.amazon.com/awssupport/latest/user/support-plans-eos.html', note: 'Descontinuação em 1º de janeiro de 2027; Business Support+ a partir de US$ 29 por conta; Enterprise Support com mínimo de US$ 5.000 (antes US$ 15.000)' },
+  { id: 'ta', title: 'AWS Trusted Advisor', url: 'https://docs.aws.amazon.com/awssupport/latest/user/trusted-advisor.html', note: 'Verificações completas nos planos pagos; no Basic, limites de serviço e verificações selecionadas de segurança e tolerância a falhas' },
+  { id: 'tachk', title: 'Referência de verificações do Trusted Advisor', url: 'https://docs.aws.amazon.com/awssupport/latest/user/trusted-advisor-check-reference.html', note: 'Seis categorias hoje (custo, desempenho, segurança, tolerância a falhas, limites de serviço e excelência operacional); o guia do exame CLF-C02 lista cinco, sem excelência operacional. Basic e Developer: limites de serviço mais seis verificações selecionadas' },
+  { id: 'health', title: 'O que é o AWS Health', url: 'https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html', note: 'Health Dashboard disponível a todos os clientes, sem custo adicional; eventos que afetam recursos e serviços' },
+  { id: 'ajuda', title: 'Documentação, Knowledge Center e re:Post', url: 'https://repost.aws/', note: 'Knowledge Center: perguntas frequentes feitas ao suporte; re:Post: comunidade de perguntas e respostas. Descrições conferidas no material do curso e no banco de questões; a página oficial recusou o acesso automatizado' },
+  { id: 'ps', title: 'AWS Professional Services', url: 'https://aws.amazon.com/professional-services/', note: 'Consultoria de especialistas da AWS para planejar, construir e migrar cargas; item separado do Support' },
+  { id: 'apn', title: 'AWS Partner Network', url: 'https://aws.amazon.com/partners/', note: 'Comunidade global de parceiros (consultorias e fornecedores de software)' },
+  { id: 'mkt', title: 'AWS Marketplace', url: 'https://aws.amazon.com/marketplace/', note: 'Loja de software de terceiros. A cobrança na fatura da AWS vem do banco de questões e do material do curso; a página inicial não detalha' },
+  { id: 'iq', title: 'AWS IQ', url: 'https://iq.aws.amazon.com/', note: 'Descontinuado segundo o material do curso (fim do suporte em 20/05/2026). Não consegui abrir a página oficial para confirmar; a prova clássica ainda pode citá-lo' }
+];
+window.lesson = LessonPlayer.create({ root: '#lesson', title: 'Suporte e recursos de ajuda · CLF-C02', lang: 'pt-BR', sources,
+  slides: [abertura, degraus, mockCaso, fronteira, tempos, q1, q2, tam, q3, novos, ta, health, q4, gratis, contratar, q5, q6, cola, r1, r2, r3, resumo] });
+</script></body></html>

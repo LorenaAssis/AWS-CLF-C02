@@ -152,7 +152,7 @@
 
     // ordem das abas: Painel, Aulas, Simulados, Trilha, Roteiro, Revisão relâmpago; o Painel abre primeiro na primeira visita
     function aplicaPainel() {
-      const ids = ['tab-btn-painel', 'tab-btn-aulas', 'tab-btn-palavras', 'tab-btn-exam', 'tab-btn-trail', 'tab-btn-plan', 'tab-btn-cram', 'tab-btn-historico'];
+      const ids = ['tab-btn-painel', 'tab-btn-curso', 'tab-btn-aulas', 'tab-btn-palavras', 'tab-btn-exam', 'tab-btn-trail', 'tab-btn-plan', 'tab-btn-cram', 'tab-btn-historico'];
       const primeiro = document.getElementById(ids[0]);
       if (primeiro) { const nav = primeiro.parentElement; ids.forEach((id) => { const b = document.getElementById(id); if (b) nav.appendChild(b); }); }
       if (!state.provaData) state.provaData = '2026-12-17';

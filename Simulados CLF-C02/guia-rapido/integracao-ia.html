@@ -1,0 +1,1153 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Integração, análise, IA e gestão · CLF-C02</title>
+<style>
+/* Guided lesson shell. Replace the tokens per subject; keep the hierarchy:
+   progress → title → scene → one narration line + one primary action. */
+:root {
+  --font:'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --bg:#f6f5f1;
+  --surface:#fff;
+  --ink:#14161b;
+  --muted:#6b6f78;
+  --faint:#a3a6ad;
+  --line:#e6e3dc;
+  --accent:#3b5bdb;
+  --accent-soft:#e9edff;
+  --accent-ink:#2a44b8;
+  --warm:#f59f00;
+  --warm-soft:#fff3d6;
+  --good:#0c8a5f;
+  --good-soft:#e3f6ee;
+  --bad:#d9480f;
+  --bad-soft:#fdebe2;
+  --radius:20px;
+  font-family:var(--font);
+  color:var(--ink);
+  background:var(--bg);
+  font-feature-settings:'cv11','ss01';
+  -webkit-font-smoothing:antialiased
+}
+* { box-sizing:border-box }
+html,body { margin:0; height:100% }
+body { background:var(--bg) }
+button,input,select,textarea { font:inherit; color:inherit }
+button { cursor:pointer }
+button:disabled { cursor:default }
+:focus-visible { outline:3px solid var(--accent); outline-offset:3px; border-radius:8px }
+
+.lp { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto; height:100dvh; max-width:1360px; margin:0 auto; padding:0 clamp(16px,3vw,44px) }
+.lp-top { display:flex; align-items:center; gap:24px; height:64px }
+.lp-course { margin:0; font-size:14px; font-weight:600; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:30%}
+.lp-progress { flex:1; display:flex; gap:4px }
+.lp-progress button { flex:1; background:none; border:0; padding:12px 0 }
+.lp-progress span { display:block; height:5px; border-radius:99px; background:var(--line) }
+.lp-progress .done span { background:color-mix(in srgb,var(--accent) 45%,var(--line)) }
+.lp-progress [aria-current] span { background:var(--accent) }
+.lp-progress button:hover span { background:var(--faint) }
+
+.lp-stage { display:flex; flex-direction:column; min-height:0; padding-top:6px }
+.lp-kicker { margin:0; font-size:13px; font-weight:650; letter-spacing:.12em; text-transform:uppercase; color:var(--accent) }
+.lp-stage h1 { margin:6px 0 0; font-size:clamp(28px,3vw,42px); line-height:1.08; font-weight:720; letter-spacing:-.025em; max-width:30ch; text-wrap:balance }
+.lp-scene { position:relative; flex:1; min-height:0; margin:18px 0 12px; background:var(--surface); border-radius:var(--radius); box-shadow:0 1px 2px rgba(20,22,27,.04),0 12px 40px rgba(20,22,27,.06); overflow:hidden; display:flex }
+.lp-scene > * { flex:1; min-width:0 }
+.lp-inputs { display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin:0 0 6px }
+.lp-inputs[hidden] { display:none }
+.lp-label { font-size:15px; font-weight:600; color:var(--muted) }
+.lp-value { font:600 18px var(--mono); min-width:4ch; color:var(--ink) }
+.lp-inputs input[type=range] { width:min(320px,60vw); accent-color:var(--accent) }
+.lp-inputs select { padding:10px 12px; border:1.5px solid var(--line); border-radius:12px; background:var(--surface) }
+.lp-choices { display:flex; flex-wrap:wrap; align-items:center; gap:10px }
+.lp-choice { padding:11px 18px; border:1.5px solid var(--line); border-radius:14px; background:var(--surface); font-size:17px; font-weight:550 }
+.lp-choice:hover { border-color:var(--faint) }
+.lp-choice[aria-pressed=true] { border-color:var(--accent); background:var(--accent-soft); color:var(--accent-ink) }
+
+.lp-bar { display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; align-items:center; gap:18px; padding:12px 0 18px; border-top:1px solid var(--line) }
+.lp-narration p { margin:0; min-height:2.8em; display:flex; align-items:center; font-size:clamp(17px,1.45vw,21px); line-height:1.4; font-weight:520; text-wrap:pretty }
+.lp-dots { display:flex; gap:6px; margin-top:4px; height:6px }
+.lp-dots i { width:6px; height:6px; border-radius:99px; background:var(--line) }
+.lp-dots .done { background:color-mix(in srgb,var(--accent) 45%,var(--line)) }
+.lp-dots .now { width:20px; background:var(--accent) }
+.lp-go { display:flex; flex-direction:column; align-items:center; gap:4px }
+.lp-primary { min-width:170px; padding:15px 28px; border:0; border-radius:999px; background:var(--ink); color:#fff; font-size:17px; font-weight:650; box-shadow:0 6px 18px rgba(20,22,27,.18) }
+/* No CSS transitions on anything the timeline or the capture touches: they would run outside seek. */
+.lp-primary:hover:not(:disabled) { background:#000; transform:translateY(-1px) }
+.lp-primary:disabled { background:var(--faint); box-shadow:none }
+.lp-keys { font-size:12px; color:var(--faint) }
+.lp-ghost { background:none; border:0; border-radius:10px; padding:10px 14px; font-size:15px; font-weight:550; color:var(--muted) }
+.lp-ghost:hover:not(:disabled) { background:color-mix(in srgb,var(--line) 70%,transparent); color:var(--ink) }
+.lp-ghost:disabled { opacity:.35 }
+.lp-replay { font-size:22px; padding:6px 12px }
+.lp-replay[hidden] { display:block; visibility:hidden }
+
+.lp-drawer { position:fixed; inset:0 0 0 auto; width:min(440px,92vw); background:var(--surface); box-shadow:-20px 0 60px rgba(20,22,27,.15); padding:24px 28px; overflow:auto; z-index:10; font-size:15px; line-height:1.55 }
+.lp-drawer[hidden] { display:none }
+.lp-drawer-head { display:flex; justify-content:space-between; align-items:center }
+.lp-drawer h2 { margin:0; font-size:20px }
+.lp-drawer h3 { margin:22px 0 6px; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted) }
+.lp-drawer ul { margin:0; padding-left:18px }
+.lp-drawer li { margin:8px 0 }
+.lp-drawer a { color:var(--accent-ink) }
+.lp-drawer p { margin:2px 0 0; color:var(--muted) }
+
+/* Scene building blocks. A scene uses one of them; text inside stays short. */
+.sc-split { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(20px,3vw,48px); align-items:center; padding:clamp(20px,3vw,44px) }
+.sc-center { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:18px; padding:clamp(20px,3vw,44px) }
+.sc-full { display:flex; padding:clamp(12px,2vw,28px) }
+.sc-full > svg, .sc-visual > svg { width:100%; height:100%; display:block }
+.sc-visual { min-height:0; height:100%; display:flex; align-items:center }
+.sc-say { margin:0; font-size:clamp(24px,2.3vw,34px); line-height:1.22; font-weight:650; letter-spacing:-.015em; text-wrap:balance }
+.sc-sub { margin:14px 0 0; font-size:clamp(16px,1.3vw,19px); line-height:1.5; color:var(--muted); text-wrap:pretty }
+/* Deeper explanation: body style, comfortable measure, same place on every screen that has one. */
+.sc-read { margin:16px 0 0; font-size:clamp(16px,1.25vw,18px); line-height:1.65; color:var(--ink); max-width:62ch; text-wrap:pretty }
+.sc-term { display:inline-block; padding:2px 10px; border-radius:8px; background:var(--accent-soft); color:var(--accent-ink); font-weight:650 }
+.sc-big { font-size:clamp(56px,7vw,112px); line-height:1; font-weight:760; letter-spacing:-.04em; font-variant-numeric:tabular-nums }
+.sc-label { font-size:14px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted) }
+.sc-note { font-size:13px; color:var(--faint) }
+.sc-feedback { margin:18px 0 0; padding:16px 18px; border-radius:14px; font-size:18px; line-height:1.5; background:var(--good-soft); color:#075c3f }
+.sc-feedback.wrong { background:var(--bad-soft); color:#9a330a }
+.lp svg text { font-family:var(--font) }
+.sc-only-narrow { display:none!important }
+
+/* Practice: the question and its answer cards form one group in the middle of the screen. */
+.lp[data-kind=pratica] .lp-stage { justify-content:center }
+.lp[data-kind=pratica] .lp-scene { flex:0 1 auto; min-height:260px }
+.lp[data-kind=pratica] .lp-inputs { justify-content:center; margin:6px 0 24px }
+.lp[data-kind=pratica] .lp-inputs .lp-label { display:none }
+.lp[data-kind=pratica] .lp-choice { padding:16px 26px; font-size:19px }
+
+/* kit.js blocks */
+.sc-copy { max-width:44ch }
+.sc-question { max-width:780px }
+.sc-question .sc-say { font-size:clamp(26px,2.4vw,34px) }
+.sc-cards { flex:1; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:22px; padding:clamp(20px,3vw,44px); align-content:center }
+.sc-card { padding:28px; border-radius:18px; background:var(--bg) }
+.sc-card b { display:block; font-size:44px; margin-bottom:12px }
+.sc-card p { margin:0; font-size:21px; line-height:1.35; font-weight:620 }
+.sc-card span { display:block; margin-top:10px; font-size:16px; color:var(--muted) }
+.mock-app { width:min(clamp(380px,40vw,600px),100%); font-size:clamp(16px,1.3vw,19px); border-radius:28px; background:var(--surface); border:1px solid var(--line); box-shadow:0 24px 60px rgba(20,22,27,.16); overflow:hidden; text-align:left }
+.mock-app-bar { display:flex; align-items:center; justify-content:space-between; padding:18px 22px; border-bottom:1px solid var(--line); font-size:16px }
+.mock-app-bar em { font-style:normal; font-size:12px; font-weight:600; color:var(--muted); padding:2px 8px; border-radius:6px; background:var(--bg) }
+.mock-app-body { padding:20px 22px 24px; display:flex; flex-direction:column; gap:14px }
+.app-row { display:flex; justify-content:space-between; align-items:center; padding:clamp(14px,1.4vw,20px) 18px; border-radius:14px; background:var(--bg); font-size:inherit }
+.app-row b { font:650 1.2em var(--font); font-variant-numeric:tabular-nums }
+.app-row.on { background:var(--accent-soft); color:var(--accent-ink) }
+.app-hero { padding:6px 4px 10px }
+.app-hero span { display:block; color:var(--muted) }
+.app-hero b { display:block; margin-top:6px; font-size:2.4em; font-weight:720; letter-spacing:-.02em; font-variant-numeric:tabular-nums }
+.app-btn { padding:14px; border-radius:14px; background:var(--accent); color:#fff; text-align:center; font-weight:650 }
+.app-toast { padding:12px 14px; border-radius:12px; background:var(--good-soft); color:#075c3f; font-weight:600 }
+
+/* Realistic mock of a tool. Label it as a simulation inside the scene. */
+/* A mock fills the scene: it is the evidence the screen is about, not a thumbnail. */
+.mock { width:100%; max-width:1040px; border-radius:16px; overflow:hidden; background:#16181d; color:#e8e9ec; box-shadow:0 20px 50px rgba(20,22,27,.25); font:clamp(15px,1.35vw,20px)/1.6 var(--mono); text-align:left }
+.mock-bar { display:flex; align-items:center; gap:8px; padding:12px 16px; background:#202329; font:600 13px var(--font); color:#9aa0aa }
+.mock-bar i { width:12px; height:12px; border-radius:99px; background:#3a3e46 }
+.mock-bar span { margin-left:10px }
+.mock-bar em { margin-left:auto; font-style:normal; font-weight:500; padding:2px 8px; border-radius:6px; background:#2c3038 }
+.mock pre { margin:0; padding:22px 26px; min-height:clamp(220px,38vh,420px); white-space:pre-wrap; font:inherit }
+.mock .p { color:#7c8494 }
+.mock .k { color:#8fb4ff }
+.mock .s { color:#ffd479 }
+.mock .ok { color:#5ee0a5 }
+.mock .warn { color:#ff9f6e }
+.mock .hl { background:rgba(255,212,121,.16); border-radius:4px; box-shadow:0 0 0 3px rgba(255,212,121,.16) }
+.mock .cursor { display:inline-block; width:.6em; height:1.1em; vertical-align:-.15em; background:#e8e9ec }
+
+@media (max-width:760px), (max-height:640px) {
+  .lp { height:auto; min-height:100dvh; grid-template-rows:auto auto auto }
+  .lp-course { display:none }
+  .lp-scene { min-height:340px }
+  .lp-bar { grid-template-columns:auto 1fr auto }
+  .lp-narration { grid-column:1/-1; order:-1 }
+  .lp-keys { display:none }
+  .lp-primary { min-width:0 }
+  .sc-split { grid-template-columns:1fr }
+  .sc-only-wide { display:none!important }
+  .sc-only-narrow { display:block!important }
+  .sc-wide { overflow-x:auto }
+  .sc-wide > svg { width:760px!important; height:auto!important; flex:none }
+  .mock { font-size:13px }
+}
+@media (prefers-reduced-motion:reduce) { * { transition:none!important; scroll-behavior:auto!important } }
+
+</style>
+<style>
+:root { --font:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif; --bg:#f3f3f0; --surface:#fff; --ink:#16181d; --muted:#5e636c; --faint:#9b9fa6; --line:#e2e2dd;
+  --accent:#0f766e; --accent-soft:#e1f1ee; --accent-ink:#0b5a54; --warm:#0f766e; --warm-soft:#e1f1ee; --radius:16px }
+svg .nd { fill:var(--surface); stroke:#3b4048; stroke-width:2.5 }
+svg .nd.on { fill:var(--accent-soft); stroke:var(--accent); stroke-width:4 }
+svg .nd.dash { fill:none; stroke-dasharray:9 8; stroke:#8a8f97 }
+svg .nd.dash.on { fill:none; stroke:var(--accent) }
+svg .pl { fill:var(--bg); stroke:#c9cac4; stroke-width:2 }
+svg .pl.on { fill:var(--accent-soft); stroke:var(--accent); stroke-width:3 }
+svg .tx { font-size:26px; font-weight:650; fill:var(--ink); text-anchor:middle; dominant-baseline:central }
+svg .tn { font-size:22px; font-weight:520; fill:var(--muted); text-anchor:middle; dominant-baseline:central }
+svg .ta { font-size:22px; font-weight:650; fill:var(--accent-ink); text-anchor:middle; dominant-baseline:central }
+svg .l { text-anchor:start }
+svg .r { text-anchor:end }
+svg .ic { fill:none; stroke:#3b4048; stroke-width:3; stroke-linecap:round; stroke-linejoin:round }
+svg .ar line { stroke:#7b8089; stroke-width:3; stroke-linecap:round } svg .ar polygon { fill:#7b8089 }
+svg .ar.on line { stroke:var(--accent) } svg .ar.on polygon { fill:var(--accent) }
+svg .xx { stroke:var(--accent); stroke-width:5; stroke-linecap:round }
+.kw { background:var(--accent-soft); color:var(--accent-ink); padding:0 5px; border-radius:6px; font-weight:650 }
+.lp[data-kind=pratica] .lp-stage { justify-content:flex-start; padding-top:clamp(8px,3vh,32px) }
+.lp[data-kind=pratica] .sc-center { justify-content:flex-start; gap:16px }
+.lp[data-kind=pratica] .sc-question { max-width:860px }
+.lp[data-kind=pratica] .sc-question .sc-say { font-size:clamp(22px,2vw,28px); line-height:1.35; font-weight:600; text-align:left }
+.lp[data-kind=pratica] .sc-sub { text-align:left }
+.lp[data-kind=pratica] .sc-feedback { text-align:left; font-size:17px }
+.lp[data-kind=mock] .sc-center { justify-content:flex-start; padding-top:clamp(16px,4vh,44px) }
+.lp[data-kind=mock] .mock { max-width:1000px; font-size:clamp(15px,1.5vw,22px) } .lp[data-kind=mock] .mock pre { min-height:340px; padding:28px 34px }
+.lp[data-kind=resumo] .sc-card p { font-size:23px } .lp[data-kind=resumo] .sc-card b { font-size:34px; color:var(--accent) }
+.cola { display:grid; grid-template-columns:repeat(6,1fr); gap:14px; padding:clamp(12px,1.6vw,24px); align-content:center }
+.cb { grid-column:span 2; border:1.5px solid var(--line); border-radius:14px; padding:18px 20px 20px; background:var(--surface) }
+.cb.w { grid-column:span 3 }
+.cb.on { border-color:var(--accent); background:var(--accent-soft) }
+.cb h4 { margin:0 0 12px; font-size:14px; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); font-weight:650 }
+.cb .r { display:grid; grid-template-columns:minmax(92px,auto) 1fr; gap:10px 16px; font-size:clamp(16px,1.4vw,20px); line-height:1.35 }
+.cb .r b { color:var(--accent-ink); font-weight:650 } .cb .r span { color:var(--ink) }
+@media (max-width:1100px) { .cola { grid-template-columns:1fr 1fr } .cb, .cb.w { grid-column:span 1 } .cb:last-child { grid-column:span 2 } }
+@media (max-width:760px) {
+  .cola { grid-template-columns:1fr; padding:10px; gap:8px } .cb, .cb.w, .cb:last-child { grid-column:span 1; padding:10px 14px 12px } .cb h4 { margin-bottom:6px; font-size:12px } .cb .r { font-size:13px; gap:3px 12px; grid-template-columns:minmax(80px,auto) 1fr }
+  .lp[data-kind=mock] .sc-center { padding:10px } .lp[data-kind=mock] .mock { font-size:12px } .lp[data-kind=mock] .mock pre { padding:14px 12px; min-height:220px }
+  .lp[data-kind=pratica] .lp-choice { padding:11px 16px; font-size:16px } .lp[data-kind=pratica] .sc-question .sc-say { font-size:20px }
+  .lp[data-kind=resumo] .sc-cards { gap:10px; padding:14px } .lp[data-kind=resumo] .sc-card { padding:16px 18px } .lp[data-kind=resumo] .sc-card b { font-size:24px; margin-bottom:4px } .lp[data-kind=resumo] .sc-card p { font-size:18px }
+}
+</style>
+<!--cq-tema-inicio-->
+<script>
+(function () {
+  var ok = { light: 1, navy: 1, dark: 1 }, t = null, em = 0;
+  try { var q = new URLSearchParams(location.search).get('tema'); if (ok[q]) t = q; } catch (e) { }
+  try { var s = localStorage.getItem('cloudquest.tema'); em = Number(localStorage.getItem('cloudquest.tema.em')) || 0; if (!t && ok[s]) t = s; } catch (e) { }
+  document.documentElement.dataset.theme = t || 'light';
+  function grava(v) { try { localStorage.setItem('cloudquest.tema', v); localStorage.setItem('cloudquest.tema.em', String(Date.now())); } catch (e) { } }
+  if (t) { try { if (localStorage.getItem('cloudquest.tema') !== t) localStorage.setItem('cloudquest.tema', t); } catch (e) { } }
+  var TEMAS = [['light', 'Claro'], ['navy', 'Azul'], ['dark', 'Escuro']];
+  var ICONES = {
+    light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    navy: '<path d="M12 2.7c3.4 4 6 7.3 6 10.8a6 6 0 0 1-12 0c0-3.5 2.6-6.8 6-10.8z"/>',
+    dark: '<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>'
+  };
+  function marca(el) {
+    var at = document.documentElement.dataset.theme;
+    el.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.tema === at)); });
+  }
+  function seletor() {
+    var topo = document.querySelector('.lp-top');
+    if (!topo) return false;
+    if (topo.querySelector('.cq-tema')) return true;
+    var el = document.createElement('div');
+    el.className = 'cq-tema';
+    el.setAttribute('role', 'group');
+    el.setAttribute('aria-label', 'Tema');
+    el.innerHTML = TEMAS.map(function (x) {
+      return '<button type="button" data-tema="' + x[0] + '" title="Tema ' + x[1].toLowerCase() + '"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONES[x[0]] + '</svg><span>' + x[1] + '</span></button>';
+    }).join('');
+    el.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button[data-tema]');
+      if (!b) return;
+      document.documentElement.dataset.theme = b.dataset.tema;
+      grava(b.dataset.tema);
+      marca(el);
+      b.blur();
+    });
+    el.addEventListener('keydown', function (ev) { ev.stopPropagation(); });
+    topo.appendChild(el);
+    marca(el);
+    return true;
+  }
+  if (!seletor()) {
+    var n = 0, id = setInterval(function () { if (seletor() || ++n > 100) clearInterval(id); }, 100);
+  }
+})();
+</script>
+<style>
+.cq-tema { display:flex; gap:2px; padding:3px; margin-left:4px; border:1px solid var(--line); border-radius:12px; background:var(--surface); flex-shrink:0 }
+.cq-tema button { display:flex; align-items:center; gap:5px; padding:6px 9px; border:0; border-radius:9px; background:none; color:var(--muted); font:600 12px var(--font); cursor:pointer }
+.cq-tema button:hover { color:var(--ink) }
+.cq-tema button[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent-ink) }
+@media (max-width: 900px) { .cq-tema span { display:none } .cq-tema button { padding:6px 7px } }
+html[data-theme="dark"] { --bg:#111318; --surface:#1a1d24; --ink:#eceef2; --muted:#a3a8b3; --faint:#717683; --line:#2d313a; color-scheme:dark }
+html[data-theme="navy"] { --bg:#0a1a33; --surface:#12294d; --ink:#eef3fb; --muted:#a9b8d0; --faint:#7387a7; --line:#24436f; color-scheme:dark }
+html[data-theme="dark"], html[data-theme="navy"] {
+  --accent-soft:color-mix(in srgb, var(--accent) 30%, var(--surface));
+  --accent-ink:color-mix(in srgb, var(--accent) 45%, #fff);
+  --warm-soft:color-mix(in srgb, var(--warm) 24%, var(--surface));
+  --good-soft:color-mix(in srgb, var(--good) 26%, var(--surface));
+  --bad-soft:color-mix(in srgb, var(--bad) 26%, var(--surface));
+}
+html[data-theme="dark"] body, html[data-theme="navy"] body { background:var(--bg); color:var(--ink) }
+html[data-theme="dark"] .lp-kicker, html[data-theme="navy"] .lp-kicker { color:var(--accent-ink) }
+html[data-theme="dark"] .lp-primary, html[data-theme="navy"] .lp-primary { color:var(--bg); box-shadow:0 6px 18px rgba(0,0,0,.35) }
+html[data-theme="dark"] .lp-primary:hover:not(:disabled), html[data-theme="navy"] .lp-primary:hover:not(:disabled) { background:#fff }
+html[data-theme="dark"] .sc-feedback, html[data-theme="navy"] .sc-feedback,
+html[data-theme="dark"] .app-toast, html[data-theme="navy"] .app-toast { color:#b5f0d3 }
+html[data-theme="dark"] .sc-feedback.wrong, html[data-theme="navy"] .sc-feedback.wrong { color:#ffc9a8 }
+html[data-theme="dark"] svg .nd, html[data-theme="navy"] svg .nd,
+html[data-theme="dark"] svg .ic, html[data-theme="navy"] svg .ic { stroke:var(--muted) }
+html[data-theme="dark"] svg .nd.on, html[data-theme="navy"] svg .nd.on { stroke:var(--accent-ink) }
+html[data-theme="dark"] svg .nd.dash, html[data-theme="navy"] svg .nd.dash { stroke:var(--faint) }
+html[data-theme="dark"] svg .pl, html[data-theme="navy"] svg .pl { stroke:var(--line) }
+html[data-theme="dark"] svg .ar line, html[data-theme="navy"] svg .ar line { stroke:var(--faint) }
+html[data-theme="dark"] svg .ar polygon, html[data-theme="navy"] svg .ar polygon { fill:var(--faint) }
+html[data-theme="dark"] .lp-scene, html[data-theme="navy"] .lp-scene { box-shadow:0 1px 2px rgba(0,0,0,.25) }
+html[data-theme="dark"] .lp-drawer, html[data-theme="navy"] .lp-drawer { box-shadow:-20px 0 60px rgba(0,0,0,.45) }
+html[data-theme="dark"] a, html[data-theme="navy"] a { color:var(--accent-ink) }
+html[data-theme="dark"] svg .bar.base, html[data-theme="navy"] svg .bar.base { fill:var(--line); stroke:var(--faint) }
+html[data-theme="dark"] svg rect[fill="#f3f3f0"], html[data-theme="navy"] svg rect[fill="#f3f3f0"] { fill:var(--surface) }
+</style>
+<!--cq-tema-fim-->
+</head><body><div id="lesson"></div>
+<script>
+/* Pure motion helpers. No clocks, timers, DOM reads or hidden random state. */
+(function (global) {
+  'use strict';
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const linear = x => clamp(x);
+  const easeInOutCubic = x => (x = clamp(x)) < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2;
+  const easeOutCubic = x => 1 - (1 - clamp(x)) ** 3;
+  const lerp = (a, b, p) => a + (b - a) * p;
+  function segment(t, start, end, easing = linear) {
+    if (end <= start) return t >= end ? 1 : 0;
+    return easing(clamp((t - start) / (end - start)));
+  }
+  function cubic(a, b, c, d, p) {
+    const u = 1 - clamp(p); p = clamp(p);
+    return {
+      x: u ** 3 * a.x + 3 * u ** 2 * p * b.x + 3 * u * p ** 2 * c.x + p ** 3 * d.x,
+      y: u ** 3 * a.y + 3 * u ** 2 * p * b.y + 3 * u * p ** 2 * c.y + p ** 3 * d.y
+    };
+  }
+  function contain(source, destination) {
+    if (source.w <= 0 || source.h <= 0) throw new Error('Source must have positive dimensions');
+    const scale = Math.min(destination.w / source.w, destination.h / source.h);
+    return {
+      scale,
+      x: destination.x + (destination.w - source.w * scale) / 2 - source.x * scale,
+      y: destination.y + (destination.h - source.h * scale) / 2 - source.y * scale
+    };
+  }
+  function seeded(seed, index) {
+    let x = ((seed | 0) ^ Math.imul((index | 0) + 1, 0x9e3779b1)) >>> 0;
+    x ^= x >>> 16; x = Math.imul(x, 0x85ebca6b) >>> 0;
+    x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35) >>> 0;
+    return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+  }
+  const easeOutQuint = x => 1 - (1 - clamp(x)) ** 5;
+  const easeInOutQuart = x => (x = clamp(x)) < .5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2;
+  // Damped spring from 0 to 1, evaluated analytically so any seek gives the same frame.
+  // Overshoot stays small (~4%): use for emphasis only, never for quantities with limits.
+  function spring(x, { damping = .72, frequency = 2.2 } = {}) {
+    x = clamp(x); if (x >= 1) return 1;
+    const w = 2 * Math.PI * frequency, d = Math.sqrt(1 - damping ** 2);
+    return 1 - Math.exp(-damping * w * x) * (Math.cos(w * d * x) + damping / d * Math.sin(w * d * x));
+  }
+  // Text and objects enter by fading and rising a few pixels; nothing slides across the screen.
+  function enter(t, start, length = .55, rise = 14) {
+    const p = easeOutCubic(segment(t, start, start + length));
+    return { opacity: p, y: (1 - p) * rise, p, style: `opacity:${p.toFixed(3)};transform:translateY(${((1 - p) * rise).toFixed(2)}px)` };
+  }
+  // i-th item of a group: start + i * gap.
+  const stagger = (t, i, start, gap = .08, length = .5, easing = easeOutCubic) => segment(t, start + i * gap, start + i * gap + length, easing);
+  // 0 → 1 → 0 bump, e.g. a highlight that pulses once when something arrives.
+  const pulse = (t, at, length = .6) => Math.sin(Math.PI * segment(t, at, at + length));
+  // Interpolated SVG viewBox: a camera that frames the part being explained.
+  function camera(a, b, p) { return [a.x, a.y, a.w, a.h].map((v, i) => lerp(v, [b.x, b.y, b.w, b.h][i], p).toFixed(2)).join(' '); }
+  // Characters typed at a constant rate; the frame depends only on t.
+  const typed = (text, t, start, cps = 28) => text.slice(0, Math.max(0, Math.floor((t - start) * cps)));
+  function escape(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  }
+  function number(value, { locale = 'pt-BR', digits = 1 } = {}) {
+    return new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value);
+  }
+  global.LessonMotion = Object.freeze({ clamp, linear, easeInOutCubic, easeOutCubic, easeOutQuint, easeInOutQuart, spring, enter, stagger, pulse, camera, typed, lerp, segment, cubic, contain, seeded, escape, number });
+})(window);
+
+</script><script>
+/* Scene kit: building blocks for the screen kinds of a guided lesson.
+   Every function is pure: same state and time → same markup. Requires motion.js. */
+(function (global) {
+  'use strict';
+  const M = global.LessonMotion, esc = M.escape;
+  const op = v => `opacity="${M.clamp(v).toFixed(3)}"`;
+  // SVG attributes for an element entering with fade + small rise (see M.enter).
+  const rise = e => `opacity="${e.opacity.toFixed(3)}" transform="translate(0 ${e.y.toFixed(2)})"`;
+
+  // Full-width drawing. Size w×h to the content itself, with no empty margins: the drawing then
+  // fills the scene on desktop and stays readable when it shrinks to a phone width.
+  // `view` lets a camera frame part of the drawing; mark it so the checker knows clipping is
+  // intended and only data-qa-focal must stay in frame. `scroll` is a last resort for drawings
+  // that cannot be recomposed: a phone then pans a 760 px wide copy.
+  // `narrow: { body, w, h }` is a recomposed version (e.g. stacked vertically) shown only on phones;
+  // render both from the same state: CSS picks one, so render stays independent of the viewport.
+  function diagram(body, { w = 1200, h = 560, view, camera = false, scroll = false, defs = '', narrow = null } = {}) {
+    const one = (b, box, cls) => `<svg class="${cls}" viewBox="${box}" preserveAspectRatio="xMidYMid meet" role="img" ${camera ? 'data-qa-camera="câmera segue o foco"' : ''}>${defs}${b}</svg>`;
+    const wide = one(body, view || `0 0 ${w} ${h}`, narrow ? 'sc-only-wide' : '');
+    const tall = narrow ? one(narrow.body, narrow.view || `0 0 ${narrow.w} ${narrow.h}`, 'sc-only-narrow') : '';
+    return `<div class="sc-full ${scroll ? 'sc-wide" data-qa-scroll="diagrama rola no celular' : ''}">${wide}${tall}</div>`;
+  }
+  // Copy on the left, visual on the right: the screen's single text region. `say` is the idea in one sentence;
+  // `sub` a short complement; `read` an optional deeper explanation (up to ~5 lines) in the body style.
+  function split({ say, sub = '', read = '', visual, kicker = '' }) {
+    return `<div class="sc-split"><div class="sc-copy">${kicker ? `<p class="sc-label">${kicker}</p>` : ''}<p class="sc-say" data-qa-text="say">${say}</p>${sub ? `<p class="sc-sub" data-qa-text="sub">${sub}</p>` : ''}${read ? `<p class="sc-read" data-qa-text="read">${read}</p>` : ''}</div><div class="sc-visual">${visual}</div></div>`;
+  }
+  // One big statement or number in the middle of the screen.
+  function hero({ big = '', say = '', sub = '', style = '' }) {
+    return `<div class="sc-center" style="${style}">${big ? `<p class="sc-big" data-qa-text="big">${big}</p>` : ''}${say ? `<p class="sc-say" data-qa-text="say">${say}</p>` : ''}${sub ? `<p class="sc-sub" data-qa-text="sub">${sub}</p>` : ''}</div>`;
+  }
+
+  // Terminal mock. `script[k]` holds the lines shown during step k: earlier steps appear complete,
+  // later steps are absent. A line is typed ({type:true,text,at,cps}) or shown ({text,at,cls,hl}).
+  // A highlight (hl) belongs to its own step only, so one thing is lit at a time; `keep: true` keeps it.
+  function terminal(state, time, script, { title = 'terminal', prompt = '$ ', badge = 'simulação' } = {}) {
+    let out = '';
+    script.forEach((lines, k) => {
+      if (k > state.step) return;
+      const t = k < state.step ? 1e9 : time;
+      for (const line of lines) {
+        if (t < line.at) continue;
+        if (line.type) {
+          const typed = M.typed(line.text, t, line.at, line.cps || 30), typing = typed.length < line.text.length;
+          out += `<span class="p">${esc(line.prompt ?? prompt)}</span><span class="k">${esc(typed)}</span>${typing ? '<span class="cursor"></span>' : ''}\n`;
+        } else {
+          const e = M.enter(t, line.at, .35, 6), hl = line.hl !== undefined && t >= line.hl && (k === state.step || line.keep);
+          out += `<span class="${line.cls || ''} ${hl ? 'hl' : ''}" style="${e.style};display:inline-block">${esc(line.text)}</span>\n`;
+        }
+      }
+    });
+    return `<div class="sc-center"><div class="mock" data-qa-text="terminal"><div class="mock-bar"><i></i><i></i><i></i><span>${esc(title)}</span><em>${esc(badge)}</em></div><pre>${out}</pre></div></div>`;
+  }
+  // App/screen mock: a device-like card with a title bar. `body` is HTML built from .app-* classes.
+  function app({ title, body, badge = 'simulação', note = '' }) {
+    return `<div class="sc-center"><div class="mock-app" data-qa-text="app"><div class="mock-app-bar"><b>${esc(title)}</b><em>${esc(badge)}</em></div><div class="mock-app-body">${body}</div></div>${note ? `<p class="sc-note">${esc(note)}</p>` : ''}</div>`;
+  }
+
+  // Practice screen with choice cards. Continuar stays disabled until an answer exists;
+  // the second step ("Conferir") reveals feedback specific to the chosen answer.
+  function quiz({ id, kicker = '', title, question, hint = '', options, correct, feedback, sources, lang = 'pt-BR' }) {
+    const T = { 'pt-BR': ['Escolha uma resposta', 'Conferir', 'Escolha uma resposta abaixo.', 'Boa. Agora confira.', 'Isso. Siga quando quiser.', 'Leia a explicação: ela mostra o que muda o resultado.', 'Resposta'], en: ['Choose an answer', 'Check', 'Choose an answer below.', 'Good. Now check it.', 'Right. Continue when ready.', 'Read the explanation: it shows what changes the result.', 'Answer'], es: ['Elige una respuesta', 'Comprobar', 'Elige una respuesta abajo.', 'Bien. Ahora compruébalo.', 'Correcto. Sigue cuando quieras.', 'Lee la explicación: muestra qué cambia el resultado.', 'Respuesta'] }[lang] || [];
+    for (const o of options) if (!feedback[o.value]) throw new Error(`Quiz ${id}: feedback missing for ${o.value}`);
+    return {
+      // The default (no answer) cannot reach the feedback step, so it is not a capture scenario.
+      id, kind: 'pratica', kicker, title, sources, initialInputs: { a: '' }, auditDefault: false,
+      controls: [{ key: 'a', type: 'choice', label: T[6], options }],
+      auditCases: [{ id: 'certa', inputs: { a: correct } }, { id: 'errada', inputs: { a: options.find(o => o.value !== correct).value } }],
+      ready: s => s.step > 0 || s.inputs.a !== '', waitLabel: T[0],
+      steps: [{ id: 'pergunta', label: '', duration: .6 }, { id: 'resposta', label: '', duration: .6, cta: T[1] }],
+      render({ state, time }) {
+        const a = state.inputs.a, e = M.enter(state.step === 0 ? time : 9, 0, .5), f = M.enter(state.step === 1 ? time : 0, .05, .5);
+        // The longest feedback is laid out invisibly before the answer, so nothing moves when it appears.
+        const longest = Object.values(feedback).reduce((x, y) => y.length > x.length ? y : x, '');
+        const fb = state.step === 1 && a ? `<p class="sc-feedback ${a === correct ? '' : 'wrong'}" style="${f.style}" data-qa-text="feedback">${esc(feedback[a])}</p>` : `<p class="sc-feedback" style="visibility:hidden" aria-hidden="true">${esc(longest)}</p>`;
+        return { html: `<div class="sc-center"><div class="sc-question" style="${e.style}"><p class="sc-say" data-qa-text="pergunta">${esc(question)}</p>${hint ? `<p class="sc-sub" data-qa-text="dica">${esc(hint)}</p>` : ''}${fb}</div></div>`, caption: state.step === 0 || !a ? (a ? T[3] : T[2]) : a === correct ? T[4] : T[5] };
+      }
+    };
+  }
+  // Summary cards: [{icon, text, sub}], entering one after another.
+  function cards(items, time) {
+    return `<div class="sc-cards">${items.map((c, n) => `<div class="sc-card" style="${M.enter(time, .1 + n * .18, .55).style}" data-qa-text="card${n}"><b aria-hidden="true">${c.icon || ''}</b><p>${c.text}</p>${c.sub ? `<span>${c.sub}</span>` : ''}</div>`).join('')}</div>`;
+  }
+  global.LessonKit = Object.freeze({ op, rise, diagram, split, hero, terminal, app, quiz, cards });
+})(window);
+
+</script><script>
+/* Guided lesson player. Inline with pack.mjs for a self-contained lesson.
+   The learner sees one primary action (Continuar) and one narration line; the
+   capture tools drive the same state through seek/nextStep/play. */
+(function (global) {
+  'use strict';
+  const clone = value => structuredClone(value);
+  const UI = {
+    'pt-BR': { next: 'Continuar', finish: 'Fim da aula', back: 'Voltar', replay: 'Rever animação', sources: 'Fontes', close: 'Fechar', answer: 'Escolha uma resposta', index: 'Progresso da aula', slide: 'Tela', keys: 'ou use → e ←', failed: 'Não foi possível preparar a aula', none: 'Esta tela não depende de fonte externa.' },
+    en: { next: 'Continue', finish: 'End of lesson', back: 'Back', replay: 'Replay animation', sources: 'Sources', close: 'Close', answer: 'Choose an answer', index: 'Lesson progress', slide: 'Screen', keys: 'or use → and ←', failed: 'The lesson could not be prepared', none: 'This screen does not rely on an external source.' },
+    es: { next: 'Continuar', finish: 'Fin de la clase', back: 'Volver', replay: 'Repetir animación', sources: 'Fuentes', close: 'Cerrar', answer: 'Elige una respuesta', index: 'Progreso de la clase', slide: 'Pantalla', keys: 'o usa → y ←', failed: 'No se pudo preparar la clase', none: 'Esta pantalla no depende de una fuente externa.' }
+  };
+  function create({ root, title, slides, sources = [], lang = 'pt-BR', resources = [] }) {
+    root = typeof root === 'string' ? document.querySelector(root) : root;
+    if (!root || !slides?.length) throw new Error('A mount element and slides are required');
+    const t = UI[lang] || UI['pt-BR'];
+    const ids = new Set();
+    slides.forEach(slide => {
+      if (!slide.id || ids.has(slide.id)) throw new Error('Slide IDs must be unique');
+      ids.add(slide.id);
+      if (typeof slide.render !== 'function' || !slide.steps?.length) throw new Error(`Invalid scene ${slide.id}`);
+      const steps = new Set();
+      slide.steps.forEach(step => {
+        if (!step.id || steps.has(step.id) || !Number.isFinite(step.duration) || step.duration < 0) throw new Error(`Invalid step in ${slide.id}`);
+        steps.add(step.id);
+      });
+      for (const id of slide.sources || []) if (!sources.some(s => s.id === id)) throw new Error(`Unknown source ${id} in ${slide.id}`);
+    });
+    const esc = global.LessonMotion.escape;
+    const $ = role => root.querySelector(`[data-player="${role}"]`);
+    let state = { slide: 0, step: 0, time: 0, inputs: {} };
+    let playing = false, sequence = false, clock = 0, raf = 0, renderedSlide = -1;
+    const drafts = new Map();
+    const media = matchMedia('(prefers-reduced-motion: reduce)');
+    root.innerHTML = `<div class="lp" data-kind="">
+<header class="lp-top"><p class="lp-course">${esc(title)}</p><nav class="lp-progress" data-player="index" aria-label="${t.index}"></nav><button class="lp-ghost" data-command="sources" aria-expanded="false">${t.sources}</button></header>
+<main class="lp-stage"><div class="lp-head"><p class="lp-kicker" data-player="chapter"></p><h1 data-player="title" data-qa-text="lesson-title"></h1></div>
+<section class="lp-scene" data-player="scene" data-qa-boundary="scene" aria-live="off"></section>
+<section class="lp-inputs" data-player="inputs"></section></main>
+<footer class="lp-bar"><button class="lp-ghost lp-back" data-command="back">← ${t.back}</button>
+<div class="lp-narration"><p data-player="caption" aria-live="polite"></p><div class="lp-dots" data-player="steps" aria-hidden="true"></div></div>
+<button class="lp-ghost lp-replay" data-command="replay" aria-label="${t.replay}" title="${t.replay}">↺</button>
+<div class="lp-go"><button class="lp-primary" data-command="continue" data-player="continue"></button><span class="lp-keys">${t.keys}</span></div></footer>
+<aside class="lp-drawer" data-player="drawer" hidden><div class="lp-drawer-head"><h2>${t.sources}</h2><button class="lp-ghost" data-command="sources">${t.close}</button></div><div data-player="sources"></div></aside></div>`;
+    $('index').innerHTML = slides.map((s, i) => `<button data-slide="${i}" aria-label="${t.slide} ${i + 1}: ${esc(s.title)}"><span></span></button>`).join('');
+    function defaults(i) { return clone(slides[i].initialInputs || {}); }
+    function normalize(i, inputs) {
+      const result = { ...defaults(i), ...clone(inputs) };
+      for (const control of slides[i].controls || []) {
+        const key = control.key;
+        if (control.type === 'range' || control.type === 'number') {
+          const value = Number(result[key]);
+          if (!Number.isFinite(value)) throw new Error(`Invalid numeric input ${key}`);
+          result[key] = Math.max(control.min, Math.min(control.max, value));
+        }
+        if (control.options && !control.options.some(o => String(o.value) === String(result[key])) && result[key] !== '') throw new Error(`Invalid option ${key}`);
+      }
+      return result;
+    }
+    function getState() { return clone(state); }
+    function duration() { return slides[state.slide].steps[state.step].duration; }
+    const lastStep = () => state.step === slides[state.slide].steps.length - 1;
+    const lastSlide = () => state.slide === slides.length - 1;
+    // A practice step may hold the learner until an answer exists: slide.ready(state) === false.
+    const blocked = () => !playing && slides[state.slide].ready?.(getState()) === false;
+    function pause() {
+      playing = false; cancelAnimationFrame(raf);
+      $('caption')?.setAttribute('aria-live', 'polite');
+      if ($('continue')) updateBar();
+    }
+    function updateBar() {
+      const slide = slides[state.slide], step = slide.steps[state.step];
+      const go = $('continue'), wait = blocked();
+      go.disabled = wait || (!playing && lastStep() && lastSlide());
+      const following = lastStep() ? null : slide.steps[state.step + 1];
+      go.textContent = wait ? (slide.waitLabel || t.answer) : !playing && !following && lastSlide() ? t.finish : `${(!playing && following?.cta) || t.next} →`;
+      root.querySelector('[data-command="back"]').disabled = state.slide === 0 && state.step === 0;
+      root.querySelector('[data-command="replay"]').hidden = !(step.duration > 0);
+    }
+    function render() {
+      const slide = slides[state.slide], step = slide.steps[state.step];
+      const context = { state: getState(), slide, step, time: state.time, progress: step.duration ? Math.min(1, state.time / step.duration) : 1, motion: global.LessonMotion };
+      const output = slide.render(context);
+      // Rebuilding the scene would reset a scrollable diagram to 0 on every frame; keep the learner's position.
+      const scrolled = renderedSlide === state.slide ? [...$('scene').querySelectorAll('[data-qa-scroll]')].map(e => [e.scrollLeft, e.scrollTop]) : [];
+      $('scene').innerHTML = typeof output === 'string' ? output : output.html;
+      $('scene').querySelectorAll('[data-qa-scroll]').forEach((e, i) => { if (scrolled[i]) [e.scrollLeft, e.scrollTop] = scrolled[i]; });
+      renderedSlide = state.slide;
+      const caption = typeof output === 'string' ? step.label : output.caption ?? step.label;
+      // Do not announce animated numeric changes dozens of times per second.
+      if ($('caption').textContent !== caption) $('caption').textContent = caption;
+      $('steps').innerHTML = slide.steps.length > 1 ? slide.steps.map((_, i) => `<i class="${i < state.step ? 'done' : i === state.step ? 'now' : ''}"></i>`).join('') : '';
+      root.querySelectorAll('[data-output]').forEach(o => { const c = (slide.controls || []).find(c => c.key === o.dataset.output); o.textContent = c.format ? c.format(state.inputs[c.key]) : `${state.inputs[c.key]}${c.unit || ''}`; });
+      root.querySelectorAll('[data-choice]').forEach(b => b.setAttribute('aria-pressed', String(String(state.inputs[b.dataset.choice]) === b.dataset.value)));
+      updateBar();
+    }
+    function mountInputs() {
+      const controls = slides[state.slide].controls || [];
+      $('inputs').hidden = !controls.length;
+      $('inputs').innerHTML = controls.map(c => {
+        const id = `input-${state.slide}-${c.key}`, value = state.inputs[c.key];
+        if (c.type === 'choice') return `<div class="lp-choices" role="group" aria-label="${esc(c.label)}"><span class="lp-label">${esc(c.label)}</span>${c.options.map(o => `<button class="lp-choice" data-choice="${esc(c.key)}" data-value="${esc(o.value)}" aria-pressed="false">${esc(o.label)}</button>`).join('')}</div>`;
+        if (c.type === 'select') return `<label class="lp-label" for="${id}">${esc(c.label)}</label><select id="${id}" data-input="${esc(c.key)}">${c.options.map(o => `<option value="${esc(o.value)}" ${String(value) === String(o.value) ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select>`;
+        if (c.type === 'textarea') return `<label class="lp-label" for="${id}">${esc(c.label)}</label><textarea id="${id}" data-input="${esc(c.key)}">${esc(value)}</textarea>`;
+        const output = c.type === 'range' ? `<output for="${id}" class="lp-value" data-output="${esc(c.key)}"></output>` : '';
+        return `<label class="lp-label" for="${id}">${esc(c.label)}</label><input id="${id}" data-input="${esc(c.key)}" type="${c.type === 'range' ? 'range' : 'number'}" min="${c.min}" max="${c.max}" step="${c.step || 1}" value="${esc(value)}">${output}`;
+      }).join('');
+    }
+    function mountSources() {
+      const own = slides[state.slide].sources || [];
+      const item = s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>${s.note ? `<p>${esc(s.note)}</p>` : ''}</li>`;
+      $('sources').innerHTML = `<h3>${esc(slides[state.slide].title)}</h3>${own.length ? `<ul>${sources.filter(s => own.includes(s.id)).map(item).join('')}</ul>` : `<p>${t.none}</p>`}${sources.length ? `<h3>${t.sources}</h3><ul>${sources.map(item).join('')}</ul>` : ''}`;
+    }
+    function mountSlide() {
+      const slide = slides[state.slide];
+      root.querySelector('.lp').dataset.kind = slide.kind || '';
+      root.querySelector('.lp').dataset.layout = slide.layout || 'stage';
+      $('title').textContent = slide.title;
+      $('chapter').textContent = slide.kicker || slide.chapter || '';
+      $('index').querySelectorAll('button').forEach((b, i) => { b.className = i < state.slide ? 'done' : ''; i === state.slide ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); });
+      mountInputs(); mountSources();
+    }
+    function seek(query = {}) {
+      pause();
+      const i = query.slide ?? 0;
+      if (!Number.isInteger(i) || i < 0 || i >= slides.length) throw new Error('Slide index out of range');
+      const k = query.step ?? 0;
+      if (!Number.isInteger(k) || k < 0 || k >= slides[i].steps.length) throw new Error('Step index out of range');
+      const time = query.time ?? slides[i].steps[k].duration;
+      if (!Number.isFinite(time) || time < 0) throw new Error('Invalid local time');
+      state = { slide: i, step: k, time: Math.min(time, slides[i].steps[k].duration), inputs: normalize(i, query.inputs || {}) };
+      mountSlide(); render();
+      return getState();
+    }
+    function updateInputs(patch) {
+      pause(); state.inputs = normalize(state.slide, { ...state.inputs, ...patch });
+      render(); return getState();
+    }
+    function tick(now) {
+      if (!playing) return;
+      state.time = Math.min(duration(), (now - clock) / 1000);
+      render();
+      if (state.time >= duration()) {
+        if (sequence && !lastStep()) { state.step++; state.time = 0; clock = now; }
+        else { pause(); return; }
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    function start(wholeScene) {
+      sequence = wholeScene;
+      if (media.matches || duration() === 0) { state.time = duration(); pause(); render(); return; }
+      playing = true; $('caption').setAttribute('aria-live', 'off');
+      clock = performance.now() - state.time * 1000;
+      raf = requestAnimationFrame(tick);
+    }
+    function nextStep({ animate = true } = {}) {
+      pause();
+      if (lastStep()) return getState();
+      state.step++; state.time = animate && !media.matches ? 0 : duration();
+      render();
+      if (animate && !media.matches) start(false);
+      return getState();
+    }
+    function previousStep() { pause(); state.step = Math.max(0, state.step - 1); state.time = duration(); render(); return getState(); }
+    function reset() { pause(); state.step = 0; state.time = 0; render(); start(false); return getState(); }
+    function play() {
+      pause();
+      if (state.time >= duration()) {
+        if (lastStep()) { state.step = 0; state.time = 0; }
+        else { state.step++; state.time = 0; }
+      }
+      start(true);
+    }
+    function replay() { pause(); state.time = 0; render(); start(false); }
+    function goToSlide(i, { atEnd = false } = {}) {
+      i = Math.max(0, Math.min(slides.length - 1, i));
+      drafts.set(state.slide, state.inputs);
+      const step = atEnd ? slides[i].steps.length - 1 : 0;
+      seek({ slide: i, step, time: atEnd ? undefined : 0, inputs: drafts.get(i) || {} });
+      if (!atEnd) start(false); // entering a screen plays its first step, then waits
+    }
+    // The single forward action: finish a running step, else advance a step, else the next screen.
+    function proceed() {
+      if (playing) { pause(); state.time = duration(); render(); return getState(); }
+      if (blocked()) return getState();
+      if (!lastStep()) return nextStep();
+      if (!lastSlide()) goToSlide(state.slide + 1);
+      return getState();
+    }
+    function back() {
+      if (playing || state.step > 0) return previousStep();
+      if (state.slide > 0) goToSlide(state.slide - 1, { atEnd: true });
+      return getState();
+    }
+    function toggleSources(force) {
+      const drawer = $('drawer'), open = force ?? drawer.hidden;
+      drawer.hidden = !open;
+      root.querySelectorAll('[data-command="sources"]')[0].setAttribute('aria-expanded', String(open));
+    }
+    const commands = { continue: proceed, back, replay, sources: () => toggleSources(), nextStep, previousStep, reset, play, pause, previousSlide: () => goToSlide(state.slide - 1), nextSlide: () => goToSlide(state.slide + 1) };
+    root.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button || !root.contains(button) || button.disabled) return;
+      if (button.dataset.slide !== undefined) goToSlide(Number(button.dataset.slide));
+      else if (button.dataset.choice) updateInputs({ [button.dataset.choice]: button.dataset.value });
+      else if (commands[button.dataset.command]) commands[button.dataset.command]();
+    });
+    root.addEventListener('input', event => {
+      const key = event.target.dataset.input;
+      if (key) updateInputs({ [key]: event.target.type === 'range' || event.target.type === 'number' ? Number(event.target.value) : event.target.value });
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !$('drawer').hidden) { toggleSources(false); return; }
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]') || event.target.closest('input,textarea,select,[contenteditable="true"]')) return;
+      const action = { ArrowRight: proceed, ArrowLeft: back, PageDown: proceed, PageUp: back }[event.key];
+      if (action) { event.preventDefault(); action(); }
+      if (event.code === 'Space' && !event.target.closest('button,a,summary')) { event.preventDefault(); proceed(); }
+    });
+    const api = {
+      ready: false, seek, getState, updateInputs, nextStep, previousStep, reset, play, pause, replay, proceed, back,
+      get playing() { return playing; },
+      getManifest: () => ({ title, lang, sources: clone(sources), slides: slides.map(s => ({ id: s.id, kind: s.kind || '', kicker: s.kicker || s.chapter || '', title: s.title, sources: clone(s.sources || []), auditDefault: s.auditDefault !== false, steps: s.steps.map(step => ({ ...step })), initialInputs: clone(s.initialInputs || {}), auditCases: clone(s.auditCases || []) })) }),
+      getCaptureRoot: () => $('scene')
+    };
+    api.readyPromise = Promise.all([
+      document.fonts.ready,
+      ...resources.map(src => new Promise((resolve, reject) => { const image = new Image(); image.onload = resolve; image.onerror = () => reject(new Error(`Asset failed: ${src.slice(0, 100)}`)); image.src = src; }))
+    ]).then(() => { seek({ slide: 0, step: 0, time: 0 }); start(false); api.ready = true; return api; }).catch(error => { api.error = error.message; $('scene').textContent = `${t.failed}: ${error.message}`; throw error; });
+    return api;
+  }
+  global.LessonPlayer = Object.freeze({ create });
+})(window);
+
+</script><script>
+const M = LessonMotion, K = LessonKit, esc = M.escape;
+const lt = (s, t, k) => s.step > k ? 1e9 : (s.step === k ? t : -1);
+const R = (s, t, k, d = .08) => K.rise(M.enter(lt(s, t, k), d, .5, 10));
+const sv = (w, h, b) => `<svg viewBox="0 0 ${w} ${h}" role="img">${b}</svg>`;
+const nd = (x, y, w, h, { on = false, dash = false, rx = 14 } = {}) => `<rect class="nd${dash ? ' dash' : ''}${on ? ' on' : ''}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/>`;
+const tx = (x, y, s, c = 'tx') => `<text class="${c}" x="${x}" y="${y}" data-qa-text="t">${s}</text>`;
+const pill = (x, y, w, h, t, on = false, c = 'tn') => `<rect class="pl${on ? ' on' : ''}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}"/>${tx(x + w / 2, y + h / 2 + 1, t, on ? 'ta' : c)}`;
+const ar = (x1, y1, x2, y2, on = false, dash = false) => {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 12, p = d => `${(x2 - h * Math.cos(a + d)).toFixed(1)},${(y2 - h * Math.sin(a + d)).toFixed(1)}`;
+  return `<g class="ar${on ? ' on' : ''}"><line x1="${x1}" y1="${y1}" x2="${x2 - 6 * Math.cos(a)}" y2="${y2 - 6 * Math.sin(a)}" ${dash ? 'stroke-dasharray="6 9"' : ''}/><polygon points="${x2},${y2} ${p(.45)} ${p(-.45)}"/></g>`;
+};
+const cross = (x, y) => `<line class="xx" x1="${x - 11}" y1="${y - 11}" x2="${x + 11}" y2="${y + 11}"/><line class="xx" x1="${x + 11}" y1="${y - 11}" x2="${x - 11}" y2="${y + 11}"/>`;
+const cap = (state, arr) => arr[state.step];
+const S = (n, d = 1.2) => Array.from({ length: n }, (_, i) => ({ id: 's' + i, label: '', duration: d }));
+const g = (e, b) => `<g ${e}>${b}</g>`;
+
+// ---------- Prática ----------
+function Q({ id, kicker, title, q, hint = '', opts, correct, fb, sources }) {
+  for (const [v] of opts) if (!fb[v]) throw new Error('feedback ausente: ' + id + ' ' + v);
+  return {
+    id, kind: 'pratica', kicker, title, sources, initialInputs: { a: '' }, auditDefault: false,
+    controls: [{ key: 'a', type: 'choice', label: 'Resposta', options: opts.map(([value, label]) => ({ value, label })) }],
+    auditCases: [{ id: 'certa', inputs: { a: correct } }, { id: 'errada', inputs: { a: opts.find(o => o[0] !== correct)[0] } }],
+    ready: s => s.step > 0 || s.inputs.a !== '', waitLabel: 'Escolha uma resposta',
+    steps: [{ id: 'pergunta', label: '', duration: .6 }, { id: 'resposta', label: '', duration: .6, cta: 'Conferir' }],
+    render({ state, time }) {
+      const a = state.inputs.a, e = M.enter(state.step === 0 ? time : 9, 0, .5), f = M.enter(state.step === 1 ? time : 0, .05, .5);
+      const longest = Object.values(fb).reduce((x, y) => y.length > x.length ? y : x, '');
+      const box = state.step === 1 && a ? `<p class="sc-feedback ${a === correct ? '' : 'wrong'}" style="${f.style}" data-qa-text="feedback">${fb[a]}</p>` : `<p class="sc-feedback" style="visibility:hidden" aria-hidden="true">${longest}</p>`;
+      return { html: `<div class="sc-center"><div class="sc-question" style="${e.style}"><p class="sc-say" data-qa-text="pergunta">${q}</p>${hint ? `<p class="sc-sub" data-qa-text="dica">${hint}</p>` : ''}${box}</div></div>`,
+        caption: state.step === 0 || !a ? (a ? 'Boa. Agora confira.' : 'Escolha uma resposta abaixo.') : a === correct ? 'Isso. Siga quando quiser.' : 'Leia a explicação: ela mostra a expressão que decide a resposta.' };
+    }
+  };
+}
+const kw = t => `<span class="kw">${t}</span>`;
+
+// Colunas (3) no formato detecção: C = [nome, l1, l2, l3, pílula]; última etapa acende todas.
+function cols3(C, state, time, extraWide = '') {
+  const s = state.step, n = C.length;
+  const wide = C.map((c, i) => { const x = 10 + i * 230, on = s === i || s === n, e = K.rise(M.enter(s === i ? time : (s > i ? 1e9 : -1), .05, .5, 10));
+    return `${nd(x, 10, 200, 300, { on })}${tx(x + 100, 56, c[0])}<g ${e}>${tx(x + 100, 100, c[1], 'tn')}${tx(x + 100, 150, c[2], 'tn')}${tx(x + 100, 182, c[3], 'tn')}${pill(x + 40, 240, 120, 48, c[4], on)}</g>`; }).join('');
+  const narrow = C.map((c, i) => { const y = i * 176, on = s === i || s === n, e = K.rise(M.enter(s === i ? time : (s > i ? 1e9 : -1), .05, .5, 10));
+    return `${nd(0, y, 400, 160, { on })}${tx(20, y + 34, c[0], 'tx l')}<g ${e}>${tx(20, y + 70, c[1], 'tn l')}${tx(20, y + 104, c[2], 'tn l')}${tx(20, y + 134, c[3], 'tn l')}${pill(250, y + 56, 130, 48, c[4], on)}</g>`; }).join('');
+  return K.diagram(wide, { w: 680, h: 320, narrow: { body: narrow, w: 400, h: 512 } });
+}
+// Linhas: C = [nome, l1, l2]; última etapa acende todas.
+function rowsN(C, state, time) {
+  const s = state.step, n = C.length, rh = n > 3 ? 78 : 92, gp = n > 3 ? 12 : 20;
+  const wide = C.map((c, i) => { const y = 10 + i * (rh + gp), on = s === i || s === n, e = K.rise(M.enter(s === i ? time : (s > i ? 1e9 : -1), .05, .5, 10));
+    return `${nd(10, y, 270, rh, { on })}${tx(145, y + rh / 2 + 1, c[0])}<g ${e}>${ar(286, y + rh / 2, 318, y + rh / 2, on)}${tx(334, y + rh / 2 - 17, c[1], 'tn l')}${tx(334, y + rh / 2 + 17, c[2], on ? 'ta l' : 'tn l')}</g>`; }).join('');
+  const H = 10 + n * (rh + gp) - gp + 10;
+  const nrh = 120, ngp = 12;
+  const narrow = C.map((c, i) => { const y = i * (nrh + ngp), on = s === i || s === n, e = K.rise(M.enter(s === i ? time : (s > i ? 1e9 : -1), .05, .5, 10));
+    return `${nd(0, y, 400, nrh, { on })}${tx(20, y + 28, c[0], 'tx l')}<g ${e}>${tx(20, y + 66, c[1], 'tn l')}${tx(20, y + 98, c[2], on ? 'ta l' : 'tn l')}</g>`; }).join('');
+  return K.diagram(wide, { w: 680, h: H, narrow: { body: narrow, w: 400, h: n * (nrh + ngp) - ngp } });
+}
+
+// ---------- 1 · abertura ----------
+const abertura = {
+  id: 'abertura', kind: 'abertura', kicker: 'Integração, dados, IA e gestão', title: 'A loja da Bia cresceu. Que serviço resolve cada parte?', sources: ['escopo'],
+  steps: [{ id: 'loja', label: '', duration: 1.4 }, { id: 'blocos', label: '', duration: 1.4 }],
+  render({ state, time }) {
+    const parts = [['Pedidos', 'milhares por dia'], ['Fotos', 'dos produtos'], ['Ligações', 'de clientes']];
+    const store = `<g ${R(state, time, 0, .1)}>${nd(10, 20, 260, 310)}${tx(140, 62, 'Loja da Bia')}${parts.map(([a, b], i) => `${nd(30, 95 + i * 78, 220, 62, { rx: 10 })}${tx(140, 127 + i * 78, a)}`).join('')}</g>`;
+    const blocks = ['Integração', 'Análise de dados', 'IA pelo verbo', 'Desenvolvimento e gestão', 'Usuário final'];
+    const list = blocks.map((b, i) => g(K.rise(M.enter(lt(state, time, 1), .1 + i * .12, .5, 10)), pill(340, 14 + i * 66, 330, 54, `${i + 1} · ${b}`, false))).join('');
+    const arrow = `<g ${R(state, time, 1, 0)}>${ar(280, 175, 332, 175, true)}</g>`;
+    const nStore = `<g ${R(state, time, 0, .1)}>${nd(50, 0, 300, 215)}${tx(200, 36, 'Loja da Bia')}${parts.map(([a, b], i) => `${nd(70, 60 + i * 50, 260, 42, { rx: 10 })}${tx(200, 81 + i * 50, a)}`).join('')}</g>`;
+    const nList = blocks.map((b, i) => g(K.rise(M.enter(lt(state, time, 1), .1 + i * .12, .5, 10)), pill(20, 262 + i * 52, 360, 44, `${i + 1} · ${b}`))).join('');
+    const nArrow = `<g ${R(state, time, 1, 0)}>${ar(200, 222, 200, 256, true)}</g>`;
+    return { html: K.diagram(store + arrow + list, { w: 680, h: 350, narrow: { body: nStore + nArrow + nList, w: 400, h: 520 } }), caption: cap(state, ['A Bia vende pela internet e a loja cresce: mais pedidos, mais fotos, mais ligações de clientes.', 'Cada parte pede um serviço, e a prova o descreve por um verbo. São cinco blocos, cada um fechado com uma checagem.']) };
+  }
+};
+
+// ---------- 2 · acoplamento fraco ----------
+const acopl = {
+  id: 'acopl', kind: 'diagrama', kicker: 'Bloco 1 · Integração', title: 'Acoplamento fraco: uma parte cai e as outras seguem', sources: ['sqs'],
+  steps: S(3),
+  render({ state, time }) {
+    const s = state.step, e = (k, d) => R(state, time, k, d);
+    const site = `${nd(0, 120, 170, 110, { on: s === 0 })}${tx(85, 175, 'Site')}`;
+    const cob = `${nd(500, 120, 180, 110, { on: false })}${tx(590, 175, 'Cobrança')}`;
+    const direto = s < 2 ? ar(176, 175, 494, 175, s === 0) : '';
+    const falha = s !== 1 ? '' : `<g ${e(1)}>${cross(335, 175)}${pill(480, 250, 200, 44, 'fora do ar', true)}${pill(0, 250, 170, 44, 'espera', true)}</g>`;
+    const meio = `<g ${e(2)}>${nd(235, 120, 210, 110, { on: true })}${tx(340, 175, 'intermediário')}${ar(176, 175, 230, 175, true)}${ar(450, 175, 494, 175, false, true)}</g>`;
+    const lab = [pill(205, 255, 270, 44, 'acoplamento forte', true), '', pill(205, 255, 270, 44, 'acoplamento fraco', true)][s];
+    const nlab = [pill(230, 160, 130, 40, 'forte', true), '', pill(230, 250, 130, 40, 'fraco', true)][s];
+    const nSite = `${nd(110, 0, 180, 80, { on: s === 0 })}${tx(200, 41, 'Site')}`;
+    const nCob = `${nd(110, 320, 180, 80, { on: false })}${tx(200, 361, 'Cobrança')}`;
+    const nDireto = s < 2 ? ar(200, 84, 200, 314, s === 0) : '';
+    const nFalha = s !== 1 ? '' : `<g ${e(1)}>${cross(200, 200)}${pill(250, 20, 130, 40, 'espera', true)}${pill(250, 340, 140, 40, 'fora do ar', true)}</g>`;
+    const nMeio = `<g ${e(2)}>${nd(90, 140, 220, 80, { on: true })}${tx(200, 181, 'intermediário')}${ar(200, 84, 200, 134, true)}${ar(200, 224, 200, 314, false, true)}</g>`;
+    return { html: K.diagram(`${site}${cob}${direto}${falha}${meio}${lab}`, { w: 680, h: 310, narrow: { body: nSite + nCob + nDireto + nFalha + nMeio + nlab, w: 400, h: 410 } }), caption: cap(state, ['Aqui o site chama a cobrança direto. Quando as partes dependem uma da outra assim, o acoplamento é forte.', 'A cobrança saiu do ar e o site travou junto: a falha de uma parte derrubou a outra.', 'Com um intermediário entre elas, o site segue enviando e a cobrança lê quando voltar. Isso é acoplamento fraco.']) };
+  }
+};
+
+// ---------- 3 · SQS x SNS ----------
+const sqssns = {
+  id: 'sqssns', kind: 'diagrama', kicker: 'Bloco 1 · Mensagens', title: 'SQS guarda a mensagem. SNS avisa vários destinos', sources: ['sqs', 'sns'],
+  steps: S(3),
+  render({ state, time }) {
+    const s = state.step, e = (k, d) => R(state, time, k, d);
+    const sq = `${tx(0, 14, 'SQS: guarda até alguém buscar', s === 0 ? 'ta l' : 'tn l')}${nd(0, 40, 130, 70)}${tx(65, 76, 'Site')}${ar(134, 75, 196, 75, s === 0)}${nd(200, 35, 200, 80, { on: s === 0 })}${[0, 1, 2].map(i => `<rect class="pl${s === 0 ? ' on' : ''}" x="${216 + i * 56}" y="55" width="40" height="40" rx="8"/>`).join('')}${ar(516, 75, 408, 75, s === 0)}${tx(462, 50, 'busca', 'tn')}${nd(520, 40, 160, 70)}${tx(600, 76, 'Cobrança')}`;
+    const sn = `<g ${e(1, .1)}>${tx(0, 200, 'SNS: entrega na hora, sem guardar', s === 1 ? 'ta l' : 'tn l')}${nd(0, 240, 130, 70)}${tx(65, 276, 'Site')}${ar(134, 275, 186, 275, s === 1)}${nd(190, 235, 150, 80, { on: s === 1 })}${tx(265, 276, 'SNS')}${ar(344, 268, 466, 242, s === 1)}${ar(344, 276, 466, 292, s === 1)}${ar(344, 284, 466, 342, s === 1)}${pill(470, 222, 200, 40, 'e-mail', s === 1)}${pill(470, 272, 200, 40, 'SMS', s === 1)}${pill(470, 322, 200, 40, 'fila SQS', s >= 1)}</g>`;
+    const fan = s === 2 ? `<g ${e(2, .05)}><rect class="nd dash on" x="462" y="214" width="216" height="156" rx="14"/>${tx(340, 392, 'fan-out: um tópico SNS entrega em várias filas SQS', 'ta')}</g>` : '';
+    const nq = `${tx(0, 14, 'SQS: guarda até alguém buscar', s === 0 ? 'ta l' : 'tn l')}${nd(0, 36, 100, 56)}${tx(50, 65, 'Site', 'tn')}${ar(104, 64, 138, 64, s === 0)}${nd(142, 30, 128, 68, { on: s === 0 })}${[0, 1, 2].map(i => `<rect class="pl${s === 0 ? ' on' : ''}" x="${154 + i * 38}" y="46" width="28" height="36" rx="6"/>`).join('')}${ar(296, 64, 276, 64, s === 0)}${nd(300, 36, 100, 56)}${tx(350, 65, 'Cobrança', 'tn')}${tx(210, 116, 'o consumidor busca', 'tn')}`;
+    const ns = `<g ${e(1, .1)}>${tx(0, 170, 'SNS: entrega na hora, sem guardar', s === 1 ? 'ta l' : 'tn l')}${nd(0, 200, 100, 56)}${tx(50, 229, 'Site', 'tn')}${ar(104, 228, 140, 228, s === 1)}${nd(144, 194, 110, 68, { on: s === 1 })}${tx(199, 229, 'SNS')}${ar(258, 218, 296, 208, s === 1)}${ar(258, 228, 296, 262, s === 1)}${ar(258, 238, 296, 316, s === 1)}${pill(300, 190, 100, 40, 'e-mail', s === 1)}${pill(300, 242, 100, 40, 'SMS', s === 1)}${pill(300, 296, 100, 40, 'fila SQS', s >= 1)}</g>`;
+    const nfan = s === 2 ? `<g ${e(2, .05)}>${tx(200, 372, 'fan-out: SNS entrega', 'ta')}${tx(200, 400, 'em várias filas SQS', 'ta')}</g>` : '';
+    return { html: K.diagram(sq + sn + fan, { w: 680, h: 432, narrow: { body: nq + ns + nfan, w: 400, h: 432 } }), caption: cap(state, ['SQS é a fila: o site envia, a mensagem fica guardada e o consumidor busca quando puder (pull). Gatilho: fila e desacoplar.', 'SNS é pub/sub: publica uma vez e entrega na hora a vários assinantes, como e-mail e SMS (push). Não guarda a mensagem.', 'Juntos formam o fan-out: um tópico SNS entrega para várias filas SQS, e cada fila é processada no seu ritmo.']) };
+  }
+};
+
+// ---------- 4 · EventBridge x Step Functions ----------
+const ebsf = {
+  id: 'ebsf', kind: 'diagrama', kicker: 'Bloco 1 · Eventos e fluxo', title: 'EventBridge reage a um evento. Step Functions orquestra etapas', sources: ['eb', 'sf'],
+  steps: S(3),
+  render({ state, time }) {
+    const s = state.step, e = (k, d) => R(state, time, k, d);
+    const eb = `${tx(0, 14, 'EventBridge: se acontecer X, faça Y', s === 0 ? 'ta l' : 'tn l')}${pill(0, 50, 190, 50, 'EC2 encerrada', s === 0)}${ar(194, 75, 236, 75, s === 0)}${nd(240, 36, 170, 78, { on: s === 0 })}${tx(325, 76, 'regra')}${ar(414, 66, 466, 56, s === 0)}${ar(414, 84, 466, 100, s === 0)}${pill(470, 36, 210, 40, 'função Lambda', s === 0)}${pill(470, 84, 210, 40, 'tópico SNS', s === 0)}`;
+    const names = ['Pagamento', 'Estoque', 'Envio', 'Aviso'];
+    const sf = `<g ${e(1, .1)}>${tx(0, 190, 'Step Functions: etapas em ordem', s === 1 ? 'ta l' : 'tn l')}${names.map((n, i) => `${nd(i * 176, 220, 150, 70, { on: s === 1 })}${tx(i * 176 + 75, 256, n, 'tn')}${i < 3 ? ar(i * 176 + 154, 255, i * 176 + 172, 255, s === 1) : ''}`).join('')}</g>`;
+    const verbs = s === 2 ? `<g ${e(2, .05)}>${tx(340, 336, 'SQS enfileira · SNS avisa', 'ta')}${tx(340, 372, 'EventBridge reage · Step Functions orquestra', 'ta')}</g>` : '';
+    const neb = `${tx(0, 14, 'EventBridge: se acontecer X, faça Y', s === 0 ? 'ta l' : 'tn l')}${pill(0, 40, 160, 44, 'EC2 encerrada', s === 0)}${ar(164, 62, 196, 62, s === 0)}${nd(200, 30, 200, 64, { on: s === 0 })}${tx(300, 63, 'regra')}${ar(300, 98, 300, 118, s === 0)}${pill(20, 122, 175, 38, 'função Lambda', s === 0, 'tn')}${pill(205, 122, 175, 38, 'tópico SNS', s === 0, 'tn')}`;
+    const nsf = `<g ${e(1, .1)}>${tx(0, 200, 'Step Functions: etapas em ordem', s === 1 ? 'ta l' : 'tn l')}${names.map((n, i) => `${nd(0, 228 + i * 56, 400, 44, { on: s === 1 })}${tx(200, 251 + i * 56, `${i + 1} · ${n}`, 'tn')}`).join('')}</g>`;
+    const nverbs = s === 2 ? `<g ${e(2, .05)}>${tx(200, 470, 'SQS enfileira · SNS avisa', 'ta')}${tx(200, 500, 'EventBridge reage', 'ta')}${tx(200, 530, 'Step Functions orquestra', 'ta')}</g>` : '';
+    return { html: K.diagram(eb + sf + verbs, { w: 680, h: 395, narrow: { body: neb + nsf + nverbs, w: 400, h: 565 } }), caption: cap(state, ['EventBridge é o barramento de eventos: uma regra reconhece o evento, como uma instância EC2 encerrada, e o envia aos destinos. Gatilho: reagir a evento.', 'Step Functions executa um fluxo de trabalho: etapas em ordem, com decisões e tratamento de erro. Gatilho: orquestrar, várias etapas.', 'Um verbo para cada serviço guia a prova: enfileirar, avisar, reagir e orquestrar.']) };
+  }
+};
+
+// ---------- 5 · API Gateway ----------
+const apigw = {
+  id: 'apigw', kind: 'explicar', kicker: 'Bloco 1 · APIs', title: 'API Gateway: criar, publicar e proteger APIs', sources: ['apigw'],
+  steps: S(2),
+  render({ state, time }) {
+    const s = state.step, e = (k, d) => R(state, time, k, d);
+    const left = `${nd(10, 110, 150, 100)}${tx(85, 160, 'app da loja')}`;
+    const mid = `${nd(210, 90, 150, 140, { on: s === 0 })}${tx(285, 138, 'API')}${tx(285, 176, 'Gateway', 'tx')}${ar(164, 160, 204, 160, true)}`;
+    const extra = `${pill(110, 290, 190, 44, 'autenticação', s === 0)}${pill(316, 290, 240, 44, 'limite de requisições', s === 0)}`;
+    const right = `<g ${e(1)}>${ar(364, 160, 404, 160, true)}${pill(410, 90, 150, 44, 'Lambda', s === 1)}${pill(410, 144, 150, 44, 'EC2', false)}${pill(410, 198, 150, 44, 'outro serviço', false)}</g>`;
+    return { html: K.split({ say: 'O <span class="sc-term">API Gateway</span> cria, publica e protege APIs.', read: 'O app da Bia chama uma API: um endereço que recebe pedidos HTTP. O API Gateway recebe essa chamada, aplica autenticação e limite de requisições e a encaminha ao back-end, como uma função Lambda. Suporta APIs REST, HTTP e WebSocket.', visual: `<svg viewBox="0 80 570 270" role="img">${left + mid + extra + right}</svg>` }),
+      caption: cap(state, ['Gatilho: criar, publicar e proteger APIs, em geral com funções Lambda por trás.', 'A chamada segue para a função Lambda. Rota e DNS são com o Route 53, e DDoS é com o Shield: API Gateway só gerencia a API.']) };
+  }
+};
+
+// ---------- 6-7 · checagem do bloco 1 ----------
+const q1 = Q({
+  id: 'q-sqs', kicker: 'Checagem · Integração', title: 'O site precisa gravar pedidos para a cobrança ler depois', sources: ['sqs', 'sns'],
+  q: `A Ingressos Sul tem um site e um sistema de cobrança. Nos picos de venda, a cobrança não acompanha o site. A empresa quer ${kw('filas de mensagens totalmente gerenciadas')} para ${kw('desacoplar')} os dois componentes. Qual serviço atende?`, hint: 'Quem guarda a mensagem até alguém buscar?',
+  opts: [['a', 'Amazon SQS'], ['b', 'Amazon SNS'], ['c', 'AWS Step Functions'], ['d', 'Amazon EventBridge']], correct: 'a',
+  fb: {
+    a: `Certo. O SQS guarda as mensagens em uma fila e o consumidor busca no seu ritmo, o que absorve picos e desacopla os componentes. Gatilho: ${kw('fila de mensagens')} e ${kw('desacoplar')}.`,
+    b: `O SNS entrega a mensagem na hora a vários assinantes e não a guarda. É pub/sub, não fila. Gatilho dele: ${kw('notificar')}, e-mail ou SMS.`,
+    c: `O Step Functions orquestra etapas de um fluxo de trabalho. Não guarda mensagens para outro componente ler depois.`,
+    d: `O EventBridge roteia eventos para destinos por regras. Não é uma fila que guarda mensagens para o consumidor buscar.`
+  }
+});
+const q2 = Q({
+  id: 'q-eb', kicker: 'Checagem · Integração', title: 'A empresa quer reagir a eventos por regras', sources: ['eb', 'ebpat'],
+  q: `A Academia Fit quer ${kw('rotear eventos')} de serviços da AWS e de uma aplicação SaaS de CRM para ${kw('destinos diferentes com base em regras')}. Qual serviço atende?`, hint: 'Se acontecer X, faça Y.',
+  opts: [['a', 'Amazon EventBridge'], ['b', 'Amazon SQS'], ['c', 'Amazon SNS'], ['d', 'AWS Step Functions']], correct: 'a',
+  fb: {
+    a: `Certo. O EventBridge é um barramento de eventos: regras filtram o evento e o encaminham ao destino certo. Gatilho: ${kw('rotear eventos')} por ${kw('regras')}.`,
+    b: `O SQS enfileira mensagens para um consumidor buscar. Não aplica regras sobre eventos de serviços AWS e de SaaS.`,
+    c: `O SNS publica mensagens para assinantes de um tópico. Não filtra eventos por regras vindos de serviços AWS e SaaS. É a pegadinha de nome parecido.`,
+    d: `O Step Functions executa etapas em ordem. Orquestrar etapas não é reagir a um evento por regra.`
+  }
+});
+
+// ---------- 8 · pipeline de dados ----------
+const pipe = {
+  id: 'pipe', kind: 'diagrama', kicker: 'Bloco 2 · Análise de dados', title: 'Do clique ao painel: cada serviço tem uma etapa', sources: ['kinesis', 'glue', 'athena', 'quicksight'],
+  steps: S(5, 1.1),
+  render({ state, time }) {
+    const s = state.step, D = ['cliques', 'dados brutos', 'dados limpos', 'resultado SQL', 'painel'], N = [['Kinesis', 'tempo real'], ['S3', 'guarda'], ['Glue', 'prepara'], ['Athena', 'consulta'], ['QuickSight', 'mostra']];
+    const wide = N.map((n, i) => { const x = i * 192, on = s === i, e = K.rise(M.enter(s === i ? time : (s > i ? 1e9 : -1), .05, .5, 10)); return `${nd(x, 10, 170, 130, { on })}${tx(x + 85, 75, n[0])}<g ${e}>${tx(x + 85, 172, n[1], on ? 'ta' : 'tn')}</g>${i < 4 ? ar(x + 174, 75, x + 189, 75, s > i) : ''}${g(e, pill(x + 5, 214, 160, 46, D[i], on))}`; }).join('');
+    const narrow = N.map((n, i) => { const y = i * 82, on = s === i, e = K.rise(M.enter(s === i ? time : (s > i ? 1e9 : -1), .05, .5, 10)); return `${nd(0, y, 400, 56, { on })}${tx(20, y + 29, n[0], 'tx l')}<g ${e}>${tx(380, y + 29, n[1], on ? 'ta r' : 'tn r')}</g>${i < 4 ? ar(200, y + 58, 200, y + 80, s > i) : ''}`; }).join('');
+    return { html: K.diagram(wide, { w: 938, h: 270, narrow: { body: narrow, w: 400, h: 384 } }), caption: cap(state, ['A loja de Bia gera cliques o tempo todo. O Kinesis coleta esse fluxo de dados em tempo real.', 'O S3 guarda os dados, no formato que chegaram.', 'O Glue prepara: faz ETL (extrair, transformar e carregar) e mantém o catálogo dos dados.', 'O Athena consulta os dados direto no S3, com SQL e sem servidor.', 'O QuickSight mostra o resultado em painéis de BI, para a equipe da Bia.']) };
+  }
+};
+
+// ---------- 9 · mock Athena ----------
+const jsonMock = (state, time, lines, title) => {
+  const s = state.step, t = s > 0 ? 1e9 : time;
+  const out = lines.map((l, i) => { const e = M.enter(t, .1 + i * .08, .35, 6); const hl = l[1] === s && s > 0; return `<span class="${hl ? 'hl' : ''}" style="${e.style};display:block;white-space:pre">${esc(l[0]) || ' '}</span>`; }).join('');
+  return `<div class="sc-center"><div class="mock" data-qa-text="json"><div class="mock-bar"><i></i><i></i><i></i><span>${esc(title)}</span><em>simulação</em></div><pre>${out}</pre></div></div>`;
+};
+const athenaMock = {
+  id: 'athenamock', kind: 'mock', kicker: 'Na prática', title: 'Athena: SQL sobre arquivos que estão no S3', sources: ['athena'],
+  steps: S(3, 1.3),
+  render({ state, time }) {
+    const L = [['SELECT status, COUNT(*) AS total', 0], ['FROM pedidos_bia', 1], ["WHERE ano = '2026'", 0], ['GROUP BY status;', 0], ['', 0], ['status'.padEnd(14) + 'total'.padStart(6), 0], ['entregue'.padEnd(14) + '1840'.padStart(6), 2], ['enviado'.padEnd(14) + '312'.padStart(6), 2], ['cancelado'.padEnd(14) + '47'.padStart(6), 2], ['Dados verificados: 2,1 GB', 2]];
+    return { html: jsonMock(state, time, L, 'consulta no Athena'), caption: cap(state, ['A Bia pergunta quantos pedidos há por status. É uma consulta SQL comum, sem criar servidor nem carregar os dados em outro lugar.', 'A tabela pedidos_bia aponta para arquivos no S3. O Athena lê os dados onde estão: gatilho SQL direto no S3.', 'O resultado vem com o volume de dados verificado, e a cobrança é por TB verificado. Valores ilustrativos.']) };
+  }
+};
+
+// ---------- 10 · Athena x Redshift x Glue ----------
+const arg = {
+  id: 'arg', kind: 'diagrama', kicker: 'Bloco 2 · Pegadinha', title: 'Athena, Redshift e Glue: três verbos diferentes', sources: ['athena', 'redshift', 'glue'],
+  steps: S(4, 1.1),
+  render({ state, time }) {
+    const C = [['Athena', 'consulta', 'SQL direto', 'no S3', 'ocasional'], ['Redshift', 'armazena', 'data warehouse', 'análise pesada', 'frequente'], ['Glue', 'prepara', 'ETL e catálogo', 'dos dados', 'ETL']];
+    return { html: cols3(C, state, time), caption: cap(state, ['Athena: consulta ocasional, com SQL direto no S3 e sem servidor. Paga-se por TB verificado.', 'Redshift: data warehouse para análises complexas e frequentes de grandes volumes. Os dados precisam ser carregados nele.', 'Glue: ETL e catálogo de dados. Prepara os dados, não os consulta.', 'Na prova: ocasional e direto no S3 é Athena. Data warehouse é Redshift. ETL é Glue.']) };
+  }
+};
+
+// ---------- 11 · EMR e OpenSearch ----------
+const emros = {
+  id: 'emros', kind: 'explicar', kicker: 'Bloco 2 · Mais dois', title: 'EMR processa big data. OpenSearch busca e analisa logs', sources: ['emr', 'opensearch'],
+  steps: S(2),
+  render({ state, time }) {
+    const s = state.step, e = (k, d) => R(state, time, k, d);
+    const a = `${nd(10, 20, 530, 140, { on: s === 0 })}${tx(150, 62, 'EMR')}${tx(150, 102, 'clusters gerenciados', 'tn')}${pill(300, 40, 120, 48, 'Spark', s === 0)}${pill(430, 40, 100, 48, 'Hadoop', s === 0)}${tx(380, 126, 'big data em escala', 'tn')}`;
+    const b = `<g ${e(1)}>${nd(10, 200, 530, 140, { on: s === 1 })}${tx(150, 242, 'OpenSearch')}${tx(150, 282, 'Service', 'tn')}${pill(300, 220, 100, 48, 'busca', s === 1)}${pill(410, 220, 120, 48, 'logs', s === 1)}${tx(380, 306, 'texto e análise', 'tn')}</g>`;
+    return { html: K.split({ say: 'O <span class="sc-term">EMR</span> processa big data. O <span class="sc-term">OpenSearch</span> busca texto e analisa logs.', read: 'O EMR cria clusters gerenciados para frameworks como Apache Spark e Hadoop, quando o volume pede processamento em escala. O Amazon OpenSearch Service faz busca de texto e análise de logs. O Redshift, que já apareceu, é o data warehouse: só um lembrete aqui.', visual: sv(550, 360, a + b) }),
+      caption: cap(state, ['EMR: gatilho Spark e Hadoop. Frameworks de big data em cluster gerenciado.', 'OpenSearch Service: gatilho busca de texto e análise de logs.']) };
+  }
+};
+
+// ---------- 12 · checagem do bloco 2 ----------
+const q3 = Q({
+  id: 'q-athena', kicker: 'Checagem · Análise de dados', title: 'Consultar arquivos no S3 sem gerenciar servidores', sources: ['athena', 'redshift'],
+  q: `A Editora Norte tem 5 TB de arquivos CSV no S3 e quer fazer consultas ${kw('ocasionais')} com ${kw('SQL padrão')}, sem gerenciar servidores e da forma mais econômica. Qual serviço atende?`, hint: 'Ocasional, direto no S3.',
+  opts: [['a', 'Amazon Athena'], ['b', 'Amazon Redshift'], ['c', 'Amazon Kinesis'], ['d', 'Amazon RDS']], correct: 'a',
+  fb: {
+    a: `Certo. O Athena executa SQL direto nos dados do S3, sem servidor, e cobra por TB verificado. Gatilho: ${kw('consulta ocasional')} e ${kw('SQL direto no S3')}.`,
+    b: `O Redshift é um data warehouse para análises frequentes e pesadas, e exige carregar os dados. Para consulta ocasional no S3 é a pegadinha: o gatilho ${kw('data warehouse')} não está no enunciado.`,
+    c: `O Kinesis coleta fluxos de dados em tempo real. Não consulta arquivos que já estão no S3.`,
+    d: `O RDS é banco relacional para transações. Não consulta direto no S3: os dados teriam de ser carregados nele, e há servidor de banco para gerenciar.`
+  }
+});
+
+// ---------- 13 · Rekognition x Textract ----------
+const rektex = {
+  id: 'rektex', kind: 'diagrama', kicker: 'Bloco 3 · IA pelo verbo', title: 'Ver uma cena ou ler um documento', sources: ['rek', 'textract'],
+  steps: S(3),
+  render({ state, time }) {
+    const s = state.step, e = (k, d) => R(state, time, k, d);
+    const row = (y, a, b, c, on) => `${pill(0, y, 190, 56, a, on)}${ar(196, y + 28, 224, y + 28, on)}${nd(228, y - 6, 196, 68, { on })}${tx(326, y + 29, b)}${ar(430, y + 28, 456, y + 28, on)}${pill(460, y, 220, 56, c, on)}`;
+    const body = `${row(30, 'foto ou vídeo', 'Rekognition', 'objetos e rostos', s === 0 || s === 2)}${g(e(1, .05), row(140, 'nota fiscal', 'Textract', 'campos e tabelas', s === 1 || s === 2))}${s === 2 ? g(e(2, .05), tx(340, 250, 'cena é Rekognition. Documento é Textract.', 'ta')) : ''}`;
+    const nrow = (y, a, b, c, on) => `${nd(0, y, 230, 56, { on })}${tx(115, y + 29, b, 'tx')}${tx(0, y + 82, `${a} → ${c}`, on ? 'ta l' : 'tn l')}`;
+    const nbody = `${nrow(10, 'foto ou vídeo', 'Rekognition', 'objetos e rostos', s === 0 || s === 2)}${g(e(1, .05), nrow(140, 'nota fiscal', 'Textract', 'campos e tabelas', s === 1 || s === 2))}${s === 2 ? g(e(2, .05), `${tx(200, 270, 'cena é Rekognition.', 'ta')}${tx(200, 302, 'Documento é Textract.', 'ta')}`) : ''}`;
+    return { html: K.diagram(body, { w: 680, h: 280, narrow: { body: nbody, w: 400, h: 320 } }), caption: cap(state, ['Rekognition analisa imagens e vídeos: identifica objetos, cenas, rostos e texto em fotos. Verbo: ver.', 'Textract extrai texto, formulários e tabelas de documentos digitalizados. Verbo: ler o documento.', 'A pegadinha: as duas recebem uma imagem. Se a saída é a cena, é Rekognition. Se são campos de um documento, é Textract.']) };
+  }
+};
+
+// ---------- 14 · voz e texto ----------
+const voz = {
+  id: 'voz', kind: 'diagrama', kicker: 'Bloco 3 · IA pelo verbo', title: 'Entrada e saída decidem: voz, texto e conversa', sources: ['polly', 'transcribe', 'translate', 'comprehend', 'lex'],
+  steps: S(4, 1.1),
+  render({ state, time }) {
+    const s = state.step, R5 = [['texto', 'Polly', 'fala'], ['fala', 'Transcribe', 'texto'], ['texto', 'Translate', 'outro idioma'], ['texto', 'Comprehend', 'sentimento'], ['fala ou texto', 'Lex', 'resposta']];
+    const act = i => s === 3 || (s === 0 && i < 2) || (s === 1 && (i === 2 || i === 3)) || (s === 2 && i === 4);
+    const wide = R5.map((r, i) => { const y = 6 + i * 66, on = act(i); return `${pill(0, y, 190, 50, r[0], on)}${ar(196, y + 25, 226, y + 25, on)}${nd(230, y - 4, 200, 58, { on })}${tx(330, y + 26, r[1])}${ar(436, y + 25, 466, y + 25, on)}${pill(470, y, 210, 50, r[2], on)}`; }).join('');
+    const narrow = R5.map((r, i) => { const y = i * 102, on = act(i); return `${nd(0, y, 230, 56, { on })}${tx(115, y + 29, r[1])}${tx(0, y + 80, `${r[0]} → ${r[2]}`, on ? 'ta l' : 'tn l')}`; }).join('');
+    return { html: K.diagram(wide, { w: 680, h: 334, narrow: { body: narrow, w: 400, h: 500 } }), caption: cap(state, ['Polly converte texto em fala. Transcribe converte fala em texto. A pegadinha é só a direção.', 'Translate traduz texto para outro idioma. Comprehend entende o texto: sentimento, entidades e tópicos.', 'Lex cria chatbots e assistentes virtuais por voz ou texto. Chatbot é Lex, não Comprehend.', 'Procure o verbo: falar, transcrever, traduzir, entender o texto, conversar.']) };
+  }
+};
+
+// ---------- 15-16 · checagem do bloco 3 ----------
+const q4 = Q({
+  id: 'q-transcribe', kicker: 'Checagem · IA pelo verbo', title: 'Gravações de ligações viram texto', sources: ['transcribe'],
+  q: `A Rede Mar grava as ligações do suporte e quer ${kw('transformar as gravações de chamadas em texto')} para análise. Qual serviço atende?`, hint: 'Qual é a direção: fala para texto ou texto para fala?',
+  opts: [['a', 'Amazon Transcribe'], ['b', 'Amazon Polly'], ['c', 'Amazon Comprehend'], ['d', 'Amazon Translate']], correct: 'a',
+  fb: {
+    a: `Certo. O Transcribe converte fala em texto. Gatilho: ${kw('gravações em texto')}, ${kw('fala em texto')}.`,
+    b: `O Polly faz o inverso: converte texto em fala, não fala em texto. A direção é a pegadinha.`,
+    c: `O Comprehend analisa texto que já existe, como sentimento e entidades. Não converte áudio em texto, mas poderia ser o passo seguinte.`,
+    d: `O Translate traduz texto de um idioma para outro. Não transcreve áudio.`
+  }
+});
+const q5 = Q({
+  id: 'q-textract', kicker: 'Checagem · IA pelo verbo', title: 'Notas fiscais escaneadas viram dados', sources: ['textract', 'rek'],
+  q: `A Contabilidade Rio recebe notas fiscais escaneadas e precisa ${kw('extrair automaticamente texto, campos e tabelas')} desses ${kw('documentos digitalizados')}. Qual serviço deve usar?`, hint: 'A saída é a cena ou são os campos do documento?',
+  opts: [['a', 'Amazon Textract'], ['b', 'Amazon Rekognition'], ['c', 'Amazon Comprehend'], ['d', 'Amazon Translate']], correct: 'a',
+  fb: {
+    a: `Certo. O Textract extrai texto, formulários e tabelas de documentos digitalizados. Gatilho: ${kw('documentos digitalizados')} e ${kw('formulários e tabelas')}.`,
+    b: `O Rekognition analisa imagens e vídeos: objetos, cenas e rostos. Não estrutura campos e tabelas de um documento. É a pegadinha clássica.`,
+    c: `O Comprehend interpreta texto que já está em formato de texto, como o sentimento. Não lê o documento escaneado.`,
+    d: `O Translate traduz texto entre idiomas. Não extrai campos de documentos.`
+  }
+});
+
+// ---------- 17 · Kendra, SageMaker, Bedrock e Amazon Q ----------
+const outros = {
+  id: 'outros', kind: 'explicar', kicker: 'Bloco 3 · IA pelo verbo', title: 'Buscar, treinar e gerar: Kendra, SageMaker, Bedrock e Q', sources: ['kendra', 'kendraav', 'sagemaker', 'bedrock', 'q'],
+  steps: S(3),
+  render({ state, time }) {
+    const s = state.step, e = (k, d) => R(state, time, k, d);
+    const card = (y, n, t, on) => `${nd(10, y, 540, 96, { on })}${tx(30, y + 48, n, 'tx l')}${pill(250, y + 24, 285, 48, t, on)}`;
+    const body = `${card(10, 'Kendra', 'busca em documentos', s === 0)}${g(e(1), card(130, 'SageMaker', 'seu modelo próprio', s === 1))}${g(e(2), card(250, 'Bedrock e Q', 'IA generativa', s === 2))}`;
+    return { html: K.split({ say: 'Quando o verbo é <span class="sc-term">buscar</span>, <span class="sc-term">treinar</span> ou <span class="sc-term">gerar</span>, o serviço muda.', read: 'Kendra busca respostas em linguagem natural nos documentos da empresa. SageMaker serve a quem cria, treina e implanta um modelo personalizado. Bedrock dá acesso por API a modelos de fundação, e o Amazon Q é um assistente generativo pronto. Tarefa comum, como imagem ou voz, nunca é SageMaker.', visual: sv(560, 360, body) }),
+      caption: cap(state, ['Kendra: busca inteligente em documentos corporativos. Gatilho: perguntas em linguagem natural.', 'SageMaker: preparar, criar, treinar e implantar modelos de ML. Gatilho: cientistas de dados e modelo personalizado.', 'Bedrock e Amazon Q: IA generativa, que cria texto, imagem ou código. Bedrock consome modelos de fundação prontos. SageMaker constrói o seu.']) };
+  }
+};
+
+// ---------- 18 · CI/CD ----------
+const cicd = {
+  id: 'cicd', kind: 'diagrama', kicker: 'Bloco 4 · Desenvolvimento', title: 'CodePipeline liga as etapas. CodeDeploy só implanta', sources: ['cc', 'ccblog', 'cb', 'cd', 'cp', 'xray'],
+  steps: S(4, 1.1),
+  render({ state, time }) {
+    const s = state.step, e = (k, d) => R(state, time, k, d);
+    const N = [['CodeCommit', 'guarda o código'], ['CodeBuild', 'compila e testa'], ['CodeDeploy', 'implanta']];
+    const on = i => (s === 0 && i < 2) || (s === 1 && i === 2) || s === 2;
+    const wide = N.map((n, i) => { const x = i * 232; return `${nd(x, 80, 200, 90, { on: on(i) })}${tx(x + 100, 115, n[0])}${tx(x + 100, 150, n[1], on(i) ? 'ta' : 'tn')}${i < 2 ? ar(x + 204, 125, x + 228, 125, s >= i + (i === 0 ? 0 : 1) && s < 3) : ''}`; }).join('')
+      + g(e(2, .05), `<rect class="pl on" x="0" y="10" width="664" height="48" rx="12"/>${tx(332, 35, 'CodePipeline: orquestra a esteira inteira', 'ta')}`)
+      + g(e(3, .05), `${nd(0, 220, 664, 80, { on: true })}${tx(332, 247, 'X-Ray', 'tx')}${tx(332, 280, 'rastreia requisições da aplicação já no ar', 'ta')}`);
+    const nrows = N.map((n, i) => `${nd(0, 70 + i * 94, 400, 80, { on: on(i) })}${tx(20, 98 + i * 94, n[0], 'tx l')}${tx(20, 134 + i * 94, n[1], on(i) ? 'ta l' : 'tn l')}`).join('')
+      + g(e(2, .05), `<rect class="pl on" x="0" y="0" width="400" height="48" rx="12"/>${tx(200, 25, 'CodePipeline orquestra tudo', 'ta')}`)
+      + g(e(3, .05), `${nd(0, 366, 400, 90, { on: true })}${tx(20, 396, 'X-Ray', 'tx l')}${tx(20, 432, 'rastreia a aplicação no ar', 'ta l')}`);
+    return { html: K.diagram(wide, { w: 664, h: 320, narrow: { body: nrows, w: 400, h: 460 } }), caption: cap(state, ['CodeCommit guarda o código em repositórios Git. CodeBuild compila o código e executa os testes.', 'CodeDeploy implanta a aplicação em EC2, funções Lambda e contêineres ECS.', 'CodePipeline orquestra as etapas, da origem à implantação: é a esteira de CI/CD. É o gatilho do fluxo completo.', 'X-Ray não faz parte da esteira: rastreia as requisições entre componentes da aplicação para achar gargalos.']) };
+  }
+};
+const q6 = Q({
+  id: 'q-pipeline', kicker: 'Checagem · Desenvolvimento', title: 'Automatizar o fluxo completo, do código ao ar', sources: ['cp', 'cd', 'cb'],
+  q: `A Clínica Sol quer automatizar as etapas de ${kw('compilação, teste e implantação')} do código em ${kw('um fluxo contínuo')} (CI/CD). Qual serviço ${kw('orquestra o fluxo completo')}?`, hint: 'Uma etapa ou a esteira inteira?',
+  opts: [['a', 'AWS CodePipeline'], ['b', 'AWS CodeDeploy'], ['c', 'AWS CodeBuild'], ['d', 'AWS X-Ray']], correct: 'a',
+  fb: {
+    a: `Certo. O CodePipeline orquestra as etapas de entrega contínua, da origem à implantação. Gatilho: ${kw('fluxo completo')} e ${kw('CI/CD')}.`,
+    b: `O CodeDeploy só implanta, em EC2, Lambda e ECS. É uma etapa da esteira, não a esteira. Gatilho dele: ${kw('implantar')}.`,
+    c: `O CodeBuild apenas compila e testa o código. Não orquestra as etapas. Gatilho dele: ${kw('compilar e testar')}.`,
+    d: `O X-Ray rastreia requisições na aplicação em funcionamento. Não é uma etapa de entrega de código.`
+  }
+});
+
+// ---------- 20 · gestão ----------
+const gestao = {
+  id: 'gestao', kind: 'diagrama', kicker: 'Bloco 4 · Gestão', title: 'Systems Manager, Service Catalog e Compute Optimizer', sources: ['ssm', 'sc', 'co'],
+  steps: S(4, 1.1),
+  render({ state, time }) {
+    const C = [['Systems Manager', 'opera instâncias em escala', 'patches e acesso sem SSH'], ['Service Catalog', 'produtos aprovados pela TI', 'usuários só implantam esses'], ['Compute Optimizer', 'analisa métricas de uso', 'recomenda o tamanho ideal']];
+    return { html: rowsN(C, state, time), caption: cap(state, ['Systems Manager: administra instâncias EC2 e servidores locais. O Patch Manager aplica patches e o Session Manager dá acesso sem abrir a porta SSH.', 'Service Catalog: a TI publica produtos aprovados, e os usuários implantam só eles. Gatilho: governar e padronizar.', 'Compute Optimizer: lê as métricas de uso e recomenda o tamanho ideal de EC2, EBS e Lambda. Só recomenda: gatilho redimensionamento.', 'Na prova: patch e acesso é Systems Manager. Produtos aprovados é Service Catalog. Tamanho ideal é Compute Optimizer.']) };
+  }
+};
+
+// ---------- 21 · usuário final ----------
+const final = {
+  id: 'final', kind: 'diagrama', kicker: 'Bloco 5 · Usuário final', title: 'WorkSpaces, AppStream 2.0, Connect e SES', sources: ['ws', 'as', 'connect', 'ses'],
+  steps: S(5, 1.1),
+  render({ state, time }) {
+    const C = [['WorkSpaces', 'desktop virtual completo', 'Windows ou Linux'], ['AppStream 2.0', 'um aplicativo por streaming', 'no navegador do usuário'], ['Connect', 'central de atendimento', 'chamadas e chat'], ['SES', 'envia e-mails em escala', 'transacionais e marketing']];
+    return { html: rowsN(C, state, time), caption: cap(state, ['WorkSpaces: desktop como serviço. Gatilho: desktops virtuais completos para funcionários remotos.', 'AppStream 2.0: transmite um aplicativo, não o desktop. Gatilho: app exigente em laptop leve. A AWS hoje chama de WorkSpaces Applications.', 'Amazon Connect: central de atendimento na nuvem, com chamadas e chat.', 'SES: envia e-mails em grande volume. Para avisar vários destinos, o serviço é o SNS.', 'Desktop inteiro é WorkSpaces. Um app é AppStream. Atendimento é Connect. E-mail é SES.']) };
+  }
+};
+const q7 = Q({
+  id: 'q-appstream', kicker: 'Checagem · Usuário final', title: 'Aplicativo pesado em laptops leves', sources: ['as', 'ws'],
+  q: `A Escola Vale tem um software de modelagem com ${kw('requisitos pesados de hardware')}. Os alunos usam ${kw('laptops leves e baratos')}. A escola quer disponibilizar o aplicativo sem investir em máquinas potentes. Qual serviço atende?`, hint: 'Desktop inteiro ou um aplicativo?',
+  opts: [['a', 'Amazon AppStream 2.0'], ['b', 'Amazon WorkSpaces'], ['c', 'Amazon Connect'], ['d', 'Amazon SES']], correct: 'a',
+  fb: {
+    a: `Certo. O AppStream 2.0 transmite um aplicativo que roda na AWS para o navegador do aluno. Gatilho: ${kw('aplicativo exigente')} em ${kw('laptops leves')}.`,
+    b: `O WorkSpaces entrega um desktop virtual completo. Aqui o enunciado fala de um aplicativo, não de uma máquina inteira: é a pegadinha desktop x aplicativo.`,
+    c: `O Connect é uma central de atendimento com chamadas e chat. Não distribui aplicativos.`,
+    d: `O SES envia e-mails em escala. Não transmite aplicativos.`
+  }
+});
+
+// ---------- 23 · cola ----------
+const cola = {
+  id: 'cola', kind: 'explicar', kicker: 'Revisão de véspera', title: 'Cola: as pegadinhas do tema lado a lado', sources: ['sqs', 'sns', 'eb', 'athena', 'redshift', 'glue', 'polly', 'transcribe', 'lex', 'comprehend', 'rek', 'textract', 'cp', 'cd'],
+  steps: S(5, 1),
+  render({ state, time }) {
+    const B = [
+      ['Mensagens', [['SQS', 'fila: guarda, o consumidor busca'], ['SNS', 'avisa vários: e-mail, SMS'], ['EventBridge', 'reage a evento, por regra']], false],
+      ['Dados', [['Athena', 'SQL direto no S3, ocasional'], ['Redshift', 'data warehouse, frequente'], ['Glue', 'ETL e catálogo']], false],
+      ['Voz e texto', [['Polly', 'texto em fala'], ['Transcribe', 'fala em texto'], ['Lex', 'chatbot'], ['Comprehend', 'sentimento no texto']], false],
+      ['Imagem e documento', [['Rekognition', 'objetos e rostos em imagem e vídeo'], ['Textract', 'campos e tabelas de documentos']], true],
+      ['Esteira', [['CodePipeline', 'orquestra o fluxo completo'], ['CodeDeploy', 'só implanta, em EC2, Lambda e ECS'], ['CodeBuild', 'compila e testa']], true]
+    ];
+    const html = B.map((b, i) => { const gp = M.enter(lt(state, time, i), .05, .45, 8); return `<div class="cb ${b[2] ? 'w' : ''} ${state.step === i ? 'on' : ''}" style="opacity:${(.3 + .7 * gp.p).toFixed(3)}"><h4>${b[0]}</h4><div class="r">${b[1].map(r => `<b>${r[0]}</b><span>${r[1]}</span>`).join('')}</div></div>`; }).join('');
+    return { html: `<div class="cola" data-qa-text="cola">${html}</div>`, caption: cap(state, ['Fila que guarda é SQS. Avisar vários destinos é SNS. Reagir a um evento por regra é EventBridge.', 'SQL direto no S3, ocasional, é Athena. Data warehouse é Redshift. ETL é Glue.', 'Texto em fala é Polly. Fala em texto é Transcribe. Chatbot é Lex. Sentimento é Comprehend.', 'Cena em imagem ou vídeo é Rekognition. Campos de um documento é Textract.', 'Fluxo completo é CodePipeline. Só implantar é CodeDeploy. Compilar e testar é CodeBuild.']) };
+  }
+};
+
+// ---------- 24-26 · recuperação ----------
+const r1 = Q({
+  id: 'r-sns', kicker: 'Recuperação 1 de 3', title: 'O que ficou: notificação', sources: ['sns', 'ses'],
+  q: `Uma empresa quer ${kw('notificar vários assinantes por e-mail e SMS')} quando um evento ocorre, a partir de um aplicativo distribuído. Qual serviço atende?`, hint: 'Publicar uma vez, entregar a todos.',
+  opts: [['a', 'Amazon SNS'], ['b', 'Amazon SES'], ['c', 'Amazon SQS'], ['d', 'Amazon EventBridge']], correct: 'a',
+  fb: {
+    a: `Certo. O SNS é pub/sub: publica uma vez e entrega na hora a vários assinantes, por e-mail, SMS e outros. Gatilho: ${kw('notificar vários assinantes')}.`,
+    b: `O SES envia e-mail em grande volume, transacional ou de marketing. Não faz pub/sub nem SMS para assinantes de um tópico.`,
+    c: `O SQS guarda mensagens para um consumidor buscar. Não entrega a mensagem a vários assinantes por e-mail e SMS.`,
+    d: `O EventBridge roteia eventos por regras para destinos. Notificar assinantes por e-mail e SMS não é com ele: é do SNS.`
+  }
+});
+const r2 = Q({
+  id: 'r-sagemaker', kicker: 'Recuperação 2 de 3', title: 'O que ficou: machine learning', sources: ['sagemaker'],
+  q: `Cientistas de dados da empresa precisam ${kw('criar, treinar e implantar modelos de machine learning personalizados')} em um ambiente totalmente gerenciado. Qual serviço atende?`, hint: 'Modelo próprio ou tarefa pronta?',
+  opts: [['a', 'Amazon SageMaker'], ['b', 'Amazon Comprehend'], ['c', 'Amazon Rekognition'], ['d', 'Amazon Polly']], correct: 'a',
+  fb: {
+    a: `Certo. O SageMaker cobre o ciclo de ML: preparar, criar, treinar e implantar o modelo do cliente. Gatilho: ${kw('modelo personalizado')} e ${kw('cientistas de dados')}.`,
+    b: `O Comprehend é um serviço pronto para analisar texto. O cliente não treina o modelo dele.`,
+    c: `O Rekognition é pronto para analisar imagens e vídeos. Não é onde o cliente cria e treina o próprio modelo.`,
+    d: `O Polly é pronto para converter texto em fala. Tarefa comum de IA pede serviço pronto, não SageMaker.`
+  }
+});
+const r3 = Q({
+  id: 'r-co', kicker: 'Recuperação 3 de 3', title: 'O que ficou: tamanho ideal', sources: ['co', 'ssm'],
+  q: `Uma empresa quer um serviço que ${kw('analise métricas de utilização')} e ${kw('recomende tamanhos ideais')} para instâncias EC2, volumes EBS e funções Lambda. Qual serviço atende?`, hint: 'Ele só recomenda.',
+  opts: [['a', 'AWS Compute Optimizer'], ['b', 'AWS Systems Manager'], ['c', 'AWS Service Catalog'], ['d', 'AWS Budgets']], correct: 'a',
+  fb: {
+    a: `Certo. O Compute Optimizer usa métricas de uso para recomendar o tamanho ideal dos recursos (rightsizing). Gatilho: ${kw('tamanho ideal')} e ${kw('métricas de utilização')}.`,
+    b: `O Systems Manager opera instâncias: patch, acesso e comandos. Não recomenda tamanhos.`,
+    c: `O Service Catalog publica produtos aprovados para os usuários implantarem. Não analisa uso.`,
+    d: `O Budgets alerta sobre limites de custo e de uso. Não recomenda o tamanho dos recursos.`
+  }
+});
+
+// ---------- 27 · resumo ----------
+const resumo = {
+  id: 'resumo', kind: 'resumo', kicker: 'Resumo', title: 'A loja da Bia, serviço por serviço', sources: ['escopo'],
+  steps: [{ id: 'cards', label: '', duration: 1.2 }],
+  render({ time }) {
+    return { html: K.cards([
+      { icon: '1', text: 'Integração: SQS enfileira, SNS avisa, EventBridge reage e Step Functions orquestra.', sub: 'Uma parte cai, as outras seguem.' },
+      { icon: '2', text: 'Dados: Kinesis coleta, Glue prepara, Athena consulta, QuickSight mostra.', sub: 'Redshift é o warehouse, EMR é Spark e Hadoop.' },
+      { icon: '3', text: 'IA pelo verbo: ver, ouvir, falar, ler, entender, conversar, treinar.', sub: 'Entrada e saída resolvem.' },
+      { icon: '4', text: 'Esteira e gestão: CodePipeline orquestra, Systems Manager opera, Compute Optimizer recomenda.', sub: 'WorkSpaces, AppStream, Connect e SES para o usuário.' }], time), caption: 'Quando a loja da Bia cresce, o enunciado traz o verbo. Agora você sabe lê-lo.' };
+  }
+};
+
+const sources = [
+  { id: 'escopo', title: 'Guia do exame AWS Certified Cloud Practitioner (CLF-C02)', url: 'https://docs.aws.amazon.com/aws-certification/latest/examguides/cloud-practitioner-02.html', note: 'Domínio 3: tecnologia e serviços; a lista de serviços no escopo inclui CodeBuild, CodePipeline, X-Ray e Amazon Q' },
+  { id: 'sqs', title: 'O que é o Amazon SQS', url: 'https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html', note: 'Fila gerenciada; produtores e consumidores desacoplados; consumidor busca (pull)' },
+  { id: 'sns', title: 'O que é o Amazon SNS', url: 'https://docs.aws.amazon.com/sns/latest/dg/welcome.html', note: 'Pub/sub; entrega a assinantes (e-mail, SMS, Lambda, SQS); fan-out' },
+  { id: 'eb', title: 'O que é o Amazon EventBridge', url: 'https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html', note: 'Barramento de eventos; regras encaminham eventos de serviços AWS, aplicações e SaaS a destinos' },
+  { id: 'ebpat', title: 'Padrões de eventos do EventBridge', url: 'https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html', note: 'Exemplo de evento: instância EC2 encerrada' },
+  { id: 'sf', title: 'O que é o AWS Step Functions', url: 'https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html', note: 'Fluxos de trabalho com etapas, decisões e tratamento de erro' },
+  { id: 'apigw', title: 'O que é o Amazon API Gateway', url: 'https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html', note: 'Criar, publicar e proteger APIs REST, HTTP e WebSocket; integra com Lambda' },
+  { id: 'kinesis', title: 'O que é o Amazon Kinesis Data Streams', url: 'https://docs.aws.amazon.com/streams/latest/dev/introduction.html', note: 'Coleta e processamento de fluxos de dados em tempo real' },
+  { id: 'glue', title: 'O que é o AWS Glue', url: 'https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html', note: 'ETL e Data Catalog; serverless' },
+  { id: 'athena', title: 'O que é o Amazon Athena', url: 'https://docs.aws.amazon.com/athena/latest/ug/what-is.html', note: 'SQL direto no S3, serverless; cobrança por dados verificados. Valores do mock são ilustrativos' },
+  { id: 'redshift', title: 'O que é o Amazon Redshift', url: 'https://docs.aws.amazon.com/redshift/latest/mgmt/welcome.html', note: 'Data warehouse gerenciado; só como lembrete nesta aula' },
+  { id: 'emr', title: 'O que é o Amazon EMR', url: 'https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-what-is-emr.html', note: 'Clusters gerenciados para Apache Spark, Hadoop e outros' },
+  { id: 'quicksight', title: 'O que é o Amazon Quick Suite (antes Amazon QuickSight)', url: 'https://docs.aws.amazon.com/quicksuite/latest/userguide/what-is.html', note: 'Divergência: em out/2025 o QuickSight passou a fazer parte do Quick Suite, com o BI mantido como Quick Sight; a prova clássica usa QuickSight. Renomeações posteriores não foram confirmadas na documentação oficial' },
+  { id: 'opensearch', title: 'O que é o Amazon OpenSearch Service', url: 'https://docs.aws.amazon.com/opensearch-service/latest/developerguide/what-is.html', note: 'Busca e análise de logs' },
+  { id: 'rek', title: 'O que é o Amazon Rekognition', url: 'https://docs.aws.amazon.com/rekognition/latest/dg/what-is.html', note: 'Análise de imagens e vídeos' },
+  { id: 'polly', title: 'O que é o Amazon Polly', url: 'https://docs.aws.amazon.com/polly/latest/dg/what-is.html', note: 'Texto em fala' },
+  { id: 'transcribe', title: 'O que é o Amazon Transcribe', url: 'https://docs.aws.amazon.com/transcribe/latest/dg/what-is.html', note: 'Fala em texto' },
+  { id: 'translate', title: 'O que é o Amazon Translate', url: 'https://docs.aws.amazon.com/translate/latest/dg/what-is.html', note: 'Tradução de texto' },
+  { id: 'comprehend', title: 'O que é o Amazon Comprehend', url: 'https://docs.aws.amazon.com/comprehend/latest/dg/what-is.html', note: 'Análise de texto: sentimento, entidades, tópicos' },
+  { id: 'lex', title: 'O que é o Amazon Lex', url: 'https://docs.aws.amazon.com/lexv2/latest/dg/what-is.html', note: 'Chatbots por voz e texto' },
+  { id: 'textract', title: 'O que é o Amazon Textract', url: 'https://docs.aws.amazon.com/textract/latest/dg/what-is.html', note: 'Extração de texto, formulários e tabelas de documentos' },
+  { id: 'kendra', title: 'O que é o Amazon Kendra', url: 'https://docs.aws.amazon.com/kendra/latest/dg/what-is-kendra.html', note: 'Busca inteligente corporativa em linguagem natural' },
+  { id: 'kendraav', title: 'Mudança de disponibilidade do Amazon Kendra', url: 'https://docs.aws.amazon.com/kendra/latest/dg/kendra-availability-change.html', note: 'Divergência: o Kendra deixou de aceitar novos clientes em 30/07/2026 (clientes atuais seguem com suporte); a prova clássica ainda o cobra como busca inteligente' },
+  { id: 'sagemaker', title: 'O que é o Amazon SageMaker AI', url: 'https://docs.aws.amazon.com/sagemaker/latest/dg/whatis.html', note: 'Divergência de nome: hoje Amazon SageMaker AI; a prova usa SageMaker. Criar, treinar e implantar modelos' },
+  { id: 'bedrock', title: 'O que é o Amazon Bedrock', url: 'https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html', note: 'Acesso por API a modelos de fundação para IA generativa' },
+  { id: 'q', title: 'O que é o Amazon Q Developer', url: 'https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/what-is.html', note: 'Assistente generativo. Divergência: o Q Business está fechado a novos clientes, e o suporte aos plugins de IDE do Q Developer tem prazo de término' },
+  { id: 'cc', title: 'O que é o AWS CodeCommit', url: 'https://docs.aws.amazon.com/codecommit/latest/userguide/welcome.html', note: 'Repositórios Git gerenciados' },
+  { id: 'ccblog', title: 'AWS CodeCommit retorna à disponibilidade geral', url: 'https://aws.amazon.com/blogs/devops/aws-codecommit-returns-to-general-availability', note: 'Divergência: fechado a novos clientes em jul/2024, voltou à disponibilidade geral em nov/2025' },
+  { id: 'cb', title: 'O que é o AWS CodeBuild', url: 'https://docs.aws.amazon.com/codebuild/latest/userguide/welcome.html', note: 'Compila o código-fonte e executa testes' },
+  { id: 'cd', title: 'O que é o AWS CodeDeploy', url: 'https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html', note: 'Implanta em EC2, servidores locais, Lambda e ECS' },
+  { id: 'cp', title: 'O que é o AWS CodePipeline', url: 'https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html', note: 'Orquestra as etapas de entrega contínua' },
+  { id: 'xray', title: 'O que é o AWS X-Ray', url: 'https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html', note: 'Rastreia requisições e gera o mapa de serviços' },
+  { id: 'ssm', title: 'O que é o AWS Systems Manager', url: 'https://docs.aws.amazon.com/systems-manager/latest/userguide/what-is-systems-manager.html', note: 'Patch Manager, Session Manager, Run Command e Parameter Store' },
+  { id: 'sc', title: 'O que é o AWS Service Catalog', url: 'https://docs.aws.amazon.com/servicecatalog/latest/adminguide/introduction.html', note: 'Catálogo de produtos aprovados para implantação' },
+  { id: 'co', title: 'O que é o AWS Compute Optimizer', url: 'https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html', note: 'Recomenda tamanhos ideais com base em métricas de uso' },
+  { id: 'ws', title: 'O que é o Amazon WorkSpaces', url: 'https://docs.aws.amazon.com/workspaces/latest/adminguide/amazon-workspaces.html', note: 'Desktops virtuais, Windows ou Linux' },
+  { id: 'as', title: 'O que é o Amazon AppStream 2.0', url: 'https://docs.aws.amazon.com/appstream2/latest/developerguide/what-is-appstream.html', note: 'Divergência de nome: hoje Amazon WorkSpaces Applications; a prova usa AppStream 2.0. Streaming de aplicativos' },
+  { id: 'connect', title: 'O que é o Amazon Connect', url: 'https://docs.aws.amazon.com/connect/latest/adminguide/what-is-amazon-connect.html', note: 'Central de contato na nuvem' },
+  { id: 'ses', title: 'O que é o Amazon SES', url: 'https://docs.aws.amazon.com/ses/latest/dg/Welcome.html', note: 'Envio de e-mails em escala' }
+];
+window.lesson = LessonPlayer.create({ root: '#lesson', title: 'Integração, análise, IA e gestão · CLF-C02', lang: 'pt-BR', sources,
+  slides: [abertura, acopl, sqssns, ebsf, apigw, q1, q2, pipe, athenaMock, arg, emros, q3, rektex, voz, q4, q5, outros, cicd, q6, gestao, final, q7, cola, r1, r2, r3, resumo] });
+</script></body></html>

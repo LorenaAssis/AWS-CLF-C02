@@ -1,0 +1,1140 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Custos e preços na AWS · CLF-C02</title>
+<style>
+/* Guided lesson shell. Replace the tokens per subject; keep the hierarchy:
+   progress → title → scene → one narration line + one primary action. */
+:root {
+  --font:'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --bg:#f6f5f1;
+  --surface:#fff;
+  --ink:#14161b;
+  --muted:#6b6f78;
+  --faint:#a3a6ad;
+  --line:#e6e3dc;
+  --accent:#3b5bdb;
+  --accent-soft:#e9edff;
+  --accent-ink:#2a44b8;
+  --warm:#f59f00;
+  --warm-soft:#fff3d6;
+  --good:#0c8a5f;
+  --good-soft:#e3f6ee;
+  --bad:#d9480f;
+  --bad-soft:#fdebe2;
+  --radius:20px;
+  font-family:var(--font);
+  color:var(--ink);
+  background:var(--bg);
+  font-feature-settings:'cv11','ss01';
+  -webkit-font-smoothing:antialiased
+}
+* { box-sizing:border-box }
+html,body { margin:0; height:100% }
+body { background:var(--bg) }
+button,input,select,textarea { font:inherit; color:inherit }
+button { cursor:pointer }
+button:disabled { cursor:default }
+:focus-visible { outline:3px solid var(--accent); outline-offset:3px; border-radius:8px }
+
+.lp { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto; height:100dvh; max-width:1360px; margin:0 auto; padding:0 clamp(16px,3vw,44px) }
+.lp-top { display:flex; align-items:center; gap:24px; height:64px }
+.lp-course { margin:0; font-size:14px; font-weight:600; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:30%}
+.lp-progress { flex:1; display:flex; gap:4px }
+.lp-progress button { flex:1; background:none; border:0; padding:12px 0 }
+.lp-progress span { display:block; height:5px; border-radius:99px; background:var(--line) }
+.lp-progress .done span { background:color-mix(in srgb,var(--accent) 45%,var(--line)) }
+.lp-progress [aria-current] span { background:var(--accent) }
+.lp-progress button:hover span { background:var(--faint) }
+
+.lp-stage { display:flex; flex-direction:column; min-height:0; padding-top:6px }
+.lp-kicker { margin:0; font-size:13px; font-weight:650; letter-spacing:.12em; text-transform:uppercase; color:var(--accent) }
+.lp-stage h1 { margin:6px 0 0; font-size:clamp(28px,3vw,42px); line-height:1.08; font-weight:720; letter-spacing:-.025em; max-width:30ch; text-wrap:balance }
+.lp-scene { position:relative; flex:1; min-height:0; margin:18px 0 12px; background:var(--surface); border-radius:var(--radius); box-shadow:0 1px 2px rgba(20,22,27,.04),0 12px 40px rgba(20,22,27,.06); overflow:hidden; display:flex }
+.lp-scene > * { flex:1; min-width:0 }
+.lp-inputs { display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin:0 0 6px }
+.lp-inputs[hidden] { display:none }
+.lp-label { font-size:15px; font-weight:600; color:var(--muted) }
+.lp-value { font:600 18px var(--mono); min-width:4ch; color:var(--ink) }
+.lp-inputs input[type=range] { width:min(320px,60vw); accent-color:var(--accent) }
+.lp-inputs select { padding:10px 12px; border:1.5px solid var(--line); border-radius:12px; background:var(--surface) }
+.lp-choices { display:flex; flex-wrap:wrap; align-items:center; gap:10px }
+.lp-choice { padding:11px 18px; border:1.5px solid var(--line); border-radius:14px; background:var(--surface); font-size:17px; font-weight:550 }
+.lp-choice:hover { border-color:var(--faint) }
+.lp-choice[aria-pressed=true] { border-color:var(--accent); background:var(--accent-soft); color:var(--accent-ink) }
+
+.lp-bar { display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; align-items:center; gap:18px; padding:12px 0 18px; border-top:1px solid var(--line) }
+.lp-narration p { margin:0; min-height:2.8em; display:flex; align-items:center; font-size:clamp(17px,1.45vw,21px); line-height:1.4; font-weight:520; text-wrap:pretty }
+.lp-dots { display:flex; gap:6px; margin-top:4px; height:6px }
+.lp-dots i { width:6px; height:6px; border-radius:99px; background:var(--line) }
+.lp-dots .done { background:color-mix(in srgb,var(--accent) 45%,var(--line)) }
+.lp-dots .now { width:20px; background:var(--accent) }
+.lp-go { display:flex; flex-direction:column; align-items:center; gap:4px }
+.lp-primary { min-width:170px; padding:15px 28px; border:0; border-radius:999px; background:var(--ink); color:#fff; font-size:17px; font-weight:650; box-shadow:0 6px 18px rgba(20,22,27,.18) }
+/* No CSS transitions on anything the timeline or the capture touches: they would run outside seek. */
+.lp-primary:hover:not(:disabled) { background:#000; transform:translateY(-1px) }
+.lp-primary:disabled { background:var(--faint); box-shadow:none }
+.lp-keys { font-size:12px; color:var(--faint) }
+.lp-ghost { background:none; border:0; border-radius:10px; padding:10px 14px; font-size:15px; font-weight:550; color:var(--muted) }
+.lp-ghost:hover:not(:disabled) { background:color-mix(in srgb,var(--line) 70%,transparent); color:var(--ink) }
+.lp-ghost:disabled { opacity:.35 }
+.lp-replay { font-size:22px; padding:6px 12px }
+.lp-replay[hidden] { display:block; visibility:hidden }
+
+.lp-drawer { position:fixed; inset:0 0 0 auto; width:min(440px,92vw); background:var(--surface); box-shadow:-20px 0 60px rgba(20,22,27,.15); padding:24px 28px; overflow:auto; z-index:10; font-size:15px; line-height:1.55 }
+.lp-drawer[hidden] { display:none }
+.lp-drawer-head { display:flex; justify-content:space-between; align-items:center }
+.lp-drawer h2 { margin:0; font-size:20px }
+.lp-drawer h3 { margin:22px 0 6px; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted) }
+.lp-drawer ul { margin:0; padding-left:18px }
+.lp-drawer li { margin:8px 0 }
+.lp-drawer a { color:var(--accent-ink) }
+.lp-drawer p { margin:2px 0 0; color:var(--muted) }
+
+/* Scene building blocks. A scene uses one of them; text inside stays short. */
+.sc-split { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(20px,3vw,48px); align-items:center; padding:clamp(20px,3vw,44px) }
+.sc-center { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:18px; padding:clamp(20px,3vw,44px) }
+.sc-full { display:flex; padding:clamp(12px,2vw,28px) }
+.sc-full > svg, .sc-visual > svg { width:100%; height:100%; display:block }
+.sc-visual { min-height:0; height:100%; display:flex; align-items:center }
+.sc-say { margin:0; font-size:clamp(24px,2.3vw,34px); line-height:1.22; font-weight:650; letter-spacing:-.015em; text-wrap:balance }
+.sc-sub { margin:14px 0 0; font-size:clamp(16px,1.3vw,19px); line-height:1.5; color:var(--muted); text-wrap:pretty }
+/* Deeper explanation: body style, comfortable measure, same place on every screen that has one. */
+.sc-read { margin:16px 0 0; font-size:clamp(16px,1.25vw,18px); line-height:1.65; color:var(--ink); max-width:62ch; text-wrap:pretty }
+.sc-term { display:inline-block; padding:2px 10px; border-radius:8px; background:var(--accent-soft); color:var(--accent-ink); font-weight:650 }
+.sc-big { font-size:clamp(56px,7vw,112px); line-height:1; font-weight:760; letter-spacing:-.04em; font-variant-numeric:tabular-nums }
+.sc-label { font-size:14px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted) }
+.sc-note { font-size:13px; color:var(--faint) }
+.sc-feedback { margin:18px 0 0; padding:16px 18px; border-radius:14px; font-size:18px; line-height:1.5; background:var(--good-soft); color:#075c3f }
+.sc-feedback.wrong { background:var(--bad-soft); color:#9a330a }
+.lp svg text { font-family:var(--font) }
+.sc-only-narrow { display:none!important }
+
+/* Practice: the question and its answer cards form one group in the middle of the screen. */
+.lp[data-kind=pratica] .lp-stage { justify-content:center }
+.lp[data-kind=pratica] .lp-scene { flex:0 1 auto; min-height:260px }
+.lp[data-kind=pratica] .lp-inputs { justify-content:center; margin:6px 0 24px }
+.lp[data-kind=pratica] .lp-inputs .lp-label { display:none }
+.lp[data-kind=pratica] .lp-choice { padding:16px 26px; font-size:19px }
+
+/* kit.js blocks */
+.sc-copy { max-width:44ch }
+.sc-question { max-width:780px }
+.sc-question .sc-say { font-size:clamp(26px,2.4vw,34px) }
+.sc-cards { flex:1; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:22px; padding:clamp(20px,3vw,44px); align-content:center }
+.sc-card { padding:28px; border-radius:18px; background:var(--bg) }
+.sc-card b { display:block; font-size:44px; margin-bottom:12px }
+.sc-card p { margin:0; font-size:21px; line-height:1.35; font-weight:620 }
+.sc-card span { display:block; margin-top:10px; font-size:16px; color:var(--muted) }
+.mock-app { width:min(clamp(380px,40vw,600px),100%); font-size:clamp(16px,1.3vw,19px); border-radius:28px; background:var(--surface); border:1px solid var(--line); box-shadow:0 24px 60px rgba(20,22,27,.16); overflow:hidden; text-align:left }
+.mock-app-bar { display:flex; align-items:center; justify-content:space-between; padding:18px 22px; border-bottom:1px solid var(--line); font-size:16px }
+.mock-app-bar em { font-style:normal; font-size:12px; font-weight:600; color:var(--muted); padding:2px 8px; border-radius:6px; background:var(--bg) }
+.mock-app-body { padding:20px 22px 24px; display:flex; flex-direction:column; gap:14px }
+.app-row { display:flex; justify-content:space-between; align-items:center; padding:clamp(14px,1.4vw,20px) 18px; border-radius:14px; background:var(--bg); font-size:inherit }
+.app-row b { font:650 1.2em var(--font); font-variant-numeric:tabular-nums }
+.app-row.on { background:var(--accent-soft); color:var(--accent-ink) }
+.app-hero { padding:6px 4px 10px }
+.app-hero span { display:block; color:var(--muted) }
+.app-hero b { display:block; margin-top:6px; font-size:2.4em; font-weight:720; letter-spacing:-.02em; font-variant-numeric:tabular-nums }
+.app-btn { padding:14px; border-radius:14px; background:var(--accent); color:#fff; text-align:center; font-weight:650 }
+.app-toast { padding:12px 14px; border-radius:12px; background:var(--good-soft); color:#075c3f; font-weight:600 }
+
+/* Realistic mock of a tool. Label it as a simulation inside the scene. */
+/* A mock fills the scene: it is the evidence the screen is about, not a thumbnail. */
+.mock { width:100%; max-width:1040px; border-radius:16px; overflow:hidden; background:#16181d; color:#e8e9ec; box-shadow:0 20px 50px rgba(20,22,27,.25); font:clamp(15px,1.35vw,20px)/1.6 var(--mono); text-align:left }
+.mock-bar { display:flex; align-items:center; gap:8px; padding:12px 16px; background:#202329; font:600 13px var(--font); color:#9aa0aa }
+.mock-bar i { width:12px; height:12px; border-radius:99px; background:#3a3e46 }
+.mock-bar span { margin-left:10px }
+.mock-bar em { margin-left:auto; font-style:normal; font-weight:500; padding:2px 8px; border-radius:6px; background:#2c3038 }
+.mock pre { margin:0; padding:22px 26px; min-height:clamp(220px,38vh,420px); white-space:pre-wrap; font:inherit }
+.mock .p { color:#7c8494 }
+.mock .k { color:#8fb4ff }
+.mock .s { color:#ffd479 }
+.mock .ok { color:#5ee0a5 }
+.mock .warn { color:#ff9f6e }
+.mock .hl { background:rgba(255,212,121,.16); border-radius:4px; box-shadow:0 0 0 3px rgba(255,212,121,.16) }
+.mock .cursor { display:inline-block; width:.6em; height:1.1em; vertical-align:-.15em; background:#e8e9ec }
+
+@media (max-width:760px), (max-height:640px) {
+  .lp { height:auto; min-height:100dvh; grid-template-rows:auto auto auto }
+  .lp-course { display:none }
+  .lp-scene { min-height:340px }
+  .lp-bar { grid-template-columns:auto 1fr auto }
+  .lp-narration { grid-column:1/-1; order:-1 }
+  .lp-keys { display:none }
+  .lp-primary { min-width:0 }
+  .sc-split { grid-template-columns:1fr }
+  .sc-only-wide { display:none!important }
+  .sc-only-narrow { display:block!important }
+  .sc-wide { overflow-x:auto }
+  .sc-wide > svg { width:760px!important; height:auto!important; flex:none }
+  .mock { font-size:13px }
+}
+@media (prefers-reduced-motion:reduce) { * { transition:none!important; scroll-behavior:auto!important } }
+
+</style>
+<style>
+/* Tese: cada pergunta de custo tem um modelo de compra ou uma ferramenta. Neutros + uma cor de destaque (atenção). */
+:root { --font:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif; --bg:#f3f3f0; --surface:#fff; --ink:#16181d; --muted:#5e636c; --faint:#9b9fa6; --line:#e2e2dd;
+  --accent:#0b6b5a; --accent-soft:#e2f1ed; --accent-ink:#08493d; --warm:#0b6b5a; --warm-soft:#e2f1ed; --radius:16px }
+svg .nd { fill:var(--surface); stroke:#3b4048; stroke-width:2.5 }
+svg .nd.on { fill:var(--accent-soft); stroke:var(--accent); stroke-width:4 }
+svg .nd.dash { fill:none; stroke-dasharray:9 8; stroke:#8a8f97 }
+svg .nd.dash.on { fill:none; stroke:var(--accent) }
+svg .pl { fill:var(--bg); stroke:#c9cac4; stroke-width:2 }
+svg .pl.on { fill:var(--accent-soft); stroke:var(--accent); stroke-width:3 }
+svg .tx { font-size:26px; font-weight:650; fill:var(--ink); text-anchor:middle; dominant-baseline:central }
+svg .th { font-size:24px; font-weight:650; fill:var(--ink); text-anchor:middle; dominant-baseline:central }
+svg .tn { font-size:22px; font-weight:520; fill:var(--muted); text-anchor:middle; dominant-baseline:central }
+svg .ta { font-size:22px; font-weight:650; fill:var(--accent-ink); text-anchor:middle; dominant-baseline:central }
+svg .l { text-anchor:start } svg .bar { fill:var(--accent-soft); stroke:var(--accent); stroke-width:3 } svg .bar.base { fill:#d9d9d3; stroke:#8a8f97; stroke-width:2.5 }
+svg .ic { fill:none; stroke:#3b4048; stroke-width:3; stroke-linecap:round; stroke-linejoin:round }
+svg .ar line { stroke:#7b8089; stroke-width:3; stroke-linecap:round } svg .ar polygon { fill:#7b8089 }
+svg .ar.on line { stroke:var(--accent) } svg .ar.on polygon { fill:var(--accent) }
+svg .xx { stroke:var(--accent); stroke-width:5; stroke-linecap:round }
+.kw { background:var(--accent-soft); color:var(--accent-ink); padding:0 5px; border-radius:6px; font-weight:650 }
+.lp[data-kind=pratica] .lp-stage { justify-content:flex-start; padding-top:clamp(8px,3vh,32px) }
+.lp[data-kind=pratica] .sc-center { justify-content:flex-start; gap:16px }
+.lp[data-kind=pratica] .sc-question { max-width:860px }
+.lp[data-kind=pratica] .sc-question .sc-say { font-size:clamp(22px,2vw,28px); line-height:1.35; font-weight:600; text-align:left }
+.lp[data-kind=pratica] .sc-sub { text-align:left }
+.lp[data-kind=pratica] .sc-feedback { text-align:left; font-size:17px }
+.lp[data-kind=mock] .sc-center { justify-content:flex-start; padding-top:clamp(16px,4vh,44px) }
+.lp[data-kind=mock] .mock { max-width:1000px; font-size:clamp(16px,1.75vw,25px) } .lp[data-kind=mock] .mock pre { min-height:340px; padding:28px 34px }
+.lp[data-kind=resumo] .sc-card p { font-size:23px } .lp[data-kind=resumo] .sc-card b { font-size:34px; color:var(--accent) }
+.cola { display:grid; grid-template-columns:1fr 1fr; gap:18px; padding:clamp(14px,2vw,28px); align-content:center }
+.cb { border:1.5px solid var(--line); border-radius:14px; padding:22px 26px 26px; background:var(--surface) }
+.cb.on { border-color:var(--accent); background:var(--accent-soft) }
+.cb h4 { margin:0 0 16px; font-size:15px; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); font-weight:650 }
+.cb .r { display:grid; grid-template-columns:minmax(96px,auto) 1fr; gap:12px 20px; font-size:20px; line-height:1.4 }
+.cb .r b { color:var(--accent-ink); font-weight:650 } .cb .r span { color:var(--ink) }
+@media (max-width:760px) {
+  .cola { grid-template-columns:1fr; padding:12px; gap:10px } .cb .r { font-size:15px }
+  .lp[data-kind=mock] .sc-center { padding:10px } .lp[data-kind=mock] .mock { font-size:12px } .lp[data-kind=mock] .mock pre { padding:14px 12px; min-height:220px }
+  .lp[data-kind=pratica] .lp-choice { padding:11px 16px; font-size:16px } .lp[data-kind=pratica] .sc-question .sc-say { font-size:20px }
+  .lp[data-kind=resumo] .sc-cards { gap:10px; padding:14px } .lp[data-kind=resumo] .sc-card { padding:16px 18px } .lp[data-kind=resumo] .sc-card b { font-size:24px; margin-bottom:4px } .lp[data-kind=resumo] .sc-card p { font-size:18px }
+}
+</style>
+<!--cq-tema-inicio-->
+<script>
+(function () {
+  var ok = { light: 1, navy: 1, dark: 1 }, t = null, em = 0;
+  try { var q = new URLSearchParams(location.search).get('tema'); if (ok[q]) t = q; } catch (e) { }
+  try { var s = localStorage.getItem('cloudquest.tema'); em = Number(localStorage.getItem('cloudquest.tema.em')) || 0; if (!t && ok[s]) t = s; } catch (e) { }
+  document.documentElement.dataset.theme = t || 'light';
+  function grava(v) { try { localStorage.setItem('cloudquest.tema', v); localStorage.setItem('cloudquest.tema.em', String(Date.now())); } catch (e) { } }
+  if (t) { try { if (localStorage.getItem('cloudquest.tema') !== t) localStorage.setItem('cloudquest.tema', t); } catch (e) { } }
+  var TEMAS = [['light', 'Claro'], ['navy', 'Azul'], ['dark', 'Escuro']];
+  var ICONES = {
+    light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    navy: '<path d="M12 2.7c3.4 4 6 7.3 6 10.8a6 6 0 0 1-12 0c0-3.5 2.6-6.8 6-10.8z"/>',
+    dark: '<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>'
+  };
+  function marca(el) {
+    var at = document.documentElement.dataset.theme;
+    el.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.tema === at)); });
+  }
+  function seletor() {
+    var topo = document.querySelector('.lp-top');
+    if (!topo) return false;
+    if (topo.querySelector('.cq-tema')) return true;
+    var el = document.createElement('div');
+    el.className = 'cq-tema';
+    el.setAttribute('role', 'group');
+    el.setAttribute('aria-label', 'Tema');
+    el.innerHTML = TEMAS.map(function (x) {
+      return '<button type="button" data-tema="' + x[0] + '" title="Tema ' + x[1].toLowerCase() + '"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONES[x[0]] + '</svg><span>' + x[1] + '</span></button>';
+    }).join('');
+    el.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button[data-tema]');
+      if (!b) return;
+      document.documentElement.dataset.theme = b.dataset.tema;
+      grava(b.dataset.tema);
+      marca(el);
+      b.blur();
+    });
+    el.addEventListener('keydown', function (ev) { ev.stopPropagation(); });
+    topo.appendChild(el);
+    marca(el);
+    return true;
+  }
+  if (!seletor()) {
+    var n = 0, id = setInterval(function () { if (seletor() || ++n > 100) clearInterval(id); }, 100);
+  }
+})();
+</script>
+<style>
+.cq-tema { display:flex; gap:2px; padding:3px; margin-left:4px; border:1px solid var(--line); border-radius:12px; background:var(--surface); flex-shrink:0 }
+.cq-tema button { display:flex; align-items:center; gap:5px; padding:6px 9px; border:0; border-radius:9px; background:none; color:var(--muted); font:600 12px var(--font); cursor:pointer }
+.cq-tema button:hover { color:var(--ink) }
+.cq-tema button[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent-ink) }
+@media (max-width: 900px) { .cq-tema span { display:none } .cq-tema button { padding:6px 7px } }
+html[data-theme="dark"] { --bg:#111318; --surface:#1a1d24; --ink:#eceef2; --muted:#a3a8b3; --faint:#717683; --line:#2d313a; color-scheme:dark }
+html[data-theme="navy"] { --bg:#0a1a33; --surface:#12294d; --ink:#eef3fb; --muted:#a9b8d0; --faint:#7387a7; --line:#24436f; color-scheme:dark }
+html[data-theme="dark"], html[data-theme="navy"] {
+  --accent-soft:color-mix(in srgb, var(--accent) 30%, var(--surface));
+  --accent-ink:color-mix(in srgb, var(--accent) 45%, #fff);
+  --warm-soft:color-mix(in srgb, var(--warm) 24%, var(--surface));
+  --good-soft:color-mix(in srgb, var(--good) 26%, var(--surface));
+  --bad-soft:color-mix(in srgb, var(--bad) 26%, var(--surface));
+}
+html[data-theme="dark"] body, html[data-theme="navy"] body { background:var(--bg); color:var(--ink) }
+html[data-theme="dark"] .lp-kicker, html[data-theme="navy"] .lp-kicker { color:var(--accent-ink) }
+html[data-theme="dark"] .lp-primary, html[data-theme="navy"] .lp-primary { color:var(--bg); box-shadow:0 6px 18px rgba(0,0,0,.35) }
+html[data-theme="dark"] .lp-primary:hover:not(:disabled), html[data-theme="navy"] .lp-primary:hover:not(:disabled) { background:#fff }
+html[data-theme="dark"] .sc-feedback, html[data-theme="navy"] .sc-feedback,
+html[data-theme="dark"] .app-toast, html[data-theme="navy"] .app-toast { color:#b5f0d3 }
+html[data-theme="dark"] .sc-feedback.wrong, html[data-theme="navy"] .sc-feedback.wrong { color:#ffc9a8 }
+html[data-theme="dark"] svg .nd, html[data-theme="navy"] svg .nd,
+html[data-theme="dark"] svg .ic, html[data-theme="navy"] svg .ic { stroke:var(--muted) }
+html[data-theme="dark"] svg .nd.on, html[data-theme="navy"] svg .nd.on { stroke:var(--accent-ink) }
+html[data-theme="dark"] svg .nd.dash, html[data-theme="navy"] svg .nd.dash { stroke:var(--faint) }
+html[data-theme="dark"] svg .pl, html[data-theme="navy"] svg .pl { stroke:var(--line) }
+html[data-theme="dark"] svg .ar line, html[data-theme="navy"] svg .ar line { stroke:var(--faint) }
+html[data-theme="dark"] svg .ar polygon, html[data-theme="navy"] svg .ar polygon { fill:var(--faint) }
+html[data-theme="dark"] .lp-scene, html[data-theme="navy"] .lp-scene { box-shadow:0 1px 2px rgba(0,0,0,.25) }
+html[data-theme="dark"] .lp-drawer, html[data-theme="navy"] .lp-drawer { box-shadow:-20px 0 60px rgba(0,0,0,.45) }
+html[data-theme="dark"] a, html[data-theme="navy"] a { color:var(--accent-ink) }
+html[data-theme="dark"] svg .bar.base, html[data-theme="navy"] svg .bar.base { fill:var(--line); stroke:var(--faint) }
+html[data-theme="dark"] svg rect[fill="#f3f3f0"], html[data-theme="navy"] svg rect[fill="#f3f3f0"] { fill:var(--surface) }
+</style>
+<!--cq-tema-fim-->
+</head><body><div id="lesson"></div>
+<script>
+/* Pure motion helpers. No clocks, timers, DOM reads or hidden random state. */
+(function (global) {
+  'use strict';
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const linear = x => clamp(x);
+  const easeInOutCubic = x => (x = clamp(x)) < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2;
+  const easeOutCubic = x => 1 - (1 - clamp(x)) ** 3;
+  const lerp = (a, b, p) => a + (b - a) * p;
+  function segment(t, start, end, easing = linear) {
+    if (end <= start) return t >= end ? 1 : 0;
+    return easing(clamp((t - start) / (end - start)));
+  }
+  function cubic(a, b, c, d, p) {
+    const u = 1 - clamp(p); p = clamp(p);
+    return {
+      x: u ** 3 * a.x + 3 * u ** 2 * p * b.x + 3 * u * p ** 2 * c.x + p ** 3 * d.x,
+      y: u ** 3 * a.y + 3 * u ** 2 * p * b.y + 3 * u * p ** 2 * c.y + p ** 3 * d.y
+    };
+  }
+  function contain(source, destination) {
+    if (source.w <= 0 || source.h <= 0) throw new Error('Source must have positive dimensions');
+    const scale = Math.min(destination.w / source.w, destination.h / source.h);
+    return {
+      scale,
+      x: destination.x + (destination.w - source.w * scale) / 2 - source.x * scale,
+      y: destination.y + (destination.h - source.h * scale) / 2 - source.y * scale
+    };
+  }
+  function seeded(seed, index) {
+    let x = ((seed | 0) ^ Math.imul((index | 0) + 1, 0x9e3779b1)) >>> 0;
+    x ^= x >>> 16; x = Math.imul(x, 0x85ebca6b) >>> 0;
+    x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35) >>> 0;
+    return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+  }
+  const easeOutQuint = x => 1 - (1 - clamp(x)) ** 5;
+  const easeInOutQuart = x => (x = clamp(x)) < .5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2;
+  // Damped spring from 0 to 1, evaluated analytically so any seek gives the same frame.
+  // Overshoot stays small (~4%): use for emphasis only, never for quantities with limits.
+  function spring(x, { damping = .72, frequency = 2.2 } = {}) {
+    x = clamp(x); if (x >= 1) return 1;
+    const w = 2 * Math.PI * frequency, d = Math.sqrt(1 - damping ** 2);
+    return 1 - Math.exp(-damping * w * x) * (Math.cos(w * d * x) + damping / d * Math.sin(w * d * x));
+  }
+  // Text and objects enter by fading and rising a few pixels; nothing slides across the screen.
+  function enter(t, start, length = .55, rise = 14) {
+    const p = easeOutCubic(segment(t, start, start + length));
+    return { opacity: p, y: (1 - p) * rise, p, style: `opacity:${p.toFixed(3)};transform:translateY(${((1 - p) * rise).toFixed(2)}px)` };
+  }
+  // i-th item of a group: start + i * gap.
+  const stagger = (t, i, start, gap = .08, length = .5, easing = easeOutCubic) => segment(t, start + i * gap, start + i * gap + length, easing);
+  // 0 → 1 → 0 bump, e.g. a highlight that pulses once when something arrives.
+  const pulse = (t, at, length = .6) => Math.sin(Math.PI * segment(t, at, at + length));
+  // Interpolated SVG viewBox: a camera that frames the part being explained.
+  function camera(a, b, p) { return [a.x, a.y, a.w, a.h].map((v, i) => lerp(v, [b.x, b.y, b.w, b.h][i], p).toFixed(2)).join(' '); }
+  // Characters typed at a constant rate; the frame depends only on t.
+  const typed = (text, t, start, cps = 28) => text.slice(0, Math.max(0, Math.floor((t - start) * cps)));
+  function escape(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  }
+  function number(value, { locale = 'pt-BR', digits = 1 } = {}) {
+    return new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value);
+  }
+  global.LessonMotion = Object.freeze({ clamp, linear, easeInOutCubic, easeOutCubic, easeOutQuint, easeInOutQuart, spring, enter, stagger, pulse, camera, typed, lerp, segment, cubic, contain, seeded, escape, number });
+})(window);
+
+</script><script>
+/* Scene kit: building blocks for the screen kinds of a guided lesson.
+   Every function is pure: same state and time → same markup. Requires motion.js. */
+(function (global) {
+  'use strict';
+  const M = global.LessonMotion, esc = M.escape;
+  const op = v => `opacity="${M.clamp(v).toFixed(3)}"`;
+  // SVG attributes for an element entering with fade + small rise (see M.enter).
+  const rise = e => `opacity="${e.opacity.toFixed(3)}" transform="translate(0 ${e.y.toFixed(2)})"`;
+
+  // Full-width drawing. Size w×h to the content itself, with no empty margins: the drawing then
+  // fills the scene on desktop and stays readable when it shrinks to a phone width.
+  // `view` lets a camera frame part of the drawing; mark it so the checker knows clipping is
+  // intended and only data-qa-focal must stay in frame. `scroll` is a last resort for drawings
+  // that cannot be recomposed: a phone then pans a 760 px wide copy.
+  // `narrow: { body, w, h }` is a recomposed version (e.g. stacked vertically) shown only on phones;
+  // render both from the same state: CSS picks one, so render stays independent of the viewport.
+  function diagram(body, { w = 1200, h = 560, view, camera = false, scroll = false, defs = '', narrow = null } = {}) {
+    const one = (b, box, cls) => `<svg class="${cls}" viewBox="${box}" preserveAspectRatio="xMidYMid meet" role="img" ${camera ? 'data-qa-camera="câmera segue o foco"' : ''}>${defs}${b}</svg>`;
+    const wide = one(body, view || `0 0 ${w} ${h}`, narrow ? 'sc-only-wide' : '');
+    const tall = narrow ? one(narrow.body, narrow.view || `0 0 ${narrow.w} ${narrow.h}`, 'sc-only-narrow') : '';
+    return `<div class="sc-full ${scroll ? 'sc-wide" data-qa-scroll="diagrama rola no celular' : ''}">${wide}${tall}</div>`;
+  }
+  // Copy on the left, visual on the right: the screen's single text region. `say` is the idea in one sentence;
+  // `sub` a short complement; `read` an optional deeper explanation (up to ~5 lines) in the body style.
+  function split({ say, sub = '', read = '', visual, kicker = '' }) {
+    return `<div class="sc-split"><div class="sc-copy">${kicker ? `<p class="sc-label">${kicker}</p>` : ''}<p class="sc-say" data-qa-text="say">${say}</p>${sub ? `<p class="sc-sub" data-qa-text="sub">${sub}</p>` : ''}${read ? `<p class="sc-read" data-qa-text="read">${read}</p>` : ''}</div><div class="sc-visual">${visual}</div></div>`;
+  }
+  // One big statement or number in the middle of the screen.
+  function hero({ big = '', say = '', sub = '', style = '' }) {
+    return `<div class="sc-center" style="${style}">${big ? `<p class="sc-big" data-qa-text="big">${big}</p>` : ''}${say ? `<p class="sc-say" data-qa-text="say">${say}</p>` : ''}${sub ? `<p class="sc-sub" data-qa-text="sub">${sub}</p>` : ''}</div>`;
+  }
+
+  // Terminal mock. `script[k]` holds the lines shown during step k: earlier steps appear complete,
+  // later steps are absent. A line is typed ({type:true,text,at,cps}) or shown ({text,at,cls,hl}).
+  // A highlight (hl) belongs to its own step only, so one thing is lit at a time; `keep: true` keeps it.
+  function terminal(state, time, script, { title = 'terminal', prompt = '$ ', badge = 'simulação' } = {}) {
+    let out = '';
+    script.forEach((lines, k) => {
+      if (k > state.step) return;
+      const t = k < state.step ? 1e9 : time;
+      for (const line of lines) {
+        if (t < line.at) continue;
+        if (line.type) {
+          const typed = M.typed(line.text, t, line.at, line.cps || 30), typing = typed.length < line.text.length;
+          out += `<span class="p">${esc(line.prompt ?? prompt)}</span><span class="k">${esc(typed)}</span>${typing ? '<span class="cursor"></span>' : ''}\n`;
+        } else {
+          const e = M.enter(t, line.at, .35, 6), hl = line.hl !== undefined && t >= line.hl && (k === state.step || line.keep);
+          out += `<span class="${line.cls || ''} ${hl ? 'hl' : ''}" style="${e.style};display:inline-block">${esc(line.text)}</span>\n`;
+        }
+      }
+    });
+    return `<div class="sc-center"><div class="mock" data-qa-text="terminal"><div class="mock-bar"><i></i><i></i><i></i><span>${esc(title)}</span><em>${esc(badge)}</em></div><pre>${out}</pre></div></div>`;
+  }
+  // App/screen mock: a device-like card with a title bar. `body` is HTML built from .app-* classes.
+  function app({ title, body, badge = 'simulação', note = '' }) {
+    return `<div class="sc-center"><div class="mock-app" data-qa-text="app"><div class="mock-app-bar"><b>${esc(title)}</b><em>${esc(badge)}</em></div><div class="mock-app-body">${body}</div></div>${note ? `<p class="sc-note">${esc(note)}</p>` : ''}</div>`;
+  }
+
+  // Practice screen with choice cards. Continuar stays disabled until an answer exists;
+  // the second step ("Conferir") reveals feedback specific to the chosen answer.
+  function quiz({ id, kicker = '', title, question, hint = '', options, correct, feedback, sources, lang = 'pt-BR' }) {
+    const T = { 'pt-BR': ['Escolha uma resposta', 'Conferir', 'Escolha uma resposta abaixo.', 'Boa. Agora confira.', 'Isso. Siga quando quiser.', 'Leia a explicação: ela mostra o que muda o resultado.', 'Resposta'], en: ['Choose an answer', 'Check', 'Choose an answer below.', 'Good. Now check it.', 'Right. Continue when ready.', 'Read the explanation: it shows what changes the result.', 'Answer'], es: ['Elige una respuesta', 'Comprobar', 'Elige una respuesta abajo.', 'Bien. Ahora compruébalo.', 'Correcto. Sigue cuando quieras.', 'Lee la explicación: muestra qué cambia el resultado.', 'Respuesta'] }[lang] || [];
+    for (const o of options) if (!feedback[o.value]) throw new Error(`Quiz ${id}: feedback missing for ${o.value}`);
+    return {
+      // The default (no answer) cannot reach the feedback step, so it is not a capture scenario.
+      id, kind: 'pratica', kicker, title, sources, initialInputs: { a: '' }, auditDefault: false,
+      controls: [{ key: 'a', type: 'choice', label: T[6], options }],
+      auditCases: [{ id: 'certa', inputs: { a: correct } }, { id: 'errada', inputs: { a: options.find(o => o.value !== correct).value } }],
+      ready: s => s.step > 0 || s.inputs.a !== '', waitLabel: T[0],
+      steps: [{ id: 'pergunta', label: '', duration: .6 }, { id: 'resposta', label: '', duration: .6, cta: T[1] }],
+      render({ state, time }) {
+        const a = state.inputs.a, e = M.enter(state.step === 0 ? time : 9, 0, .5), f = M.enter(state.step === 1 ? time : 0, .05, .5);
+        // The longest feedback is laid out invisibly before the answer, so nothing moves when it appears.
+        const longest = Object.values(feedback).reduce((x, y) => y.length > x.length ? y : x, '');
+        const fb = state.step === 1 && a ? `<p class="sc-feedback ${a === correct ? '' : 'wrong'}" style="${f.style}" data-qa-text="feedback">${esc(feedback[a])}</p>` : `<p class="sc-feedback" style="visibility:hidden" aria-hidden="true">${esc(longest)}</p>`;
+        return { html: `<div class="sc-center"><div class="sc-question" style="${e.style}"><p class="sc-say" data-qa-text="pergunta">${esc(question)}</p>${hint ? `<p class="sc-sub" data-qa-text="dica">${esc(hint)}</p>` : ''}${fb}</div></div>`, caption: state.step === 0 || !a ? (a ? T[3] : T[2]) : a === correct ? T[4] : T[5] };
+      }
+    };
+  }
+  // Summary cards: [{icon, text, sub}], entering one after another.
+  function cards(items, time) {
+    return `<div class="sc-cards">${items.map((c, n) => `<div class="sc-card" style="${M.enter(time, .1 + n * .18, .55).style}" data-qa-text="card${n}"><b aria-hidden="true">${c.icon || ''}</b><p>${c.text}</p>${c.sub ? `<span>${c.sub}</span>` : ''}</div>`).join('')}</div>`;
+  }
+  global.LessonKit = Object.freeze({ op, rise, diagram, split, hero, terminal, app, quiz, cards });
+})(window);
+
+</script><script>
+/* Guided lesson player. Inline with pack.mjs for a self-contained lesson.
+   The learner sees one primary action (Continuar) and one narration line; the
+   capture tools drive the same state through seek/nextStep/play. */
+(function (global) {
+  'use strict';
+  const clone = value => structuredClone(value);
+  const UI = {
+    'pt-BR': { next: 'Continuar', finish: 'Fim da aula', back: 'Voltar', replay: 'Rever animação', sources: 'Fontes', close: 'Fechar', answer: 'Escolha uma resposta', index: 'Progresso da aula', slide: 'Tela', keys: 'ou use → e ←', failed: 'Não foi possível preparar a aula', none: 'Esta tela não depende de fonte externa.' },
+    en: { next: 'Continue', finish: 'End of lesson', back: 'Back', replay: 'Replay animation', sources: 'Sources', close: 'Close', answer: 'Choose an answer', index: 'Lesson progress', slide: 'Screen', keys: 'or use → and ←', failed: 'The lesson could not be prepared', none: 'This screen does not rely on an external source.' },
+    es: { next: 'Continuar', finish: 'Fin de la clase', back: 'Volver', replay: 'Repetir animación', sources: 'Fuentes', close: 'Cerrar', answer: 'Elige una respuesta', index: 'Progreso de la clase', slide: 'Pantalla', keys: 'o usa → y ←', failed: 'No se pudo preparar la clase', none: 'Esta pantalla no depende de una fuente externa.' }
+  };
+  function create({ root, title, slides, sources = [], lang = 'pt-BR', resources = [] }) {
+    root = typeof root === 'string' ? document.querySelector(root) : root;
+    if (!root || !slides?.length) throw new Error('A mount element and slides are required');
+    const t = UI[lang] || UI['pt-BR'];
+    const ids = new Set();
+    slides.forEach(slide => {
+      if (!slide.id || ids.has(slide.id)) throw new Error('Slide IDs must be unique');
+      ids.add(slide.id);
+      if (typeof slide.render !== 'function' || !slide.steps?.length) throw new Error(`Invalid scene ${slide.id}`);
+      const steps = new Set();
+      slide.steps.forEach(step => {
+        if (!step.id || steps.has(step.id) || !Number.isFinite(step.duration) || step.duration < 0) throw new Error(`Invalid step in ${slide.id}`);
+        steps.add(step.id);
+      });
+      for (const id of slide.sources || []) if (!sources.some(s => s.id === id)) throw new Error(`Unknown source ${id} in ${slide.id}`);
+    });
+    const esc = global.LessonMotion.escape;
+    const $ = role => root.querySelector(`[data-player="${role}"]`);
+    let state = { slide: 0, step: 0, time: 0, inputs: {} };
+    let playing = false, sequence = false, clock = 0, raf = 0, renderedSlide = -1;
+    const drafts = new Map();
+    const media = matchMedia('(prefers-reduced-motion: reduce)');
+    root.innerHTML = `<div class="lp" data-kind="">
+<header class="lp-top"><p class="lp-course">${esc(title)}</p><nav class="lp-progress" data-player="index" aria-label="${t.index}"></nav><button class="lp-ghost" data-command="sources" aria-expanded="false">${t.sources}</button></header>
+<main class="lp-stage"><div class="lp-head"><p class="lp-kicker" data-player="chapter"></p><h1 data-player="title" data-qa-text="lesson-title"></h1></div>
+<section class="lp-scene" data-player="scene" data-qa-boundary="scene" aria-live="off"></section>
+<section class="lp-inputs" data-player="inputs"></section></main>
+<footer class="lp-bar"><button class="lp-ghost lp-back" data-command="back">← ${t.back}</button>
+<div class="lp-narration"><p data-player="caption" aria-live="polite"></p><div class="lp-dots" data-player="steps" aria-hidden="true"></div></div>
+<button class="lp-ghost lp-replay" data-command="replay" aria-label="${t.replay}" title="${t.replay}">↺</button>
+<div class="lp-go"><button class="lp-primary" data-command="continue" data-player="continue"></button><span class="lp-keys">${t.keys}</span></div></footer>
+<aside class="lp-drawer" data-player="drawer" hidden><div class="lp-drawer-head"><h2>${t.sources}</h2><button class="lp-ghost" data-command="sources">${t.close}</button></div><div data-player="sources"></div></aside></div>`;
+    $('index').innerHTML = slides.map((s, i) => `<button data-slide="${i}" aria-label="${t.slide} ${i + 1}: ${esc(s.title)}"><span></span></button>`).join('');
+    function defaults(i) { return clone(slides[i].initialInputs || {}); }
+    function normalize(i, inputs) {
+      const result = { ...defaults(i), ...clone(inputs) };
+      for (const control of slides[i].controls || []) {
+        const key = control.key;
+        if (control.type === 'range' || control.type === 'number') {
+          const value = Number(result[key]);
+          if (!Number.isFinite(value)) throw new Error(`Invalid numeric input ${key}`);
+          result[key] = Math.max(control.min, Math.min(control.max, value));
+        }
+        if (control.options && !control.options.some(o => String(o.value) === String(result[key])) && result[key] !== '') throw new Error(`Invalid option ${key}`);
+      }
+      return result;
+    }
+    function getState() { return clone(state); }
+    function duration() { return slides[state.slide].steps[state.step].duration; }
+    const lastStep = () => state.step === slides[state.slide].steps.length - 1;
+    const lastSlide = () => state.slide === slides.length - 1;
+    // A practice step may hold the learner until an answer exists: slide.ready(state) === false.
+    const blocked = () => !playing && slides[state.slide].ready?.(getState()) === false;
+    function pause() {
+      playing = false; cancelAnimationFrame(raf);
+      $('caption')?.setAttribute('aria-live', 'polite');
+      if ($('continue')) updateBar();
+    }
+    function updateBar() {
+      const slide = slides[state.slide], step = slide.steps[state.step];
+      const go = $('continue'), wait = blocked();
+      go.disabled = wait || (!playing && lastStep() && lastSlide());
+      const following = lastStep() ? null : slide.steps[state.step + 1];
+      go.textContent = wait ? (slide.waitLabel || t.answer) : !playing && !following && lastSlide() ? t.finish : `${(!playing && following?.cta) || t.next} →`;
+      root.querySelector('[data-command="back"]').disabled = state.slide === 0 && state.step === 0;
+      root.querySelector('[data-command="replay"]').hidden = !(step.duration > 0);
+    }
+    function render() {
+      const slide = slides[state.slide], step = slide.steps[state.step];
+      const context = { state: getState(), slide, step, time: state.time, progress: step.duration ? Math.min(1, state.time / step.duration) : 1, motion: global.LessonMotion };
+      const output = slide.render(context);
+      // Rebuilding the scene would reset a scrollable diagram to 0 on every frame; keep the learner's position.
+      const scrolled = renderedSlide === state.slide ? [...$('scene').querySelectorAll('[data-qa-scroll]')].map(e => [e.scrollLeft, e.scrollTop]) : [];
+      $('scene').innerHTML = typeof output === 'string' ? output : output.html;
+      $('scene').querySelectorAll('[data-qa-scroll]').forEach((e, i) => { if (scrolled[i]) [e.scrollLeft, e.scrollTop] = scrolled[i]; });
+      renderedSlide = state.slide;
+      const caption = typeof output === 'string' ? step.label : output.caption ?? step.label;
+      // Do not announce animated numeric changes dozens of times per second.
+      if ($('caption').textContent !== caption) $('caption').textContent = caption;
+      $('steps').innerHTML = slide.steps.length > 1 ? slide.steps.map((_, i) => `<i class="${i < state.step ? 'done' : i === state.step ? 'now' : ''}"></i>`).join('') : '';
+      root.querySelectorAll('[data-output]').forEach(o => { const c = (slide.controls || []).find(c => c.key === o.dataset.output); o.textContent = c.format ? c.format(state.inputs[c.key]) : `${state.inputs[c.key]}${c.unit || ''}`; });
+      root.querySelectorAll('[data-choice]').forEach(b => b.setAttribute('aria-pressed', String(String(state.inputs[b.dataset.choice]) === b.dataset.value)));
+      updateBar();
+    }
+    function mountInputs() {
+      const controls = slides[state.slide].controls || [];
+      $('inputs').hidden = !controls.length;
+      $('inputs').innerHTML = controls.map(c => {
+        const id = `input-${state.slide}-${c.key}`, value = state.inputs[c.key];
+        if (c.type === 'choice') return `<div class="lp-choices" role="group" aria-label="${esc(c.label)}"><span class="lp-label">${esc(c.label)}</span>${c.options.map(o => `<button class="lp-choice" data-choice="${esc(c.key)}" data-value="${esc(o.value)}" aria-pressed="false">${esc(o.label)}</button>`).join('')}</div>`;
+        if (c.type === 'select') return `<label class="lp-label" for="${id}">${esc(c.label)}</label><select id="${id}" data-input="${esc(c.key)}">${c.options.map(o => `<option value="${esc(o.value)}" ${String(value) === String(o.value) ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select>`;
+        if (c.type === 'textarea') return `<label class="lp-label" for="${id}">${esc(c.label)}</label><textarea id="${id}" data-input="${esc(c.key)}">${esc(value)}</textarea>`;
+        const output = c.type === 'range' ? `<output for="${id}" class="lp-value" data-output="${esc(c.key)}"></output>` : '';
+        return `<label class="lp-label" for="${id}">${esc(c.label)}</label><input id="${id}" data-input="${esc(c.key)}" type="${c.type === 'range' ? 'range' : 'number'}" min="${c.min}" max="${c.max}" step="${c.step || 1}" value="${esc(value)}">${output}`;
+      }).join('');
+    }
+    function mountSources() {
+      const own = slides[state.slide].sources || [];
+      const item = s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>${s.note ? `<p>${esc(s.note)}</p>` : ''}</li>`;
+      $('sources').innerHTML = `<h3>${esc(slides[state.slide].title)}</h3>${own.length ? `<ul>${sources.filter(s => own.includes(s.id)).map(item).join('')}</ul>` : `<p>${t.none}</p>`}${sources.length ? `<h3>${t.sources}</h3><ul>${sources.map(item).join('')}</ul>` : ''}`;
+    }
+    function mountSlide() {
+      const slide = slides[state.slide];
+      root.querySelector('.lp').dataset.kind = slide.kind || '';
+      root.querySelector('.lp').dataset.layout = slide.layout || 'stage';
+      $('title').textContent = slide.title;
+      $('chapter').textContent = slide.kicker || slide.chapter || '';
+      $('index').querySelectorAll('button').forEach((b, i) => { b.className = i < state.slide ? 'done' : ''; i === state.slide ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); });
+      mountInputs(); mountSources();
+    }
+    function seek(query = {}) {
+      pause();
+      const i = query.slide ?? 0;
+      if (!Number.isInteger(i) || i < 0 || i >= slides.length) throw new Error('Slide index out of range');
+      const k = query.step ?? 0;
+      if (!Number.isInteger(k) || k < 0 || k >= slides[i].steps.length) throw new Error('Step index out of range');
+      const time = query.time ?? slides[i].steps[k].duration;
+      if (!Number.isFinite(time) || time < 0) throw new Error('Invalid local time');
+      state = { slide: i, step: k, time: Math.min(time, slides[i].steps[k].duration), inputs: normalize(i, query.inputs || {}) };
+      mountSlide(); render();
+      return getState();
+    }
+    function updateInputs(patch) {
+      pause(); state.inputs = normalize(state.slide, { ...state.inputs, ...patch });
+      render(); return getState();
+    }
+    function tick(now) {
+      if (!playing) return;
+      state.time = Math.min(duration(), (now - clock) / 1000);
+      render();
+      if (state.time >= duration()) {
+        if (sequence && !lastStep()) { state.step++; state.time = 0; clock = now; }
+        else { pause(); return; }
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    function start(wholeScene) {
+      sequence = wholeScene;
+      if (media.matches || duration() === 0) { state.time = duration(); pause(); render(); return; }
+      playing = true; $('caption').setAttribute('aria-live', 'off');
+      clock = performance.now() - state.time * 1000;
+      raf = requestAnimationFrame(tick);
+    }
+    function nextStep({ animate = true } = {}) {
+      pause();
+      if (lastStep()) return getState();
+      state.step++; state.time = animate && !media.matches ? 0 : duration();
+      render();
+      if (animate && !media.matches) start(false);
+      return getState();
+    }
+    function previousStep() { pause(); state.step = Math.max(0, state.step - 1); state.time = duration(); render(); return getState(); }
+    function reset() { pause(); state.step = 0; state.time = 0; render(); start(false); return getState(); }
+    function play() {
+      pause();
+      if (state.time >= duration()) {
+        if (lastStep()) { state.step = 0; state.time = 0; }
+        else { state.step++; state.time = 0; }
+      }
+      start(true);
+    }
+    function replay() { pause(); state.time = 0; render(); start(false); }
+    function goToSlide(i, { atEnd = false } = {}) {
+      i = Math.max(0, Math.min(slides.length - 1, i));
+      drafts.set(state.slide, state.inputs);
+      const step = atEnd ? slides[i].steps.length - 1 : 0;
+      seek({ slide: i, step, time: atEnd ? undefined : 0, inputs: drafts.get(i) || {} });
+      if (!atEnd) start(false); // entering a screen plays its first step, then waits
+    }
+    // The single forward action: finish a running step, else advance a step, else the next screen.
+    function proceed() {
+      if (playing) { pause(); state.time = duration(); render(); return getState(); }
+      if (blocked()) return getState();
+      if (!lastStep()) return nextStep();
+      if (!lastSlide()) goToSlide(state.slide + 1);
+      return getState();
+    }
+    function back() {
+      if (playing || state.step > 0) return previousStep();
+      if (state.slide > 0) goToSlide(state.slide - 1, { atEnd: true });
+      return getState();
+    }
+    function toggleSources(force) {
+      const drawer = $('drawer'), open = force ?? drawer.hidden;
+      drawer.hidden = !open;
+      root.querySelectorAll('[data-command="sources"]')[0].setAttribute('aria-expanded', String(open));
+    }
+    const commands = { continue: proceed, back, replay, sources: () => toggleSources(), nextStep, previousStep, reset, play, pause, previousSlide: () => goToSlide(state.slide - 1), nextSlide: () => goToSlide(state.slide + 1) };
+    root.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button || !root.contains(button) || button.disabled) return;
+      if (button.dataset.slide !== undefined) goToSlide(Number(button.dataset.slide));
+      else if (button.dataset.choice) updateInputs({ [button.dataset.choice]: button.dataset.value });
+      else if (commands[button.dataset.command]) commands[button.dataset.command]();
+    });
+    root.addEventListener('input', event => {
+      const key = event.target.dataset.input;
+      if (key) updateInputs({ [key]: event.target.type === 'range' || event.target.type === 'number' ? Number(event.target.value) : event.target.value });
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !$('drawer').hidden) { toggleSources(false); return; }
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]') || event.target.closest('input,textarea,select,[contenteditable="true"]')) return;
+      const action = { ArrowRight: proceed, ArrowLeft: back, PageDown: proceed, PageUp: back }[event.key];
+      if (action) { event.preventDefault(); action(); }
+      if (event.code === 'Space' && !event.target.closest('button,a,summary')) { event.preventDefault(); proceed(); }
+    });
+    const api = {
+      ready: false, seek, getState, updateInputs, nextStep, previousStep, reset, play, pause, replay, proceed, back,
+      get playing() { return playing; },
+      getManifest: () => ({ title, lang, sources: clone(sources), slides: slides.map(s => ({ id: s.id, kind: s.kind || '', kicker: s.kicker || s.chapter || '', title: s.title, sources: clone(s.sources || []), auditDefault: s.auditDefault !== false, steps: s.steps.map(step => ({ ...step })), initialInputs: clone(s.initialInputs || {}), auditCases: clone(s.auditCases || []) })) }),
+      getCaptureRoot: () => $('scene')
+    };
+    api.readyPromise = Promise.all([
+      document.fonts.ready,
+      ...resources.map(src => new Promise((resolve, reject) => { const image = new Image(); image.onload = resolve; image.onerror = () => reject(new Error(`Asset failed: ${src.slice(0, 100)}`)); image.src = src; }))
+    ]).then(() => { seek({ slide: 0, step: 0, time: 0 }); start(false); api.ready = true; return api; }).catch(error => { api.error = error.message; $('scene').textContent = `${t.failed}: ${error.message}`; throw error; });
+    return api;
+  }
+  global.LessonPlayer = Object.freeze({ create });
+})(window);
+
+</script><script>
+const M = LessonMotion, K = LessonKit, esc = M.escape;
+const lt = (s, t, k) => s.step > k ? 1e9 : (s.step === k ? t : -1);
+const R = (s, t, k, d = .08) => K.rise(M.enter(lt(s, t, k), d, .5, 10));
+const sv = (w, h, b) => `<svg viewBox="0 0 ${w} ${h}" role="img">${b}</svg>`;
+const nd = (x, y, w, h, { on = false, dash = false, rx = 14 } = {}) => `<rect class="nd${dash ? ' dash' : ''}${on ? ' on' : ''}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/>`;
+const tx = (x, y, s, c = 'tx') => `<text class="${c}" x="${x}" y="${y}" data-qa-text="t">${s}</text>`;
+const pill = (x, y, w, h, t, on = false, c = 'tn') => `<rect class="pl${on ? ' on' : ''}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}"/>${tx(x + w / 2, y + h / 2 + 1, t, on ? 'ta' : c)}`;
+const ar = (x1, y1, x2, y2, on = false, dash = false) => {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 12, p = d => `${(x2 - h * Math.cos(a + d)).toFixed(1)},${(y2 - h * Math.sin(a + d)).toFixed(1)}`;
+  return `<g class="ar${on ? ' on' : ''}"><line x1="${x1}" y1="${y1}" x2="${x2 - 6 * Math.cos(a)}" y2="${y2 - 6 * Math.sin(a)}" ${dash ? 'stroke-dasharray="6 9"' : ''}/><polygon points="${x2},${y2} ${p(.45)} ${p(-.45)}"/></g>`;
+};
+const cross = (x, y) => `<line class="xx" x1="${x - 11}" y1="${y - 11}" x2="${x + 11}" y2="${y + 11}"/><line class="xx" x1="${x + 11}" y1="${y - 11}" x2="${x - 11}" y2="${y + 11}"/>`;
+const cap = (state, arr) => arr[state.step];
+const S = (n, d = 1.2) => Array.from({ length: n }, (_, i) => ({ id: 's' + i, label: '', duration: d }));
+
+// ---------- Prática (feedback por alternativa, com a palavra-chave do enunciado em destaque) ----------
+function Q({ id, kicker, title, q, hint = '', opts, correct, fb, sources }) {
+  for (const [v] of opts) if (!fb[v]) throw new Error('feedback ausente: ' + id + ' ' + v);
+  return {
+    id, kind: 'pratica', kicker, title, sources, initialInputs: { a: '' }, auditDefault: false,
+    controls: [{ key: 'a', type: 'choice', label: 'Resposta', options: opts.map(([value, label]) => ({ value, label })) }],
+    auditCases: [{ id: 'certa', inputs: { a: correct } }, { id: 'errada', inputs: { a: opts.find(o => o[0] !== correct)[0] } }],
+    ready: s => s.step > 0 || s.inputs.a !== '', waitLabel: 'Escolha uma resposta',
+    steps: [{ id: 'pergunta', label: '', duration: .6 }, { id: 'resposta', label: '', duration: .6, cta: 'Conferir' }],
+    render({ state, time }) {
+      const a = state.inputs.a, e = M.enter(state.step === 0 ? time : 9, 0, .5), f = M.enter(state.step === 1 ? time : 0, .05, .5);
+      const longest = Object.values(fb).reduce((x, y) => y.length > x.length ? y : x, '');
+      const box = state.step === 1 && a ? `<p class="sc-feedback ${a === correct ? '' : 'wrong'}" style="${f.style}" data-qa-text="feedback">${fb[a]}</p>` : `<p class="sc-feedback" style="visibility:hidden" aria-hidden="true">${longest}</p>`;
+      return { html: `<div class="sc-center"><div class="sc-question" style="${e.style}"><p class="sc-say" data-qa-text="pergunta">${q}</p>${hint ? `<p class="sc-sub" data-qa-text="dica">${hint}</p>` : ''}${box}</div></div>`,
+        caption: state.step === 0 || !a ? (a ? 'Boa. Agora confira.' : 'Escolha uma resposta abaixo.') : a === correct ? 'Isso. Siga quando quiser.' : 'Leia a explicação: ela mostra a expressão que decide a resposta.' };
+    }
+  };
+}
+const kw = t => `<span class="kw">${t}</span>`;
+// ---------- Auxiliares de diagrama ----------
+// Colunas: itens {h, lines, tag}. seq: um item por passo (k0 = primeiro passo); all: todos entram juntos no passo k0.
+function cols(state, time, items, { k0 = 0, seq = true, allOn = false } = {}) {
+  const s = state.step, n = items.length, gap = 18, w = (680 - gap * (n - 1)) / n;
+  const maxL = Math.max(...items.map(i => i.lines.length)), hasTag = items.some(i => i.tag);
+  const H = 76 + maxL * 36 + (hasTag ? 66 : 0);
+  const g = i => seq ? K.rise(M.enter(s === k0 + i ? time : (s > k0 + i ? 1e9 : -1), .05, .5, 10)) : K.rise(M.enter(lt(state, time, k0), .05 + i * .1, .5, 10));
+  const onI = i => allOn || (seq ? s === k0 + i : false);
+  const wide = items.map((it, i) => { const x = i * (w + gap), on = onI(i);
+    return `${nd(x, 10, w, H, { on })}${tx(x + w / 2, 52, it.h, 'th')}<g ${g(i)}>${it.lines.map((l, j) => tx(x + w / 2, 98 + j * 36, l, 'tn')).join('')}${it.tag ? pill(x + 14, H - 56, w - 28, 44, it.tag, on || !seq) : ''}</g>`; }).join('');
+  let y = 0;
+  const narrow = items.map((it, i) => { const on = onI(i), h = 62 + it.lines.length * 34 + 10 + (it.tag ? 52 : 0), out = `${nd(0, y, 400, h, { on })}${tx(20, y + 34, it.h, 'th l')}<g ${g(i)}>${it.tag ? pill(20, y + h - 58, 240, 44, it.tag, on || !seq) : ''}${it.lines.map((l, j) => tx(20, y + 84 + j * 34 - 6, l, 'tn l')).join('')}</g>`; y += h + 14; return out; }).join('');
+  return K.diagram(wide, { w: 680, h: H + 20, narrow: { body: narrow, w: 400, h: y } });
+}
+// Cenário -> resposta, em linhas. Um passo por linha.
+function scen(state, time, rows, { lw = 300, rw = 340 } = {}) {
+  const s = state.step, n = rows.length, gap = 24, rh = 72, ax = lw + 12;
+  const wide = rows.map((r, i) => { const y = 10 + i * (rh + gap), on = s === i, g = K.rise(M.enter(lt(state, time, i), .05, .5, 10));
+    return `<g ${g}>${nd(0, y, lw, rh, { on: false })}${tx(lw / 2, y + rh / 2 + 1, r[0], 'tn')}${ar(ax, y + rh / 2, 680 - rw - 8, y + rh / 2, on)}${nd(680 - rw, y, rw, rh, { on })}${tx(680 - rw / 2, y + rh / 2 + 1, r[1], on ? 'th' : 'th')}</g>`; }).join('');
+  const narrow = rows.map((r, i) => { const y = i * 134, on = s === i, g = K.rise(M.enter(lt(state, time, i), .05, .5, 10));
+    return `<g ${g}>${nd(0, y, 400, 50)}${tx(200, y + 26, r[0], 'tn')}${ar(200, y + 54, 200, y + 80, on)}${nd(0, y + 84, 400, 50, { on })}${tx(200, y + 110, r[1], 'th')}</g>`; }).join('');
+  return K.diagram(wide, { w: 680, h: n * (rh + gap) - gap + 20, narrow: { body: narrow, w: 400, h: n * 134 - 4 } });
+}
+// Três linhas: nome do serviço, o que faz, expressão-gatilho.
+function trio(state, time, rows, { lw = 290 } = {}) {
+  const s = state.step, all = s === rows.length;
+  const wide = rows.map((c, i) => { const y = 10 + i * 112, on = s === i || all, g = K.rise(M.enter(s === i ? time : (s > i ? 1e9 : -1), .05, .5, 10));
+    return `${nd(10, y, lw, 92, { on })}${tx(10 + lw / 2, y + 46, c[0], 'th')}<g ${g}>${ar(10 + lw + 8, y + 46, 10 + lw + 44, y + 46, on)}${tx(10 + lw + 60, y + 30, c[1], 'tn l')}${tx(10 + lw + 60, y + 64, c[2], on ? 'ta l' : 'tn l')}</g>`; }).join('');
+  const narrow = rows.map((c, i) => { const y = i * 166, on = s === i || all, g = K.rise(M.enter(s === i ? time : (s > i ? 1e9 : -1), .05, .5, 10));
+    return `${nd(0, y, 400, 150, { on })}${tx(20, y + 34, c[0], 'th l')}<g ${g}>${tx(20, y + 78, c[1], 'tn l')}${tx(20, y + 112, c[2], on ? 'ta l' : 'tn l')}</g>`; }).join('');
+  return K.diagram(wide, { w: 680, h: rows.length * 112 + 6, narrow: { body: narrow, w: 400, h: rows.length * 166 - 16 } });
+}
+
+// ---------- Tela 1 · abertura ----------
+const abertura = {
+  id: 'abertura', kind: 'abertura', kicker: 'Custos e preços na AWS', title: 'A loja da Bia cresceu. Como a AWS cobra a fatura?', sources: ['price'],
+  steps: [{ id: 'loja', label: '', duration: 1.4 }, { id: 'blocos', label: '', duration: 1.4 }],
+  render({ state, time }) {
+    const parts = [['EC2', 'servidor'], ['S3', 'arquivos'], ['RDS', 'banco']];
+    const store = `<g ${R(state, time, 0, .1)}>${nd(10, 20, 260, 310)}${tx(140, 62, 'Loja da Bia')}${parts.map(([a, b], i) => `${nd(30, 95 + i * 78, 220, 62, { rx: 10 })}${tx(92, 127 + i * 78, a)}${tx(188, 127 + i * 78, b, 'tn')}`).join('')}</g>`;
+    const blocks = ['Como a AWS cobra', 'Modelos de compra do EC2', 'Contas e transferência', 'Ferramentas de custo', 'Estimar e otimizar'];
+    const list = blocks.map((b, i) => `<g ${K.rise(M.enter(lt(state, time, 1), .1 + i * .12, .5, 10))}>${pill(340, 14 + i * 66, 330, 54, `${i + 1} · ${b}`, false)}</g>`).join('');
+    const arrow = `<g ${R(state, time, 1, 0)}>${ar(280, 175, 332, 175, true)}</g>`;
+    const nStore = `<g ${R(state, time, 0, .1)}>${nd(50, 0, 300, 215)}${tx(200, 36, 'Loja da Bia')}${parts.map(([a, b], i) => `${nd(70, 60 + i * 50, 260, 42, { rx: 10 })}${tx(130, 81 + i * 50, a)}${tx(262, 81 + i * 50, b, 'tn')}`).join('')}</g>`;
+    const nList = blocks.map((b, i) => `<g ${K.rise(M.enter(lt(state, time, 1), .1 + i * .12, .5, 10))}>${pill(20, 262 + i * 52, 360, 44, `${i + 1} · ${b}`)}</g>`).join('');
+    const nArrow = `<g ${R(state, time, 1, 0)}>${ar(200, 222, 200, 256, true)}</g>`;
+    return { html: K.diagram(store + arrow + list, { w: 680, h: 350, narrow: { body: nStore + nArrow + nList, w: 400, h: 520 } }), caption: cap(state, ['A Bia vende pela internet e a loja roda na AWS: um servidor (EC2), arquivos (S3) e um banco (RDS). Chegou a fatura.', 'A aula tem cinco blocos. Cada um responde a uma pergunta de custo da prova e termina com uma checagem.']) };
+  }
+};
+
+// ---------- Tela 2 · como a AWS cobra ----------
+const cobra = {
+  id: 'cobra', kind: 'diagrama', kicker: 'Bloco 1 · Como a AWS cobra', title: 'Três princípios de preço', sources: ['price', 'ec2pricing'],
+  steps: S(4, 1.1),
+  render({ state, time }) {
+    const items = [
+      { h: 'Pagar pelo uso', lines: ['sem compromisso', 'sem adiantamento', 'paga o que usa'], tag: 'On-Demand' },
+      { h: 'Reservar', lines: ['compromisso de', '1 ou 3 anos', 'desconto sobre', 'o On-Demand'], tag: 'paga menos' },
+      { h: 'Usar mais', lines: ['preço por faixa', 'mais volume,', 'menor preço', 'por unidade'], tag: 'paga menos' }];
+    return { html: cols(state, time, items, { allOn: state.step === 3 }), caption: cap(state, ['Pagar pelo uso: a cobrança acompanha o consumo, sem contrato mínimo. É o modelo do EC2 On-Demand.', 'Pagar menos ao reservar: o compromisso de 1 ou 3 anos rende desconto. São as Reservadas e os Savings Plans.', 'Pagar menos ao usar mais: o preço por unidade cai por faixa de volume. Vale também para contas somadas no Organizations.', 'Regra da prova: quanto mais flexibilidade você abre mão, maior o desconto.']) };
+  }
+};
+
+// ---------- Tela 3 · Free Tier ----------
+const freetier = {
+  id: 'freetier', kind: 'diagrama', kicker: 'Bloco 1 · Nível gratuito', title: 'Free Tier: três tipos de oferta gratuita', sources: ['free'],
+  steps: S(4, 1.1),
+  render({ state, time }) {
+    const items = [
+      { h: 'Teste gratuito', lines: ['prazo curto', 'conta a partir da', 'ativação do', 'serviço'], tag: 'por prazo' },
+      { h: 'Créditos', lines: ['cliente novo', 'até US$ 200', 'conta gratuita', 'até 6 meses'], tag: 'modelo novo' },
+      { h: 'Sempre gratuito', lines: ['não expira', 'limite mensal', 'mais de 30', 'serviços'], tag: 'por limite' }];
+    return { html: cols(state, time, items, { allOn: state.step === 3 }), caption: cap(state, ['Teste gratuito: prazo curto que começa quando você ativa o serviço, não quando cria a conta.', 'Créditos: US$ 100 ao abrir a conta e até mais US$ 100 por atividades, para clientes novos. Substituem os antigos 12 meses gratuitos, que a prova ainda cita.', 'Sempre gratuito: não expira, mas tem limite de uso por mês.', 'Passou do limite ou do prazo: o excedente é cobrado a preço normal. É o que a prova espera.']) };
+  }
+};
+const q1 = Q({
+  id: 'q-free', kicker: 'Checagem · Como a AWS cobra', title: 'O nível gratuito acabou. O que acontece?', sources: ['free'],
+  q: `Uma empresa usa o ${kw('nível gratuito')} em vários serviços. O ${kw('prazo expira')} ou o uso passa dos limites. O que acontece?`, hint: 'Pense no que é cobrado: só o excedente ou tudo?',
+  opts: [['a', 'Paga as taxas padrão pelo uso que excede o nível gratuito'], ['b', 'A conta é suspensa até haver um plano de pagamento'], ['c', 'A AWS prorroga o nível gratuito por mais 30 dias'], ['d', 'O Suporte da AWS negocia uma taxa especial']], correct: 'a',
+  fb: {
+    a: `Certo. Passou do limite ou do prazo, o excedente é cobrado pelas taxas padrão de pagamento por uso. Gatilho: ${kw('uso que excede o nível gratuito')}.`,
+    b: `A conta não é suspensa nem congelada: o serviço continua e o excedente é cobrado. Por isso vale um alerta no Budgets antes de testar.`,
+    c: `Não há prorrogação automática. O prazo e o limite são definidos pela oferta, e o que passar é cobrado.`,
+    d: `O Suporte não negocia taxa para o excedente. O preço aplicado é o padrão, sem contato prévio.`
+  }
+});
+
+// ---------- Tela 5 · On-Demand x Spot ----------
+const odspot = {
+  id: 'odspot', kind: 'diagrama', kicker: 'Bloco 2 · Modelos de compra do EC2', title: 'On-Demand e Spot: sem compromisso, riscos opostos', sources: ['od', 'spot', 'ec2pricing'],
+  steps: S(2, 1.2),
+  render({ state, time }) {
+    const items = [
+      { h: 'On-Demand', lines: ['paga por hora ou segundo', 'sem compromisso', 'sem pagamento adiantado', 'a AWS não interrompe'], tag: 'preço de referência' },
+      { h: 'Spot', lines: ['capacidade ociosa', 'até 90% de desconto', 'a AWS pode interromper', 'aviso de 2 minutos'], tag: 'tolerante a falhas' }];
+    return { html: cols(state, time, items), caption: cap(state, ['On-Demand: paga só o tempo de uso e a AWS não interrompe. Todo outro modelo é comparado com ele.', 'Spot: capacidade ociosa com até 90% de desconto, que a AWS pode recuperar. Serve a carga tolerante a falhas e sem estado.']) };
+  }
+};
+
+// ---------- Tela 6 · Reservadas ----------
+const reservadas = {
+  id: 'reservadas', kind: 'diagrama', kicker: 'Bloco 2 · Modelos de compra do EC2', title: 'Instâncias Reservadas: desconto por compromisso', sources: ['ri', 'ec2pricing'],
+  steps: S(3, 1.2),
+  render({ state, time }) {
+    const s = state.step;
+    if (s === 0) {
+      const rows = [['On-Demand', 1, 'preço de referência', true], ['Standard', .28, 'até 72% menos', false], ['Convertible', .34, 'até 66% menos', false]];
+      const wide = rows.map((r, i) => { const y = 14 + i * 84, g = K.rise(M.enter(time, .1 + i * .15, .5, 10));
+        return `<g ${g}>${tx(0, y + 30, r[0], 'tx l')}<rect class="bar${r[3] ? ' base' : ''}" x="190" y="${y}" width="${(480 * r[1]).toFixed(0)}" height="60" rx="10"/>${r[3] ? tx(430, y + 31, r[2], 'tn') : tx(190 + 480 * r[1] + 16, y + 31, r[2], 'ta l')}</g>`; }).join('') + tx(0, 282, 'preço por hora, no desconto máximo (proporção ilustrativa)', 'tn l');
+      const narrow = rows.map((r, i) => { const y = i * 104, g = K.rise(M.enter(time, .1 + i * .15, .5, 10));
+        return `<g ${g}>${tx(0, y + 18, r[0], 'tx l')}${r[3] ? '' : tx(400, y + 18, r[2], 'ta l').replace('class="ta l"', 'class="ta" style="text-anchor:end"')}<rect class="bar${r[3] ? ' base' : ''}" x="0" y="${y + 38}" width="${(400 * r[1]).toFixed(0)}" height="48" rx="10"/>${r[3] ? tx(200, y + 63, r[2], 'tn') : ''}</g>`; }).join('') + tx(0, 336, 'proporção ilustrativa', 'tn l');
+      return { html: K.diagram(wide, { w: 680, h: 300, narrow: { body: narrow, w: 400, h: 350 } }), caption: 'Reservada: compromisso de 1 ou 3 anos em troca de desconto. No melhor caso, a Standard custa até 72% menos que o On-Demand.' };
+    }
+    const g1 = [{ h: 'Standard', lines: ['até 72% de desconto', 'troca pouco: AZ e tamanho', 'revende no Marketplace'], tag: 'maior desconto' }, { h: 'Convertible', lines: ['até 66% de desconto', 'troca família e SO', 'não vai ao Marketplace'], tag: 'mais flexível' }];
+    const g2 = [{ h: 'No Upfront', lines: ['nada adiantado', 'parcelas mensais'], tag: 'menor desconto' }, { h: 'Partial Upfront', lines: ['parte adiantada', 'resto em parcelas'], tag: 'desconto médio' }, { h: 'All Upfront', lines: ['tudo adiantado', 'sem parcelas'], tag: 'maior desconto' }];
+    return { html: cols(state, time, s === 1 ? g1 : g2, { k0: s, seq: false }), caption: s === 1 ? 'Standard dá mais desconto e pode ser revendida no Marketplace de Reservadas. Convertible troca a família, com desconto menor.' : 'A forma de pagamento tem três níveis: No, Partial e All Upfront. Quanto mais adiantado, maior o desconto.' };
+  }
+};
+
+// ---------- Tela 7 · Savings Plans ----------
+const savings = {
+  id: 'savings', kind: 'diagrama', kicker: 'Bloco 2 · Modelos de compra do EC2', title: 'Savings Plans: compromisso de gasto por hora', sources: ['sp', 'sptypes'],
+  steps: S(3, 1.2),
+  render({ state, time }) {
+    const items = [
+      { h: 'Savings Plans', lines: ['US$ por hora', '1 ou 3 anos', 'No, Partial ou', 'All Upfront'], tag: 'compromisso' },
+      { h: 'Compute', lines: ['EC2, Fargate', 'e Lambda', 'qualquer Região', 'até 66%'], tag: 'mais flexível' },
+      { h: 'EC2 Instance', lines: ['uma família', 'numa Região', 'tamanho e SO', 'livres'], tag: 'maior desconto' }];
+    return { html: cols(state, time, items), caption: cap(state, ['Savings Plans: você se compromete com um gasto em US$ por hora, por 1 ou 3 anos. O uso acima disso é cobrado como On-Demand.', 'Compute Savings Plans: qualquer família, tamanho, Região e SO, e também Fargate e Lambda. Até 66% de desconto.', 'EC2 Instance Savings Plans: uma família numa Região, com tamanho e SO livres. Desconto maior, até 72%.']) };
+  }
+};
+const q2 = Q({
+  id: 'q-conv', kicker: 'Checagem · Reservadas', title: 'O cliente quer trocar a família no meio do contrato', sources: ['ri'],
+  q: `A Livraria Beta quer o desconto de instâncias reservadas por 3 anos, mas pode precisar ${kw('trocar a família de instância')} durante o contrato. Qual opção atende?`, hint: 'Qual das duas classes troca família?',
+  opts: [['a', 'Instâncias Reservadas Convertible'], ['b', 'Instâncias Reservadas Standard'], ['c', 'Instâncias Spot'], ['d', 'Instâncias On-Demand']], correct: 'a',
+  fb: {
+    a: `Certo. A Convertible permite trocar família, SO e tenancy, com desconto menor (até 66%). Gatilho: ${kw('trocar a família de instância')}.`,
+    b: `A Standard dá o maior desconto (até 72%), mas troca pouco: AZ e tamanho. Ela pode ser revendida no Marketplace, mas não troca de família.`,
+    c: `Spot não tem compromisso nem desconto de reserva, e a AWS pode interromper. O enunciado pede o desconto da reserva.`,
+    d: `On-Demand não exige compromisso, então não há reserva para trocar. O enunciado pede desconto por 3 anos.`
+  }
+});
+
+// ---------- Tela 9 · Dedicated Host x Instance ----------
+const dedicated = {
+  id: 'dedicated', kind: 'diagrama', kicker: 'Bloco 2 · Modelos de compra do EC2', title: 'Dedicated Host x Dedicated Instance', sources: ['dh', 'di'],
+  steps: S(2, 1.2),
+  render({ state, time }) {
+    const items = [
+      { h: 'Dedicated Host', lines: ['servidor físico só seu', 'vê soquetes e núcleos', 'licença própria (BYOL)', 'conformidade'], tag: 'licença por soquete' },
+      { h: 'Dedicated Instance', lines: ['hardware de uma conta', 'isola dos outros clientes', 'não vê soquetes', 'BYOL só parcial'], tag: 'só isolamento' }];
+    return { html: cols(state, time, items), caption: cap(state, ['Dedicated Host: servidor físico só seu. Você vê soquetes e núcleos, então usa licenças por soquete ou núcleo e atende conformidade.', 'Dedicated Instance: instância em hardware dedicado a uma só conta. Isola, mas não mostra soquetes nem núcleos.']) };
+  }
+};
+
+// ---------- Tela 10 · escolher pelo cenário ----------
+const decisao = {
+  id: 'decisao', kind: 'diagrama', kicker: 'Bloco 2 · Cenário e modelo', title: 'O cenário do enunciado escolhe o modelo', sources: ['purch', 'ec2pricing'],
+  steps: S(4, 1.1),
+  render({ state, time }) {
+    const rows = [['12 horas sem interrupção', 'On-Demand'], ['3 anos, carga estável', 'Reservada ou Savings Plan'], ['lote que pode reiniciar', 'Spot'], ['licença por soquete', 'Dedicated Host']];
+    return { html: scen(state, time, rows), caption: cap(state, ['Carga curta que não pode ser interrompida, sem repetição: On-Demand. Sem interrupção elimina o Spot; sem repetição elimina a reserva.', 'Carga estável por 3 anos: Reservada ou Savings Plan. Compromisso longo é o que rende o desconto.', 'Lote que pode reiniciar, sem estado: Spot. É o menor custo para quem tolera interrupção.', 'Licença por soquete ou núcleo: Dedicated Host. Só ele mostra o servidor físico.']) };
+  }
+};
+const q3 = Q({
+  id: 'q-od12h', kicker: 'Checagem · Cenário e modelo', title: 'Uma execução de 12 horas, sem interrupção', sources: ['od', 'spot'],
+  q: `A Editora Lume vai rodar uma simulação de ${kw('12 horas')} que ${kw('não pode ser interrompida')}. Ela não se repetirá. Qual opção de compra do EC2 é a mais econômica?`, hint: 'Qual elimina o Spot? Qual elimina a reserva?',
+  opts: [['a', 'Instâncias Spot'], ['b', 'Instâncias Reservadas de 3 anos'], ['c', 'Instâncias On-Demand'], ['d', 'Dedicated Hosts']], correct: 'c',
+  fb: {
+    c: `Certo. Carga curta, sem previsão de repetir e sem interrupção é On-Demand: paga só as 12 horas, sem compromisso. Gatilho: ${kw('não pode ser interrompida')}.`,
+    a: `Spot é mais barato, mas a AWS pode recuperar a instância. Se isso ocorrer na hora 11, perde-se tudo. ${kw('Não pode ser interrompida')} elimina o Spot.`,
+    b: `Reservada exige compromisso de 1 ou 3 anos. Para uma execução única, o compromisso não compensa.`,
+    d: `Dedicated Host é para licença por soquete ou conformidade. O enunciado não fala de nenhum dos dois, e o custo é maior.`
+  }
+});
+const q4 = Q({
+  id: 'q-3anos', kicker: 'Checagem · Cenário e modelo', title: 'Carga previsível por 3 anos', sources: ['sp', 'ri'],
+  q: `Uma empresa executará uma carga de trabalho ${kw('previsível')} e crítica no EC2 pelos ${kw('próximos 3 anos')} e quer otimizar os custos. Qual opção atende?`, hint: 'Compromisso longo rende desconto.',
+  opts: [['a', 'Instâncias On-Demand'], ['b', 'Dedicated Hosts'], ['c', 'Savings Plans'], ['d', 'Instâncias Spot']], correct: 'c',
+  fb: {
+    c: `Certo. Carga previsível por 3 anos pede compromisso: Savings Plans (ou Reservadas) dão desconto sobre o On-Demand. Gatilho: ${kw('previsível por 3 anos')}.`,
+    a: `On-Demand é o preço de referência, sem desconto. Para 3 anos de uso contínuo, é o mais caro.`,
+    b: `Dedicated Host é para licença por soquete ou conformidade, não para reduzir custo de uma carga comum.`,
+    d: `Spot pode ser interrompido, e a carga é crítica. Interromper não é aceitável.`
+  }
+});
+const q5 = Q({
+  id: 'q-host', kicker: 'Checagem · Cenário e modelo', title: 'Licença presa a soquetes e núcleos', sources: ['dh'],
+  q: `Uma empresa precisa usar licenças de software vinculadas a ${kw('soquetes e núcleos físicos')} e quer ${kw('visibilidade')} desses recursos do servidor. Qual opção atende?`, hint: 'Quem mostra o servidor físico?',
+  opts: [['a', 'Instâncias Spot'], ['b', 'Savings Plans'], ['c', 'Dedicated Instances'], ['d', 'Amazon EC2 Dedicated Hosts']], correct: 'd',
+  fb: {
+    d: `Certo. O Dedicated Host é um servidor físico só seu e mostra soquetes e núcleos, o que sustenta licenças por servidor. Gatilho: ${kw('licença por soquete ou núcleo')}.`,
+    a: `Spot trata de preço e pode ser interrompido. Não dá controle sobre o servidor físico.`,
+    b: `Savings Plans é um compromisso de gasto por hora. É desconto, não visibilidade do hardware.`,
+    c: `Dedicated Instance isola o hardware, mas não mostra soquetes nem núcleos. É a pegadinha clássica: só o Host serve a licença por soquete.`
+  }
+});
+
+// ---------- Tela 14 · transferência de dados ----------
+const transfer = {
+  id: 'transfer', kind: 'diagrama', kicker: 'Bloco 3 · Contas e transferência', title: 'Transferência de dados: entrada grátis, saída cobrada', sources: ['transf', 'ec2pricing'],
+  steps: S(4, 1.1),
+  render({ state, time }) {
+    const rows = [['dados entrando na AWS', 'grátis'], ['dados saindo para a internet', 'cobrada'], ['dados entre Regiões', 'cobrada'], ['o mesmo serviço', 'preço muda por Região']];
+    return { html: scen(state, time, rows, { lw: 330, rw: 310 }), caption: cap(state, ['A entrada de dados pela internet costuma ser gratuita.', 'A saída para a internet é cobrada por GB, com uma franquia mensal gratuita.', 'Mover dados entre Regiões também costuma gerar cobrança. Nem toda transferência interna é gratuita.', 'O preço do mesmo serviço varia de uma Região para outra.']) };
+  }
+};
+
+// ---------- Tela 15 · Organizations: faturamento consolidado ----------
+const orgs = {
+  id: 'orgs', kind: 'diagrama', kicker: 'Bloco 3 · Contas', title: 'Organizations: várias contas, uma fatura', sources: ['org', 'cons'],
+  steps: S(3),
+  render({ state, time }) {
+    const s = state.step, e = (k, d) => R(state, time, k, d);
+    const acc = ['Loja', 'Testes', 'Financeiro'].map((n, i) => `${nd(24 + i * 221, 140, 190, 80, { on: s === 0 })}${tx(119 + i * 221, 181, n)}`).join('');
+    const bar = `<g ${e(2)}><rect class="pl on" x="24" y="80" width="632" height="42" rx="10"/>${tx(340, 102, 'uso somado: desconto por volume', 'ta')}</g>`;
+    const bill = `<g ${e(1)}>${[250, 340, 430].map((x, i) => ar(119 + i * 221, 222, x, 296, true)).join('')}${pill(190, 300, 300, 50, '1 fatura única', true, 'ta')}</g>`;
+    const nAcc = ['Loja', 'Testes', 'Financeiro'].map((n, i) => `${nd(20, 130 + i * 66, 360, 54, { on: s === 0 })}${tx(200, 157 + i * 66, n)}`).join('');
+    const nBar = `<g ${e(2)}><rect class="pl on" x="20" y="70" width="360" height="42" rx="10"/>${tx(200, 92, 'desconto por volume', 'ta')}</g>`;
+    const nBill = `<g ${e(1)}>${ar(200, 340, 200, 398, true)}${pill(60, 402, 280, 50, '1 fatura única', true, 'ta')}</g>`;
+    return { html: K.diagram(`${nd(0, 10, 680, 250, { dash: true })}${tx(24, 48, 'Organizations', 'tx l')}${acc}${bar}${bill}`, { w: 680, h: 360, narrow: { body: `${nd(0, 0, 400, 340, { dash: true })}${tx(20, 38, 'Organizations', 'tx l')}${nAcc}${nBar}${nBill}`, w: 400, h: 460 } }), caption: cap(state, ['A Bia agora tem três contas AWS. No Organizations, a conta de gerenciamento paga e as demais são contas-membro.', 'Faturamento consolidado: uma fatura única para todas as contas, com o gasto detalhado por conta.', 'O uso das contas é somado, o que alcança descontos por volume. Reservas e Savings Plans também são compartilhados.']) };
+  }
+};
+
+// ---------- Tela 16 · tags de alocação de custos ----------
+const tags = {
+  id: 'tags', kind: 'explicar', kicker: 'Bloco 3 · Contas', title: 'Tags de alocação de custos: gasto por projeto', sources: ['tags'],
+  steps: S(3),
+  render({ state, time }) {
+    const s = state.step, e = (k, d) => R(state, time, k, d);
+    const res = ['EC2', 'S3', 'RDS'].map((n, i) => `<g ${e(0, .1 + i * .1)}>${nd(0, 10 + i * 84, 290, 68)}${tx(52, 45 + i * 84, n)}${pill(108, 20 + i * 84, 170, 48, 'projeto = loja', s === 0)}</g>`).join('');
+    const act = `<g ${e(1)}>${ar(296, 130, 340, 130, true)}${pill(346, 105, 214, 50, 'tag ativada', s === 1)}</g>`;
+    const out = `<g ${e(2)}>${['Cost Explorer', 'Budgets', 'relatórios de custo'].map((t, i) => pill(346, 180 + i * 56, 214, 46, t, s === 2)).join('')}</g>`;
+    return { html: K.split({ say: 'As <span class="sc-term">tags de alocação de custos</span> mostram o gasto por projeto, equipe ou ambiente.', read: 'Uma tag é um par de chave e valor, como projeto = loja. Ela só vira tag de alocação de custos depois de ativada no console de cobrança, e vale a partir da ativação. Depois, serve de filtro nos relatórios de custo. Esquecer de ativar é o erro clássico.', visual: sv(560, 350, res + act + out) }),
+      caption: cap(state, ['Cada recurso da loja recebe uma tag: um par de chave e valor, aqui projeto = loja.', 'A tag só vira tag de alocação de custos depois de ativada no console de cobrança. Não vale para o passado.', 'Ativada, ela aparece como filtro no Cost Explorer, no Budgets e nos relatórios de custo.']) };
+  }
+};
+const q6 = Q({
+  id: 'q-org', kicker: 'Checagem · Contas', title: 'Várias contas, uma fatura, desconto por volume', sources: ['cons', 'org'],
+  q: `Uma empresa tem ${kw('várias contas AWS')} e quer ${kw('uma única fatura')} e ${kw('descontos por volume')} somando o uso. Qual recurso atende?`, hint: 'Quem soma contas, alerta ou estima?',
+  opts: [['a', 'Faturamento consolidado do AWS Organizations'], ['b', 'AWS Budgets com um orçamento por conta'], ['c', 'AWS Pricing Calculator'], ['d', 'Tags de alocação de custos']], correct: 'a',
+  fb: {
+    a: `Certo. O faturamento consolidado junta as contas em uma fatura única e soma o uso para descontos por volume. Gatilho: ${kw('várias contas, uma fatura')}.`,
+    b: `Budgets só alerta sobre limites de custo ou uso. Não junta faturas nem gera desconto.`,
+    c: `A Pricing Calculator estima custos de uma arquitetura futura. Não trata de fatura nem de desconto por volume.`,
+    d: `Tags mostram o gasto por projeto dentro dos relatórios. Não unem faturas nem somam o uso das contas.`
+  }
+});
+
+// ---------- Tela 18 · mock: um orçamento do Budgets ----------
+const jsonMock = (state, time, lines, title) => {
+  const s = state.step, t = s > 0 ? 1e9 : time;
+  const out = lines.map((l, i) => { const e = M.enter(t, .1 + i * .1, .35, 6); const hl = l[1] === s && s > 0; return `<span class="${hl ? 'hl' : ''}" style="${e.style};display:block;white-space:pre">${esc(l[0])}</span>`; }).join('');
+  return `<div class="sc-center"><div class="mock" data-qa-text="json"><div class="mock-bar"><i></i><i></i><i></i><span>${esc(title)}</span><em>simulação</em></div><pre>${out}</pre></div></div>`;
+};
+const mockBudgets = {
+  id: 'mockbudgets', kind: 'mock', kicker: 'Bloco 4 · Ferramentas de custo', title: 'Um orçamento do AWS Budgets, como ele é configurado', sources: ['budgets'],
+  steps: S(4, 1.3),
+  render({ state, time }) {
+    const L = [['orçamento: custo-mensal-loja', 0], ['tipo: custo, mensal', 0], ['valor: US$ 1.000,00', 1], ['alerta 1: gasto real >= 80%', 2], ['alerta 2: gasto previsto >= 100%', 3], ['aviso por: e-mail ou Amazon SNS', 3]];
+    return { html: jsonMock(state, time, L, 'orcamento-custo-mensal'), caption: cap(state, ['A Bia quer ser avisada antes de a conta fechar. Este é um orçamento do AWS Budgets, mostrado como simulação.', 'O valor do orçamento é ela quem define: US$ 1.000 por mês. O Budgets compara o gasto com esse limite.', 'Alerta de gasto real: o aviso sai quando o gasto atinge 80% do valor.', 'Alerta de gasto previsto: avisa antes de estourar. A notificação sai por e-mail ou por Amazon SNS.']) };
+  }
+};
+
+// ---------- Tela 19 · Calculator, Budgets, Explorer ----------
+const ferr = {
+  id: 'ferr', kind: 'diagrama', kicker: 'Bloco 4 · Ferramentas de custo', title: 'Estimar, alertar, visualizar: três ferramentas', sources: ['pc', 'budgets', 'ce'],
+  steps: S(4, 1.1),
+  render({ state, time }) {
+    const rows = [['Pricing Calculator', 'estima antes de criar', 'gatilho: estimar antes'], ['AWS Budgets', 'alerta quando passa do limite', 'gatilho: alertar, limite'], ['Cost Explorer', 'histórico e previsão visual', 'gatilho: histórico, gráficos']];
+    return { html: trio(state, time, rows), caption: cap(state, ['Pricing Calculator: estima o custo de uma arquitetura que ainda não existe. Não cria recursos.', 'AWS Budgets: compara o gasto, real ou previsto, com um limite que você define e avisa.', 'Cost Explorer: mostra em gráficos o que já foi gasto, com previsão e recomendações de redimensionamento.', 'Macete: estimar antes, alertar durante, visualizar depois.']) };
+  }
+};
+
+// ---------- Tela 20 · CUR, Explorer, Anomaly Detection ----------
+const cur = {
+  id: 'cur', kind: 'diagrama', kicker: 'Bloco 4 · Ferramentas de custo', title: 'Relatório detalhado ou gráfico? E gasto incomum?', sources: ['cur', 'ce', 'cad'],
+  steps: S(4, 1.1),
+  render({ state, time }) {
+    const rows = [['Cost and Usage Report', 'o dado mais detalhado, no S3', 'gatilho: Athena, QuickSight'], ['Cost Explorer', 'resume em gráficos', 'gatilho: ver o histórico'], ['Cost Anomaly Detection', 'ML aponta gasto fora do padrão', 'gatilho: gasto incomum']];
+    return { html: trio(state, time, rows), caption: cap(state, ['Cost and Usage Report: o conjunto mais completo de dados de custo e uso, entregue em um bucket do S3 para Athena ou QuickSight.', 'Cost Explorer: visão resumida em gráficos. Para o detalhe máximo, a resposta é o CUR.', 'Cost Anomaly Detection: usa machine learning para achar gasto fora do padrão. O Budgets exige um limite que você define.', 'Detalhe no S3 é CUR. Gráfico e histórico é Explorer. Gasto incomum é Anomaly Detection.']) };
+  }
+};
+const q7 = Q({
+  id: 'q-budgets', kicker: 'Checagem · Ferramentas de custo', title: 'O cliente quer receber um alerta de gasto', sources: ['budgets', 'ce', 'pc'],
+  q: `Uma empresa quer receber um ${kw('e-mail quando o gasto mensal real atingir 80%')} de um valor definido por ela. Qual serviço deve usar?`, hint: 'Alertar, analisar ou estimar?',
+  opts: [['a', 'AWS Cost Explorer'], ['b', 'AWS Pricing Calculator'], ['c', 'AWS Budgets'], ['d', 'AWS Cost Anomaly Detection']], correct: 'c',
+  fb: {
+    c: `Certo. O Budgets compara o gasto com um limite definido por você e envia alertas ao atingir percentuais. Gatilho: ${kw('alerta ao atingir 80%')}.`,
+    a: `O Cost Explorer analisa gastos passados e projeta, em gráficos. Ele não envia alerta por limite. Gatilho dele: ${kw('visualizar o histórico')}.`,
+    b: `A Pricing Calculator estima custos antes de criar recursos. Não acompanha o gasto real. Gatilho dela: ${kw('estimar antes')}.`,
+    d: `O Anomaly Detection aponta gasto fora do padrão aprendido, sem limite fixo. O enunciado traz um valor definido pela empresa: é o Budgets.`
+  }
+});
+const q8 = Q({
+  id: 'q-cur', kicker: 'Checagem · Ferramentas de custo', title: 'O relatório mais detalhado, no S3', sources: ['cur', 'ce'],
+  q: `Uma empresa quer o ${kw('relatório mais detalhado possível')} de uso e custos, entregue em um ${kw('bucket do S3')} para análise no Amazon Athena. O que deve usar?`, hint: 'Gráfico resumido ou dado bruto?',
+  opts: [['a', 'AWS Cost Explorer'], ['b', 'AWS Cost and Usage Report'], ['c', 'AWS Budgets'], ['d', 'AWS Pricing Calculator']], correct: 'b',
+  fb: {
+    b: `Certo. O CUR é o conjunto mais completo de dados de custo e uso, entregue no S3 para Athena e QuickSight. Gatilho: ${kw('mais detalhado, no S3')}.`,
+    a: `O Cost Explorer mostra uma visão resumida em gráficos, não entrega o dado bruto em um bucket. É a pegadinha CUR x Explorer.`,
+    c: `O Budgets define alertas de limite. Não gera relatório detalhado de custo e uso.`,
+    d: `A Pricing Calculator estima custos futuros. O CUR trata do que já foi gasto.`
+  }
+});
+
+// ---------- Tela 23 · TCO, Migration Evaluator, Compute Optimizer ----------
+const tco = {
+  id: 'tco', kind: 'diagrama', kicker: 'Bloco 5 · Estimar e otimizar', title: 'TCO, Migration Evaluator e Compute Optimizer', sources: ['me', 'co'],
+  steps: S(4, 1.1),
+  render({ state, time }) {
+    const rows = [['TCO', 'custo total, direto e indireto', 'ex.: energia, hardware, equipe'], ['Migration Evaluator', 'business case do on-premises', 'gatilho: consumo atual'], ['Compute Optimizer', 'tamanho ideal por métricas', 'gatilho: baixo uso']];
+    return { html: trio(state, time, rows), caption: cap(state, ['TCO é o custo total de ter e operar a infraestrutura: hardware, energia, refrigeração, espaço e equipe. Ao migrar, parte disso deixa de existir.', 'Migration Evaluator: monta o business case a partir do consumo real dos servidores on-premises. A Pricing Calculator parte de números informados.', 'Compute Optimizer: analisa métricas de uso e recomenda o tamanho ideal para EC2, EBS e Lambda. Isso é dimensionamento.', 'Consumo atual do ambiente local é Migration Evaluator. Instância com baixo uso é Compute Optimizer.']) };
+  }
+};
+const q9 = Q({
+  id: 'q-mig', kicker: 'Checagem · Estimar e otimizar', title: 'O cliente quer o business case da migração', sources: ['me', 'pc'],
+  q: `Antes de migrar, uma empresa quer montar um ${kw('business case')} com base no ${kw('consumo atual de seus servidores on-premises')} e estimar os custos na AWS. Qual serviço atende?`, hint: 'Premissas suas ou consumo real?',
+  opts: [['a', 'AWS Pricing Calculator'], ['b', 'AWS Cost Explorer'], ['c', 'AWS Migration Evaluator'], ['d', 'AWS Application Migration Service']], correct: 'c',
+  fb: {
+    c: `Certo. O Migration Evaluator analisa o consumo real do ambiente local e projeta os custos na AWS. Gatilho: ${kw('consumo atual on-premises')}.`,
+    a: `A Pricing Calculator parte das configurações que você informa, não do consumo medido do ambiente local. É a pegadinha.`,
+    b: `O Cost Explorer analisa custos já incorridos na AWS. Não conhece o ambiente local.`,
+    d: `O Application Migration Service executa a migração dos servidores. Não monta business case de custo.`
+  }
+});
+
+// ---------- Tela 25 · tela-cola ----------
+const cola = {
+  id: 'cola', kind: 'explicar', kicker: 'Revisão de véspera', title: 'Cola: as pegadinhas de custo lado a lado', sources: ['purch', 'ri', 'sptypes', 'budgets', 'ce', 'cur', 'pc'],
+  steps: S(4, 1),
+  render({ state, time }) {
+    const B = [
+      ['Modelo pelo cenário', [['On-Demand', 'teste, sem compromisso, 12 h sem interrupção'], ['Reservada ou Savings Plan', '1 ou 3 anos, carga estável'], ['Spot', 'lote que reinicia, sem estado'], ['Dedicated Host', 'licença por soquete, conformidade']]],
+      ['Compromisso', [['Standard', 'maior desconto, revende no Marketplace'], ['Convertible', 'troca a família'], ['Compute', 'família e Região livres, Fargate, Lambda'], ['EC2 Instance', 'uma família numa Região']]],
+      ['Ferramenta pela pergunta', [['Pricing Calculator', 'estimar antes de criar'], ['Budgets', 'alertar no limite'], ['Cost Explorer', 'histórico, previsão, gráficos']]],
+      ['Relatório e conta', [['CUR', 'o mais detalhado, S3, Athena'], ['Anomaly Detection', 'gasto fora do padrão'], ['Organizations', 'uma fatura, desconto por volume'], ['Tags', 'custo por projeto, ativar']]]
+    ];
+    const html = B.map((b, i) => { const g = M.enter(lt(state, time, i), .05, .45, 8); return `<div class="cb ${state.step === i ? 'on' : ''}" style="opacity:${(.3 + .7 * g.p).toFixed(3)}"><h4>${b[0]}</h4><div class="r">${b[1].map(r => `<b>${r[0]}</b><span>${r[1]}</span>`).join('')}</div></div>`; }).join('');
+    return { html: `<div class="cola" data-qa-text="cola">${html}</div>`, caption: cap(state, ['Modelo: o cenário decide. Sem interrupção tira o Spot, sem repetição tira a reserva, licença por soquete pede o Host.', 'Compromisso: Standard rende mais, Convertible troca a família. Compute é flexível, EC2 Instance rende mais.', 'Ferramenta: estimar é Calculator, alertar é Budgets, visualizar o histórico é Explorer.', 'Relatório bruto no S3 é CUR. Gasto incomum é Anomaly Detection. Várias contas, uma fatura, é Organizations.']) };
+  }
+};
+
+// ---------- Telas 26-28 · recuperação ----------
+const r1 = Q({
+  id: 'r-spot', kicker: 'Recuperação 1 de 3', title: 'O que ficou: modelo de compra', sources: ['spot'],
+  q: `Uma empresa executa milhares de simulações com o AWS Batch. Cada uma ${kw('não tem estado')}, é ${kw('tolerante a falhas')} e dura até 3 horas. Qual modelo de precificação otimiza o custo?`, hint: 'Pode reiniciar sem perda.',
+  opts: [['a', 'Instâncias Reservadas'], ['b', 'Dedicated Instances'], ['c', 'Instâncias Spot'], ['d', 'Instâncias On-Demand']], correct: 'c',
+  fb: {
+    c: `Certo. Spot usa capacidade ociosa com até 90% de desconto e serve a carga sem estado e tolerante a falhas. Gatilho: ${kw('sem estado, tolerante a falhas')}.`,
+    a: `Reservada exige compromisso de 1 ou 3 anos e serve a carga estável e contínua. Não é o menor custo para simulações que podem reiniciar.`,
+    b: `Dedicated Instance só isola o hardware de uma conta. Não reduz custo, e o enunciado não pede isolamento.`,
+    d: `On-Demand não é interrompido, mas custa mais. Como a carga tolera falhas, o Spot sai mais barato.`
+  }
+});
+const r2 = Q({
+  id: 'r-calc', kicker: 'Recuperação 2 de 3', title: 'O que ficou: estimar, alertar ou visualizar', sources: ['pc', 'ce', 'budgets'],
+  q: `Uma empresa quer ${kw('estimar o custo mensal')} de uma arquitetura planejada ${kw('antes de criar qualquer recurso')}. Qual ferramenta deve usar?`, hint: 'O recurso ainda não existe.',
+  opts: [['a', 'AWS Pricing Calculator'], ['b', 'AWS Cost Explorer'], ['c', 'AWS Budgets'], ['d', 'AWS Cost and Usage Report']], correct: 'a',
+  fb: {
+    a: `Certo. A Pricing Calculator estima custos de uma arquitetura planejada a partir das configurações informadas. Gatilho: ${kw('estimar antes de criar')}.`,
+    b: `O Cost Explorer analisa o que já foi gasto. Não há gasto para analisar antes de criar os recursos.`,
+    c: `O Budgets alerta sobre gasto real ou previsto de recursos existentes. Não estima uma arquitetura nova.`,
+    d: `O CUR detalha o custo e o uso que já ocorreram. Não estima o futuro.`
+  }
+});
+const r3 = Q({
+  id: 'r-compute', kicker: 'Recuperação 3 de 3', title: 'O que ficou: dimensionamento', sources: ['co'],
+  q: `Uma empresa tem instâncias EC2 com ${kw('baixo uso')} e quer ${kw('redimensioná-las')}. Qual serviço recomenda o tamanho ideal?`, hint: 'Métricas de uso e recomendação.',
+  opts: [['a', 'AWS Compute Optimizer'], ['b', 'AWS Config'], ['c', 'AWS Cost Anomaly Detection'], ['d', 'AWS Budgets']], correct: 'a',
+  fb: {
+    a: `Certo. O Compute Optimizer analisa métricas de uso e recomenda o tamanho ideal para EC2, EBS e Lambda. Gatilho: ${kw('baixo uso, redimensionar')}.`,
+    b: `O Config registra a configuração dos recursos e checa conformidade. Não recomenda tamanho.`,
+    c: `O Anomaly Detection aponta gasto fora do padrão. Não analisa o uso das instâncias nem recomenda tamanho.`,
+    d: `O Budgets alerta sobre limites de custo. Não recomenda tamanho de instância.`
+  }
+});
+
+// ---------- Tela 29 · resumo ----------
+const resumo = {
+  id: 'resumo', kind: 'resumo', kicker: 'Resumo', title: 'A fatura da Bia, decisão por decisão', sources: ['price'],
+  steps: [{ id: 'cards', label: '', duration: 1.2 }],
+  render({ time }) {
+    return { html: K.cards([
+      { icon: '1', text: 'A AWS cobra pelo uso, dá desconto por compromisso e por volume.', sub: 'Free Tier: excedente é cobrado.' },
+      { icon: '2', text: 'O cenário escolhe o modelo: On-Demand, Reservada ou Savings Plan, Spot, Dedicated Host.', sub: 'Sem interrupção tira o Spot.' },
+      { icon: '3', text: 'Organizations soma as contas. Tags mostram o custo por projeto.', sub: 'Entrada grátis, saída cobrada.' },
+      { icon: '4', text: 'Calculator estima, Budgets alerta, Explorer mostra, CUR detalha.', sub: 'Migration Evaluator e Compute Optimizer fecham.' }], time), caption: 'Na prova, a expressão do enunciado aponta o modelo ou a ferramenta. Agora você sabe lê-la.' };
+  }
+};
+
+const sources = [
+  { id: 'price', title: 'Preços da AWS', url: 'https://aws.amazon.com/pricing/', note: 'Pague pelo uso, economize ao reservar e pague menos ao usar mais' },
+  { id: 'free', title: 'AWS Free Tier', url: 'https://aws.amazon.com/free/', note: 'Sempre gratuito, testes de curto prazo e créditos para novos clientes (US$ 100 + até US$ 100); conta gratuita por até 6 meses. Divergência: a prova clássica ainda cita 12 meses gratuitos, modelo anterior aos créditos' },
+  { id: 'ec2pricing', title: 'Preços do Amazon EC2', url: 'https://aws.amazon.com/ec2/pricing/', note: 'Opções de compra: On-Demand, Savings Plans (até 72%), Spot (até 90%), Dedicated Hosts' },
+  { id: 'od', title: 'Preços do EC2 On-Demand', url: 'https://aws.amazon.com/ec2/pricing/on-demand/', note: 'Cobrança por hora ou segundo (mínimo de 60 s); transferência de dados entrando e saindo; franquia de saída de 100 GB por mês' },
+  { id: 'purch', title: 'Opções de compra de instâncias do EC2', url: 'https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-purchasing-options.html', note: 'Comparação entre os modelos de compra' },
+  { id: 'ri', title: 'Preços do EC2 com Instâncias Reservadas', url: 'https://aws.amazon.com/ec2/pricing/reserved-instances/', note: 'Standard até 72% e Convertible até 66%; 1 ou 3 anos; No, Partial e All Upfront; só Standard vai ao Marketplace' },
+  { id: 'sp', title: 'O que são Savings Plans', url: 'https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html', note: 'Compromisso de gasto por hora por 1 ou 3 anos; três formas de pagamento' },
+  { id: 'sptypes', title: 'Tipos de Savings Plans', url: 'https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html', note: 'Compute até 66% (inclui Fargate e Lambda); EC2 Instance até 72% (uma família numa Região)' },
+  { id: 'spot', title: 'Instâncias Spot do Amazon EC2', url: 'https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html', note: 'Capacidade ociosa; aviso de interrupção de dois minutos; indicado para lote e análise de dados. Desconto de até 90% em aws.amazon.com/ec2/pricing' },
+  { id: 'dh', title: 'Amazon EC2 Dedicated Hosts', url: 'https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-hosts-overview.html', note: 'Servidor físico dedicado; visibilidade de soquetes e núcleos; licenças por soquete, núcleo ou VM (BYOL)' },
+  { id: 'di', title: 'Amazon EC2 Dedicated Instances', url: 'https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-instance.html', note: 'Hardware dedicado a uma única conta, sem visibilidade de soquetes e núcleos' },
+  { id: 'transf', title: 'Preços de transferência de dados', url: 'https://aws.amazon.com/ec2/pricing/on-demand/', note: 'A prova trata a entrada pela internet como gratuita e a saída como cobrada; conferir a seção de transferência de dados da página' },
+  { id: 'org', title: 'O que é o AWS Organizations', url: 'https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html', note: 'Várias contas gerenciadas de forma central' },
+  { id: 'cons', title: 'Faturamento consolidado do AWS Organizations', url: 'https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/consolidated-billing.html', note: 'Uma fatura, uso combinado com descontos por volume, Reservadas e Savings Plans compartilhados, sem custo extra' },
+  { id: 'tags', title: 'Tags de alocação de custos', url: 'https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-alloc-tags.html', note: 'A tag precisa ser ativada no console de cobrança' },
+  { id: 'budgets', title: 'Gerenciando custos com o AWS Budgets', url: 'https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html', note: 'Alertas de gasto real ou previsto por e-mail ou SNS; ações de orçamento. O mock é simulação com valores fictícios' },
+  { id: 'ce', title: 'Analisando custos com o AWS Cost Explorer', url: 'https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html', note: 'Até 13 meses de histórico e previsão de 18 meses (a prova costuma falar em 12); recomendações de compra' },
+  { id: 'cur', title: 'O que são os AWS Cost and Usage Reports', url: 'https://docs.aws.amazon.com/cur/latest/userguide/what-is-cur.html', note: 'Conjunto mais completo de dados de custo e uso, entregue em um bucket do S3; Athena, Redshift e QuickSight (hoje chamado Quick)' },
+  { id: 'cad', title: 'Detectando gastos incomuns com o AWS Cost Anomaly Detection', url: 'https://docs.aws.amazon.com/cost-management/latest/userguide/manage-ad.html', note: 'Modelos de machine learning; alertas por e-mail ou SNS; causa raiz' },
+  { id: 'pc', title: 'AWS Pricing Calculator', url: 'https://aws.amazon.com/aws-cost-management/aws-pricing-calculator/', note: 'Estimativa de custo antes de criar recursos' },
+  { id: 'me', title: 'AWS Migration Evaluator', url: 'https://aws.amazon.com/migration-evaluator/', note: 'Business case a partir do ambiente on-premises, com coletor de dados ou inventário importado' },
+  { id: 'co', title: 'O que é o AWS Compute Optimizer', url: 'https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html', note: 'Recomendações de dimensionamento para EC2, EBS, Lambda e outros, com base em métricas de uso' }
+];
+window.lesson = LessonPlayer.create({ root: '#lesson', title: 'Custos e preços na AWS · CLF-C02', lang: 'pt-BR', sources,
+  slides: [abertura, cobra, freetier, q1, odspot, reservadas, savings, q2, dedicated, decisao, q3, q4, q5, transfer, orgs, tags, q6, mockBudgets, ferr, cur, q7, q8, tco, q9, cola, r1, r2, r3, resumo] });
+</script></body></html>

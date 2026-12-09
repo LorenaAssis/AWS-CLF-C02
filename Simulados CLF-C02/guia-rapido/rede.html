@@ -1,0 +1,1203 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rede e entrega de conteúdo · CLF-C02</title>
+<style>
+/* Guided lesson shell. Replace the tokens per subject; keep the hierarchy:
+   progress → title → scene → one narration line + one primary action. */
+:root {
+  --font:'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --bg:#f6f5f1;
+  --surface:#fff;
+  --ink:#14161b;
+  --muted:#6b6f78;
+  --faint:#a3a6ad;
+  --line:#e6e3dc;
+  --accent:#3b5bdb;
+  --accent-soft:#e9edff;
+  --accent-ink:#2a44b8;
+  --warm:#f59f00;
+  --warm-soft:#fff3d6;
+  --good:#0c8a5f;
+  --good-soft:#e3f6ee;
+  --bad:#d9480f;
+  --bad-soft:#fdebe2;
+  --radius:20px;
+  font-family:var(--font);
+  color:var(--ink);
+  background:var(--bg);
+  font-feature-settings:'cv11','ss01';
+  -webkit-font-smoothing:antialiased
+}
+* { box-sizing:border-box }
+html,body { margin:0; height:100% }
+body { background:var(--bg) }
+button,input,select,textarea { font:inherit; color:inherit }
+button { cursor:pointer }
+button:disabled { cursor:default }
+:focus-visible { outline:3px solid var(--accent); outline-offset:3px; border-radius:8px }
+
+.lp { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto; height:100dvh; max-width:1360px; margin:0 auto; padding:0 clamp(16px,3vw,44px) }
+.lp-top { display:flex; align-items:center; gap:24px; height:64px }
+.lp-course { margin:0; font-size:14px; font-weight:600; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:30%}
+.lp-progress { flex:1; display:flex; gap:4px }
+.lp-progress button { flex:1; background:none; border:0; padding:12px 0 }
+.lp-progress span { display:block; height:5px; border-radius:99px; background:var(--line) }
+.lp-progress .done span { background:color-mix(in srgb,var(--accent) 45%,var(--line)) }
+.lp-progress [aria-current] span { background:var(--accent) }
+.lp-progress button:hover span { background:var(--faint) }
+
+.lp-stage { display:flex; flex-direction:column; min-height:0; padding-top:6px }
+.lp-kicker { margin:0; font-size:13px; font-weight:650; letter-spacing:.12em; text-transform:uppercase; color:var(--accent) }
+.lp-stage h1 { margin:6px 0 0; font-size:clamp(28px,3vw,42px); line-height:1.08; font-weight:720; letter-spacing:-.025em; max-width:30ch; text-wrap:balance }
+.lp-scene { position:relative; flex:1; min-height:0; margin:18px 0 12px; background:var(--surface); border-radius:var(--radius); box-shadow:0 1px 2px rgba(20,22,27,.04),0 12px 40px rgba(20,22,27,.06); overflow:hidden; display:flex }
+.lp-scene > * { flex:1; min-width:0 }
+.lp-inputs { display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin:0 0 6px }
+.lp-inputs[hidden] { display:none }
+.lp-label { font-size:15px; font-weight:600; color:var(--muted) }
+.lp-value { font:600 18px var(--mono); min-width:4ch; color:var(--ink) }
+.lp-inputs input[type=range] { width:min(320px,60vw); accent-color:var(--accent) }
+.lp-inputs select { padding:10px 12px; border:1.5px solid var(--line); border-radius:12px; background:var(--surface) }
+.lp-choices { display:flex; flex-wrap:wrap; align-items:center; gap:10px }
+.lp-choice { padding:11px 18px; border:1.5px solid var(--line); border-radius:14px; background:var(--surface); font-size:17px; font-weight:550 }
+.lp-choice:hover { border-color:var(--faint) }
+.lp-choice[aria-pressed=true] { border-color:var(--accent); background:var(--accent-soft); color:var(--accent-ink) }
+
+.lp-bar { display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; align-items:center; gap:18px; padding:12px 0 18px; border-top:1px solid var(--line) }
+.lp-narration p { margin:0; min-height:2.8em; display:flex; align-items:center; font-size:clamp(17px,1.45vw,21px); line-height:1.4; font-weight:520; text-wrap:pretty }
+.lp-dots { display:flex; gap:6px; margin-top:4px; height:6px }
+.lp-dots i { width:6px; height:6px; border-radius:99px; background:var(--line) }
+.lp-dots .done { background:color-mix(in srgb,var(--accent) 45%,var(--line)) }
+.lp-dots .now { width:20px; background:var(--accent) }
+.lp-go { display:flex; flex-direction:column; align-items:center; gap:4px }
+.lp-primary { min-width:170px; padding:15px 28px; border:0; border-radius:999px; background:var(--ink); color:#fff; font-size:17px; font-weight:650; box-shadow:0 6px 18px rgba(20,22,27,.18) }
+/* No CSS transitions on anything the timeline or the capture touches: they would run outside seek. */
+.lp-primary:hover:not(:disabled) { background:#000; transform:translateY(-1px) }
+.lp-primary:disabled { background:var(--faint); box-shadow:none }
+.lp-keys { font-size:12px; color:var(--faint) }
+.lp-ghost { background:none; border:0; border-radius:10px; padding:10px 14px; font-size:15px; font-weight:550; color:var(--muted) }
+.lp-ghost:hover:not(:disabled) { background:color-mix(in srgb,var(--line) 70%,transparent); color:var(--ink) }
+.lp-ghost:disabled { opacity:.35 }
+.lp-replay { font-size:22px; padding:6px 12px }
+.lp-replay[hidden] { display:block; visibility:hidden }
+
+.lp-drawer { position:fixed; inset:0 0 0 auto; width:min(440px,92vw); background:var(--surface); box-shadow:-20px 0 60px rgba(20,22,27,.15); padding:24px 28px; overflow:auto; z-index:10; font-size:15px; line-height:1.55 }
+.lp-drawer[hidden] { display:none }
+.lp-drawer-head { display:flex; justify-content:space-between; align-items:center }
+.lp-drawer h2 { margin:0; font-size:20px }
+.lp-drawer h3 { margin:22px 0 6px; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted) }
+.lp-drawer ul { margin:0; padding-left:18px }
+.lp-drawer li { margin:8px 0 }
+.lp-drawer a { color:var(--accent-ink) }
+.lp-drawer p { margin:2px 0 0; color:var(--muted) }
+
+/* Scene building blocks. A scene uses one of them; text inside stays short. */
+.sc-split { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(20px,3vw,48px); align-items:center; padding:clamp(20px,3vw,44px) }
+.sc-center { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:18px; padding:clamp(20px,3vw,44px) }
+.sc-full { display:flex; padding:clamp(12px,2vw,28px) }
+.sc-full > svg, .sc-visual > svg { width:100%; height:100%; display:block }
+.sc-visual { min-height:0; height:100%; display:flex; align-items:center }
+.sc-say { margin:0; font-size:clamp(24px,2.3vw,34px); line-height:1.22; font-weight:650; letter-spacing:-.015em; text-wrap:balance }
+.sc-sub { margin:14px 0 0; font-size:clamp(16px,1.3vw,19px); line-height:1.5; color:var(--muted); text-wrap:pretty }
+/* Deeper explanation: body style, comfortable measure, same place on every screen that has one. */
+.sc-read { margin:16px 0 0; font-size:clamp(16px,1.25vw,18px); line-height:1.65; color:var(--ink); max-width:62ch; text-wrap:pretty }
+.sc-term { display:inline-block; padding:2px 10px; border-radius:8px; background:var(--accent-soft); color:var(--accent-ink); font-weight:650 }
+.sc-big { font-size:clamp(56px,7vw,112px); line-height:1; font-weight:760; letter-spacing:-.04em; font-variant-numeric:tabular-nums }
+.sc-label { font-size:14px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted) }
+.sc-note { font-size:13px; color:var(--faint) }
+.sc-feedback { margin:18px 0 0; padding:16px 18px; border-radius:14px; font-size:18px; line-height:1.5; background:var(--good-soft); color:#075c3f }
+.sc-feedback.wrong { background:var(--bad-soft); color:#9a330a }
+.lp svg text { font-family:var(--font) }
+.sc-only-narrow { display:none!important }
+
+/* Practice: the question and its answer cards form one group in the middle of the screen. */
+.lp[data-kind=pratica] .lp-stage { justify-content:center }
+.lp[data-kind=pratica] .lp-scene { flex:0 1 auto; min-height:260px }
+.lp[data-kind=pratica] .lp-inputs { justify-content:center; margin:6px 0 24px }
+.lp[data-kind=pratica] .lp-inputs .lp-label { display:none }
+.lp[data-kind=pratica] .lp-choice { padding:16px 26px; font-size:19px }
+
+/* kit.js blocks */
+.sc-copy { max-width:44ch }
+.sc-question { max-width:780px }
+.sc-question .sc-say { font-size:clamp(26px,2.4vw,34px) }
+.sc-cards { flex:1; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:22px; padding:clamp(20px,3vw,44px); align-content:center }
+.sc-card { padding:28px; border-radius:18px; background:var(--bg) }
+.sc-card b { display:block; font-size:44px; margin-bottom:12px }
+.sc-card p { margin:0; font-size:21px; line-height:1.35; font-weight:620 }
+.sc-card span { display:block; margin-top:10px; font-size:16px; color:var(--muted) }
+.mock-app { width:min(clamp(380px,40vw,600px),100%); font-size:clamp(16px,1.3vw,19px); border-radius:28px; background:var(--surface); border:1px solid var(--line); box-shadow:0 24px 60px rgba(20,22,27,.16); overflow:hidden; text-align:left }
+.mock-app-bar { display:flex; align-items:center; justify-content:space-between; padding:18px 22px; border-bottom:1px solid var(--line); font-size:16px }
+.mock-app-bar em { font-style:normal; font-size:12px; font-weight:600; color:var(--muted); padding:2px 8px; border-radius:6px; background:var(--bg) }
+.mock-app-body { padding:20px 22px 24px; display:flex; flex-direction:column; gap:14px }
+.app-row { display:flex; justify-content:space-between; align-items:center; padding:clamp(14px,1.4vw,20px) 18px; border-radius:14px; background:var(--bg); font-size:inherit }
+.app-row b { font:650 1.2em var(--font); font-variant-numeric:tabular-nums }
+.app-row.on { background:var(--accent-soft); color:var(--accent-ink) }
+.app-hero { padding:6px 4px 10px }
+.app-hero span { display:block; color:var(--muted) }
+.app-hero b { display:block; margin-top:6px; font-size:2.4em; font-weight:720; letter-spacing:-.02em; font-variant-numeric:tabular-nums }
+.app-btn { padding:14px; border-radius:14px; background:var(--accent); color:#fff; text-align:center; font-weight:650 }
+.app-toast { padding:12px 14px; border-radius:12px; background:var(--good-soft); color:#075c3f; font-weight:600 }
+
+/* Realistic mock of a tool. Label it as a simulation inside the scene. */
+/* A mock fills the scene: it is the evidence the screen is about, not a thumbnail. */
+.mock { width:100%; max-width:1040px; border-radius:16px; overflow:hidden; background:#16181d; color:#e8e9ec; box-shadow:0 20px 50px rgba(20,22,27,.25); font:clamp(15px,1.35vw,20px)/1.6 var(--mono); text-align:left }
+.mock-bar { display:flex; align-items:center; gap:8px; padding:12px 16px; background:#202329; font:600 13px var(--font); color:#9aa0aa }
+.mock-bar i { width:12px; height:12px; border-radius:99px; background:#3a3e46 }
+.mock-bar span { margin-left:10px }
+.mock-bar em { margin-left:auto; font-style:normal; font-weight:500; padding:2px 8px; border-radius:6px; background:#2c3038 }
+.mock pre { margin:0; padding:22px 26px; min-height:clamp(220px,38vh,420px); white-space:pre-wrap; font:inherit }
+.mock .p { color:#7c8494 }
+.mock .k { color:#8fb4ff }
+.mock .s { color:#ffd479 }
+.mock .ok { color:#5ee0a5 }
+.mock .warn { color:#ff9f6e }
+.mock .hl { background:rgba(255,212,121,.16); border-radius:4px; box-shadow:0 0 0 3px rgba(255,212,121,.16) }
+.mock .cursor { display:inline-block; width:.6em; height:1.1em; vertical-align:-.15em; background:#e8e9ec }
+
+@media (max-width:760px), (max-height:640px) {
+  .lp { height:auto; min-height:100dvh; grid-template-rows:auto auto auto }
+  .lp-course { display:none }
+  .lp-scene { min-height:340px }
+  .lp-bar { grid-template-columns:auto 1fr auto }
+  .lp-narration { grid-column:1/-1; order:-1 }
+  .lp-keys { display:none }
+  .lp-primary { min-width:0 }
+  .sc-split { grid-template-columns:1fr }
+  .sc-only-wide { display:none!important }
+  .sc-only-narrow { display:block!important }
+  .sc-wide { overflow-x:auto }
+  .sc-wide > svg { width:760px!important; height:auto!important; flex:none }
+  .mock { font-size:13px }
+}
+@media (prefers-reduced-motion:reduce) { * { transition:none!important; scroll-behavior:auto!important } }
+
+</style>
+<style>
+:root { --font:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif; --bg:#f3f3f0; --surface:#fff; --ink:#16181d; --muted:#5e636c; --faint:#9b9fa6; --line:#e2e2dd;
+  --accent:#0f766e; --accent-soft:#dff2ef; --accent-ink:#0b5a54; --warm:#0f766e; --warm-soft:#dff2ef; --radius:16px }
+svg .nd { fill:var(--surface); stroke:#3b4048; stroke-width:2.5 }
+svg .nd.on { fill:var(--accent-soft); stroke:var(--accent); stroke-width:4 }
+svg .nd.dash { fill:none; stroke-dasharray:9 8; stroke:#8a8f97 }
+svg .nd.dash.on { fill:none; stroke:var(--accent) }
+svg .pl { fill:var(--bg); stroke:#c9cac4; stroke-width:2 }
+svg .pl.on { fill:var(--accent-soft); stroke:var(--accent); stroke-width:3 }
+svg .tx { font-size:26px; font-weight:650; fill:var(--ink); text-anchor:middle; dominant-baseline:central }
+svg .tn { font-size:22px; font-weight:520; fill:var(--muted); text-anchor:middle; dominant-baseline:central }
+svg .ta { font-size:22px; font-weight:650; fill:var(--accent-ink); text-anchor:middle; dominant-baseline:central }
+svg .l { text-anchor:start }
+svg .ic { fill:none; stroke:#3b4048; stroke-width:3; stroke-linecap:round; stroke-linejoin:round }
+svg .ar line { stroke:#7b8089; stroke-width:3; stroke-linecap:round } svg .ar polygon { fill:#7b8089 }
+svg .ar.on line { stroke:var(--accent) } svg .ar.on polygon { fill:var(--accent) }
+svg .xx { stroke:#b4412f; stroke-width:5; stroke-linecap:round }
+.kw { background:var(--accent-soft); color:var(--accent-ink); padding:0 5px; border-radius:6px; font-weight:650 }
+.lp[data-kind=pratica] .lp-stage { justify-content:flex-start; padding-top:clamp(8px,3vh,32px) }
+.lp[data-kind=pratica] .sc-center { justify-content:flex-start; gap:16px }
+.lp[data-kind=pratica] .sc-question { max-width:860px }
+.lp[data-kind=pratica] .sc-question .sc-say { font-size:clamp(22px,2vw,28px); line-height:1.35; font-weight:600; text-align:left }
+.lp[data-kind=pratica] .sc-sub { text-align:left }
+.lp[data-kind=pratica] .sc-feedback { text-align:left; font-size:17px }
+.lp[data-kind=mock] .sc-center { justify-content:flex-start; padding-top:clamp(16px,4vh,44px) }
+.lp[data-kind=mock] .mock { max-width:1000px; font-size:clamp(16px,1.75vw,25px) } .lp[data-kind=mock] .mock pre { min-height:340px; padding:28px 34px }
+.lp[data-kind=resumo] .sc-card p { font-size:23px } .lp[data-kind=resumo] .sc-card b { font-size:34px; color:var(--accent) }
+.cola { display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:clamp(10px,1.6vw,22px); align-content:center }
+.cb { border:1.5px solid var(--line); border-radius:14px; padding:18px 24px 22px; background:var(--surface) }
+.cb:last-child { grid-column:1/-1 }
+.cb.on { border-color:var(--accent); background:var(--accent-soft) }
+.cb h4 { margin:0 0 12px; font-size:15px; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); font-weight:650 }
+.cb .r { display:grid; grid-template-columns:minmax(150px,auto) 1fr; gap:10px 20px; font-size:21px; line-height:1.35 }
+.cb .r b { color:var(--accent-ink); font-weight:650 } .cb .r span { color:var(--ink) }
+.tree { display:flex; flex-direction:column; gap:12px; padding:clamp(12px,2vw,28px); max-width:1100px; margin:0 auto; width:100% }
+.tr { display:grid; grid-template-columns:minmax(240px,.8fr) 1.6fr; gap:8px 32px; align-items:center; border:1.5px solid var(--line); border-radius:14px; padding:18px 26px; background:var(--surface); font-size:22px; line-height:1.4 }
+.tr.on { border-color:var(--accent); background:var(--accent-soft) }
+.tr .q { color:var(--muted); font-weight:600 } .tr.on .q { color:var(--accent-ink) }
+.tr .a b { color:var(--accent-ink); font-weight:650 }
+@media (max-width:760px) {
+  .cola { grid-template-columns:1fr; padding:12px; gap:10px } .cb .r { font-size:15px; grid-template-columns:minmax(96px,auto) 1fr } .cb:last-child { grid-column:auto }
+  .tree { padding:10px; gap:8px } .tr { grid-template-columns:1fr; padding:10px 14px; font-size:15px }
+  .lp[data-kind=mock] .sc-center { padding:10px } .lp[data-kind=mock] .mock { font-size:11px } .lp[data-kind=mock] .mock pre { padding:14px 12px; min-height:220px }
+  .lp[data-kind=pratica] .lp-choice { padding:11px 16px; font-size:16px } .lp[data-kind=pratica] .sc-question .sc-say { font-size:20px }
+  .lp[data-kind=resumo] .sc-cards { gap:10px; padding:14px } .lp[data-kind=resumo] .sc-card { padding:16px 18px } .lp[data-kind=resumo] .sc-card b { font-size:24px; margin-bottom:4px } .lp[data-kind=resumo] .sc-card p { font-size:18px }
+}
+</style>
+<!--cq-tema-inicio-->
+<script>
+(function () {
+  var ok = { light: 1, navy: 1, dark: 1 }, t = null, em = 0;
+  try { var q = new URLSearchParams(location.search).get('tema'); if (ok[q]) t = q; } catch (e) { }
+  try { var s = localStorage.getItem('cloudquest.tema'); em = Number(localStorage.getItem('cloudquest.tema.em')) || 0; if (!t && ok[s]) t = s; } catch (e) { }
+  document.documentElement.dataset.theme = t || 'light';
+  function grava(v) { try { localStorage.setItem('cloudquest.tema', v); localStorage.setItem('cloudquest.tema.em', String(Date.now())); } catch (e) { } }
+  if (t) { try { if (localStorage.getItem('cloudquest.tema') !== t) localStorage.setItem('cloudquest.tema', t); } catch (e) { } }
+  var TEMAS = [['light', 'Claro'], ['navy', 'Azul'], ['dark', 'Escuro']];
+  var ICONES = {
+    light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    navy: '<path d="M12 2.7c3.4 4 6 7.3 6 10.8a6 6 0 0 1-12 0c0-3.5 2.6-6.8 6-10.8z"/>',
+    dark: '<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>'
+  };
+  function marca(el) {
+    var at = document.documentElement.dataset.theme;
+    el.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.tema === at)); });
+  }
+  function seletor() {
+    var topo = document.querySelector('.lp-top');
+    if (!topo) return false;
+    if (topo.querySelector('.cq-tema')) return true;
+    var el = document.createElement('div');
+    el.className = 'cq-tema';
+    el.setAttribute('role', 'group');
+    el.setAttribute('aria-label', 'Tema');
+    el.innerHTML = TEMAS.map(function (x) {
+      return '<button type="button" data-tema="' + x[0] + '" title="Tema ' + x[1].toLowerCase() + '"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONES[x[0]] + '</svg><span>' + x[1] + '</span></button>';
+    }).join('');
+    el.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button[data-tema]');
+      if (!b) return;
+      document.documentElement.dataset.theme = b.dataset.tema;
+      grava(b.dataset.tema);
+      marca(el);
+      b.blur();
+    });
+    el.addEventListener('keydown', function (ev) { ev.stopPropagation(); });
+    topo.appendChild(el);
+    marca(el);
+    return true;
+  }
+  if (!seletor()) {
+    var n = 0, id = setInterval(function () { if (seletor() || ++n > 100) clearInterval(id); }, 100);
+  }
+})();
+</script>
+<style>
+.cq-tema { display:flex; gap:2px; padding:3px; margin-left:4px; border:1px solid var(--line); border-radius:12px; background:var(--surface); flex-shrink:0 }
+.cq-tema button { display:flex; align-items:center; gap:5px; padding:6px 9px; border:0; border-radius:9px; background:none; color:var(--muted); font:600 12px var(--font); cursor:pointer }
+.cq-tema button:hover { color:var(--ink) }
+.cq-tema button[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent-ink) }
+@media (max-width: 900px) { .cq-tema span { display:none } .cq-tema button { padding:6px 7px } }
+html[data-theme="dark"] { --bg:#111318; --surface:#1a1d24; --ink:#eceef2; --muted:#a3a8b3; --faint:#717683; --line:#2d313a; color-scheme:dark }
+html[data-theme="navy"] { --bg:#0a1a33; --surface:#12294d; --ink:#eef3fb; --muted:#a9b8d0; --faint:#7387a7; --line:#24436f; color-scheme:dark }
+html[data-theme="dark"], html[data-theme="navy"] {
+  --accent-soft:color-mix(in srgb, var(--accent) 30%, var(--surface));
+  --accent-ink:color-mix(in srgb, var(--accent) 45%, #fff);
+  --warm-soft:color-mix(in srgb, var(--warm) 24%, var(--surface));
+  --good-soft:color-mix(in srgb, var(--good) 26%, var(--surface));
+  --bad-soft:color-mix(in srgb, var(--bad) 26%, var(--surface));
+}
+html[data-theme="dark"] body, html[data-theme="navy"] body { background:var(--bg); color:var(--ink) }
+html[data-theme="dark"] .lp-kicker, html[data-theme="navy"] .lp-kicker { color:var(--accent-ink) }
+html[data-theme="dark"] .lp-primary, html[data-theme="navy"] .lp-primary { color:var(--bg); box-shadow:0 6px 18px rgba(0,0,0,.35) }
+html[data-theme="dark"] .lp-primary:hover:not(:disabled), html[data-theme="navy"] .lp-primary:hover:not(:disabled) { background:#fff }
+html[data-theme="dark"] .sc-feedback, html[data-theme="navy"] .sc-feedback,
+html[data-theme="dark"] .app-toast, html[data-theme="navy"] .app-toast { color:#b5f0d3 }
+html[data-theme="dark"] .sc-feedback.wrong, html[data-theme="navy"] .sc-feedback.wrong { color:#ffc9a8 }
+html[data-theme="dark"] svg .nd, html[data-theme="navy"] svg .nd,
+html[data-theme="dark"] svg .ic, html[data-theme="navy"] svg .ic { stroke:var(--muted) }
+html[data-theme="dark"] svg .nd.on, html[data-theme="navy"] svg .nd.on { stroke:var(--accent-ink) }
+html[data-theme="dark"] svg .nd.dash, html[data-theme="navy"] svg .nd.dash { stroke:var(--faint) }
+html[data-theme="dark"] svg .pl, html[data-theme="navy"] svg .pl { stroke:var(--line) }
+html[data-theme="dark"] svg .ar line, html[data-theme="navy"] svg .ar line { stroke:var(--faint) }
+html[data-theme="dark"] svg .ar polygon, html[data-theme="navy"] svg .ar polygon { fill:var(--faint) }
+html[data-theme="dark"] .lp-scene, html[data-theme="navy"] .lp-scene { box-shadow:0 1px 2px rgba(0,0,0,.25) }
+html[data-theme="dark"] .lp-drawer, html[data-theme="navy"] .lp-drawer { box-shadow:-20px 0 60px rgba(0,0,0,.45) }
+html[data-theme="dark"] a, html[data-theme="navy"] a { color:var(--accent-ink) }
+html[data-theme="dark"] svg .bar.base, html[data-theme="navy"] svg .bar.base { fill:var(--line); stroke:var(--faint) }
+html[data-theme="dark"] svg rect[fill="#f3f3f0"], html[data-theme="navy"] svg rect[fill="#f3f3f0"] { fill:var(--surface) }
+</style>
+<!--cq-tema-fim-->
+</head><body><div id="lesson"></div>
+<script>
+/* Pure motion helpers. No clocks, timers, DOM reads or hidden random state. */
+(function (global) {
+  'use strict';
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const linear = x => clamp(x);
+  const easeInOutCubic = x => (x = clamp(x)) < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2;
+  const easeOutCubic = x => 1 - (1 - clamp(x)) ** 3;
+  const lerp = (a, b, p) => a + (b - a) * p;
+  function segment(t, start, end, easing = linear) {
+    if (end <= start) return t >= end ? 1 : 0;
+    return easing(clamp((t - start) / (end - start)));
+  }
+  function cubic(a, b, c, d, p) {
+    const u = 1 - clamp(p); p = clamp(p);
+    return {
+      x: u ** 3 * a.x + 3 * u ** 2 * p * b.x + 3 * u * p ** 2 * c.x + p ** 3 * d.x,
+      y: u ** 3 * a.y + 3 * u ** 2 * p * b.y + 3 * u * p ** 2 * c.y + p ** 3 * d.y
+    };
+  }
+  function contain(source, destination) {
+    if (source.w <= 0 || source.h <= 0) throw new Error('Source must have positive dimensions');
+    const scale = Math.min(destination.w / source.w, destination.h / source.h);
+    return {
+      scale,
+      x: destination.x + (destination.w - source.w * scale) / 2 - source.x * scale,
+      y: destination.y + (destination.h - source.h * scale) / 2 - source.y * scale
+    };
+  }
+  function seeded(seed, index) {
+    let x = ((seed | 0) ^ Math.imul((index | 0) + 1, 0x9e3779b1)) >>> 0;
+    x ^= x >>> 16; x = Math.imul(x, 0x85ebca6b) >>> 0;
+    x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35) >>> 0;
+    return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+  }
+  const easeOutQuint = x => 1 - (1 - clamp(x)) ** 5;
+  const easeInOutQuart = x => (x = clamp(x)) < .5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2;
+  // Damped spring from 0 to 1, evaluated analytically so any seek gives the same frame.
+  // Overshoot stays small (~4%): use for emphasis only, never for quantities with limits.
+  function spring(x, { damping = .72, frequency = 2.2 } = {}) {
+    x = clamp(x); if (x >= 1) return 1;
+    const w = 2 * Math.PI * frequency, d = Math.sqrt(1 - damping ** 2);
+    return 1 - Math.exp(-damping * w * x) * (Math.cos(w * d * x) + damping / d * Math.sin(w * d * x));
+  }
+  // Text and objects enter by fading and rising a few pixels; nothing slides across the screen.
+  function enter(t, start, length = .55, rise = 14) {
+    const p = easeOutCubic(segment(t, start, start + length));
+    return { opacity: p, y: (1 - p) * rise, p, style: `opacity:${p.toFixed(3)};transform:translateY(${((1 - p) * rise).toFixed(2)}px)` };
+  }
+  // i-th item of a group: start + i * gap.
+  const stagger = (t, i, start, gap = .08, length = .5, easing = easeOutCubic) => segment(t, start + i * gap, start + i * gap + length, easing);
+  // 0 → 1 → 0 bump, e.g. a highlight that pulses once when something arrives.
+  const pulse = (t, at, length = .6) => Math.sin(Math.PI * segment(t, at, at + length));
+  // Interpolated SVG viewBox: a camera that frames the part being explained.
+  function camera(a, b, p) { return [a.x, a.y, a.w, a.h].map((v, i) => lerp(v, [b.x, b.y, b.w, b.h][i], p).toFixed(2)).join(' '); }
+  // Characters typed at a constant rate; the frame depends only on t.
+  const typed = (text, t, start, cps = 28) => text.slice(0, Math.max(0, Math.floor((t - start) * cps)));
+  function escape(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  }
+  function number(value, { locale = 'pt-BR', digits = 1 } = {}) {
+    return new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value);
+  }
+  global.LessonMotion = Object.freeze({ clamp, linear, easeInOutCubic, easeOutCubic, easeOutQuint, easeInOutQuart, spring, enter, stagger, pulse, camera, typed, lerp, segment, cubic, contain, seeded, escape, number });
+})(window);
+
+</script><script>
+/* Scene kit: building blocks for the screen kinds of a guided lesson.
+   Every function is pure: same state and time → same markup. Requires motion.js. */
+(function (global) {
+  'use strict';
+  const M = global.LessonMotion, esc = M.escape;
+  const op = v => `opacity="${M.clamp(v).toFixed(3)}"`;
+  // SVG attributes for an element entering with fade + small rise (see M.enter).
+  const rise = e => `opacity="${e.opacity.toFixed(3)}" transform="translate(0 ${e.y.toFixed(2)})"`;
+
+  // Full-width drawing. Size w×h to the content itself, with no empty margins: the drawing then
+  // fills the scene on desktop and stays readable when it shrinks to a phone width.
+  // `view` lets a camera frame part of the drawing; mark it so the checker knows clipping is
+  // intended and only data-qa-focal must stay in frame. `scroll` is a last resort for drawings
+  // that cannot be recomposed: a phone then pans a 760 px wide copy.
+  // `narrow: { body, w, h }` is a recomposed version (e.g. stacked vertically) shown only on phones;
+  // render both from the same state: CSS picks one, so render stays independent of the viewport.
+  function diagram(body, { w = 1200, h = 560, view, camera = false, scroll = false, defs = '', narrow = null } = {}) {
+    const one = (b, box, cls) => `<svg class="${cls}" viewBox="${box}" preserveAspectRatio="xMidYMid meet" role="img" ${camera ? 'data-qa-camera="câmera segue o foco"' : ''}>${defs}${b}</svg>`;
+    const wide = one(body, view || `0 0 ${w} ${h}`, narrow ? 'sc-only-wide' : '');
+    const tall = narrow ? one(narrow.body, narrow.view || `0 0 ${narrow.w} ${narrow.h}`, 'sc-only-narrow') : '';
+    return `<div class="sc-full ${scroll ? 'sc-wide" data-qa-scroll="diagrama rola no celular' : ''}">${wide}${tall}</div>`;
+  }
+  // Copy on the left, visual on the right: the screen's single text region. `say` is the idea in one sentence;
+  // `sub` a short complement; `read` an optional deeper explanation (up to ~5 lines) in the body style.
+  function split({ say, sub = '', read = '', visual, kicker = '' }) {
+    return `<div class="sc-split"><div class="sc-copy">${kicker ? `<p class="sc-label">${kicker}</p>` : ''}<p class="sc-say" data-qa-text="say">${say}</p>${sub ? `<p class="sc-sub" data-qa-text="sub">${sub}</p>` : ''}${read ? `<p class="sc-read" data-qa-text="read">${read}</p>` : ''}</div><div class="sc-visual">${visual}</div></div>`;
+  }
+  // One big statement or number in the middle of the screen.
+  function hero({ big = '', say = '', sub = '', style = '' }) {
+    return `<div class="sc-center" style="${style}">${big ? `<p class="sc-big" data-qa-text="big">${big}</p>` : ''}${say ? `<p class="sc-say" data-qa-text="say">${say}</p>` : ''}${sub ? `<p class="sc-sub" data-qa-text="sub">${sub}</p>` : ''}</div>`;
+  }
+
+  // Terminal mock. `script[k]` holds the lines shown during step k: earlier steps appear complete,
+  // later steps are absent. A line is typed ({type:true,text,at,cps}) or shown ({text,at,cls,hl}).
+  // A highlight (hl) belongs to its own step only, so one thing is lit at a time; `keep: true` keeps it.
+  function terminal(state, time, script, { title = 'terminal', prompt = '$ ', badge = 'simulação' } = {}) {
+    let out = '';
+    script.forEach((lines, k) => {
+      if (k > state.step) return;
+      const t = k < state.step ? 1e9 : time;
+      for (const line of lines) {
+        if (t < line.at) continue;
+        if (line.type) {
+          const typed = M.typed(line.text, t, line.at, line.cps || 30), typing = typed.length < line.text.length;
+          out += `<span class="p">${esc(line.prompt ?? prompt)}</span><span class="k">${esc(typed)}</span>${typing ? '<span class="cursor"></span>' : ''}\n`;
+        } else {
+          const e = M.enter(t, line.at, .35, 6), hl = line.hl !== undefined && t >= line.hl && (k === state.step || line.keep);
+          out += `<span class="${line.cls || ''} ${hl ? 'hl' : ''}" style="${e.style};display:inline-block">${esc(line.text)}</span>\n`;
+        }
+      }
+    });
+    return `<div class="sc-center"><div class="mock" data-qa-text="terminal"><div class="mock-bar"><i></i><i></i><i></i><span>${esc(title)}</span><em>${esc(badge)}</em></div><pre>${out}</pre></div></div>`;
+  }
+  // App/screen mock: a device-like card with a title bar. `body` is HTML built from .app-* classes.
+  function app({ title, body, badge = 'simulação', note = '' }) {
+    return `<div class="sc-center"><div class="mock-app" data-qa-text="app"><div class="mock-app-bar"><b>${esc(title)}</b><em>${esc(badge)}</em></div><div class="mock-app-body">${body}</div></div>${note ? `<p class="sc-note">${esc(note)}</p>` : ''}</div>`;
+  }
+
+  // Practice screen with choice cards. Continuar stays disabled until an answer exists;
+  // the second step ("Conferir") reveals feedback specific to the chosen answer.
+  function quiz({ id, kicker = '', title, question, hint = '', options, correct, feedback, sources, lang = 'pt-BR' }) {
+    const T = { 'pt-BR': ['Escolha uma resposta', 'Conferir', 'Escolha uma resposta abaixo.', 'Boa. Agora confira.', 'Isso. Siga quando quiser.', 'Leia a explicação: ela mostra o que muda o resultado.', 'Resposta'], en: ['Choose an answer', 'Check', 'Choose an answer below.', 'Good. Now check it.', 'Right. Continue when ready.', 'Read the explanation: it shows what changes the result.', 'Answer'], es: ['Elige una respuesta', 'Comprobar', 'Elige una respuesta abajo.', 'Bien. Ahora compruébalo.', 'Correcto. Sigue cuando quieras.', 'Lee la explicación: muestra qué cambia el resultado.', 'Respuesta'] }[lang] || [];
+    for (const o of options) if (!feedback[o.value]) throw new Error(`Quiz ${id}: feedback missing for ${o.value}`);
+    return {
+      // The default (no answer) cannot reach the feedback step, so it is not a capture scenario.
+      id, kind: 'pratica', kicker, title, sources, initialInputs: { a: '' }, auditDefault: false,
+      controls: [{ key: 'a', type: 'choice', label: T[6], options }],
+      auditCases: [{ id: 'certa', inputs: { a: correct } }, { id: 'errada', inputs: { a: options.find(o => o.value !== correct).value } }],
+      ready: s => s.step > 0 || s.inputs.a !== '', waitLabel: T[0],
+      steps: [{ id: 'pergunta', label: '', duration: .6 }, { id: 'resposta', label: '', duration: .6, cta: T[1] }],
+      render({ state, time }) {
+        const a = state.inputs.a, e = M.enter(state.step === 0 ? time : 9, 0, .5), f = M.enter(state.step === 1 ? time : 0, .05, .5);
+        // The longest feedback is laid out invisibly before the answer, so nothing moves when it appears.
+        const longest = Object.values(feedback).reduce((x, y) => y.length > x.length ? y : x, '');
+        const fb = state.step === 1 && a ? `<p class="sc-feedback ${a === correct ? '' : 'wrong'}" style="${f.style}" data-qa-text="feedback">${esc(feedback[a])}</p>` : `<p class="sc-feedback" style="visibility:hidden" aria-hidden="true">${esc(longest)}</p>`;
+        return { html: `<div class="sc-center"><div class="sc-question" style="${e.style}"><p class="sc-say" data-qa-text="pergunta">${esc(question)}</p>${hint ? `<p class="sc-sub" data-qa-text="dica">${esc(hint)}</p>` : ''}${fb}</div></div>`, caption: state.step === 0 || !a ? (a ? T[3] : T[2]) : a === correct ? T[4] : T[5] };
+      }
+    };
+  }
+  // Summary cards: [{icon, text, sub}], entering one after another.
+  function cards(items, time) {
+    return `<div class="sc-cards">${items.map((c, n) => `<div class="sc-card" style="${M.enter(time, .1 + n * .18, .55).style}" data-qa-text="card${n}"><b aria-hidden="true">${c.icon || ''}</b><p>${c.text}</p>${c.sub ? `<span>${c.sub}</span>` : ''}</div>`).join('')}</div>`;
+  }
+  global.LessonKit = Object.freeze({ op, rise, diagram, split, hero, terminal, app, quiz, cards });
+})(window);
+
+</script><script>
+/* Guided lesson player. Inline with pack.mjs for a self-contained lesson.
+   The learner sees one primary action (Continuar) and one narration line; the
+   capture tools drive the same state through seek/nextStep/play. */
+(function (global) {
+  'use strict';
+  const clone = value => structuredClone(value);
+  const UI = {
+    'pt-BR': { next: 'Continuar', finish: 'Fim da aula', back: 'Voltar', replay: 'Rever animação', sources: 'Fontes', close: 'Fechar', answer: 'Escolha uma resposta', index: 'Progresso da aula', slide: 'Tela', keys: 'ou use → e ←', failed: 'Não foi possível preparar a aula', none: 'Esta tela não depende de fonte externa.' },
+    en: { next: 'Continue', finish: 'End of lesson', back: 'Back', replay: 'Replay animation', sources: 'Sources', close: 'Close', answer: 'Choose an answer', index: 'Lesson progress', slide: 'Screen', keys: 'or use → and ←', failed: 'The lesson could not be prepared', none: 'This screen does not rely on an external source.' },
+    es: { next: 'Continuar', finish: 'Fin de la clase', back: 'Volver', replay: 'Repetir animación', sources: 'Fuentes', close: 'Cerrar', answer: 'Elige una respuesta', index: 'Progreso de la clase', slide: 'Pantalla', keys: 'o usa → y ←', failed: 'No se pudo preparar la clase', none: 'Esta pantalla no depende de una fuente externa.' }
+  };
+  function create({ root, title, slides, sources = [], lang = 'pt-BR', resources = [] }) {
+    root = typeof root === 'string' ? document.querySelector(root) : root;
+    if (!root || !slides?.length) throw new Error('A mount element and slides are required');
+    const t = UI[lang] || UI['pt-BR'];
+    const ids = new Set();
+    slides.forEach(slide => {
+      if (!slide.id || ids.has(slide.id)) throw new Error('Slide IDs must be unique');
+      ids.add(slide.id);
+      if (typeof slide.render !== 'function' || !slide.steps?.length) throw new Error(`Invalid scene ${slide.id}`);
+      const steps = new Set();
+      slide.steps.forEach(step => {
+        if (!step.id || steps.has(step.id) || !Number.isFinite(step.duration) || step.duration < 0) throw new Error(`Invalid step in ${slide.id}`);
+        steps.add(step.id);
+      });
+      for (const id of slide.sources || []) if (!sources.some(s => s.id === id)) throw new Error(`Unknown source ${id} in ${slide.id}`);
+    });
+    const esc = global.LessonMotion.escape;
+    const $ = role => root.querySelector(`[data-player="${role}"]`);
+    let state = { slide: 0, step: 0, time: 0, inputs: {} };
+    let playing = false, sequence = false, clock = 0, raf = 0, renderedSlide = -1;
+    const drafts = new Map();
+    const media = matchMedia('(prefers-reduced-motion: reduce)');
+    root.innerHTML = `<div class="lp" data-kind="">
+<header class="lp-top"><p class="lp-course">${esc(title)}</p><nav class="lp-progress" data-player="index" aria-label="${t.index}"></nav><button class="lp-ghost" data-command="sources" aria-expanded="false">${t.sources}</button></header>
+<main class="lp-stage"><div class="lp-head"><p class="lp-kicker" data-player="chapter"></p><h1 data-player="title" data-qa-text="lesson-title"></h1></div>
+<section class="lp-scene" data-player="scene" data-qa-boundary="scene" aria-live="off"></section>
+<section class="lp-inputs" data-player="inputs"></section></main>
+<footer class="lp-bar"><button class="lp-ghost lp-back" data-command="back">← ${t.back}</button>
+<div class="lp-narration"><p data-player="caption" aria-live="polite"></p><div class="lp-dots" data-player="steps" aria-hidden="true"></div></div>
+<button class="lp-ghost lp-replay" data-command="replay" aria-label="${t.replay}" title="${t.replay}">↺</button>
+<div class="lp-go"><button class="lp-primary" data-command="continue" data-player="continue"></button><span class="lp-keys">${t.keys}</span></div></footer>
+<aside class="lp-drawer" data-player="drawer" hidden><div class="lp-drawer-head"><h2>${t.sources}</h2><button class="lp-ghost" data-command="sources">${t.close}</button></div><div data-player="sources"></div></aside></div>`;
+    $('index').innerHTML = slides.map((s, i) => `<button data-slide="${i}" aria-label="${t.slide} ${i + 1}: ${esc(s.title)}"><span></span></button>`).join('');
+    function defaults(i) { return clone(slides[i].initialInputs || {}); }
+    function normalize(i, inputs) {
+      const result = { ...defaults(i), ...clone(inputs) };
+      for (const control of slides[i].controls || []) {
+        const key = control.key;
+        if (control.type === 'range' || control.type === 'number') {
+          const value = Number(result[key]);
+          if (!Number.isFinite(value)) throw new Error(`Invalid numeric input ${key}`);
+          result[key] = Math.max(control.min, Math.min(control.max, value));
+        }
+        if (control.options && !control.options.some(o => String(o.value) === String(result[key])) && result[key] !== '') throw new Error(`Invalid option ${key}`);
+      }
+      return result;
+    }
+    function getState() { return clone(state); }
+    function duration() { return slides[state.slide].steps[state.step].duration; }
+    const lastStep = () => state.step === slides[state.slide].steps.length - 1;
+    const lastSlide = () => state.slide === slides.length - 1;
+    // A practice step may hold the learner until an answer exists: slide.ready(state) === false.
+    const blocked = () => !playing && slides[state.slide].ready?.(getState()) === false;
+    function pause() {
+      playing = false; cancelAnimationFrame(raf);
+      $('caption')?.setAttribute('aria-live', 'polite');
+      if ($('continue')) updateBar();
+    }
+    function updateBar() {
+      const slide = slides[state.slide], step = slide.steps[state.step];
+      const go = $('continue'), wait = blocked();
+      go.disabled = wait || (!playing && lastStep() && lastSlide());
+      const following = lastStep() ? null : slide.steps[state.step + 1];
+      go.textContent = wait ? (slide.waitLabel || t.answer) : !playing && !following && lastSlide() ? t.finish : `${(!playing && following?.cta) || t.next} →`;
+      root.querySelector('[data-command="back"]').disabled = state.slide === 0 && state.step === 0;
+      root.querySelector('[data-command="replay"]').hidden = !(step.duration > 0);
+    }
+    function render() {
+      const slide = slides[state.slide], step = slide.steps[state.step];
+      const context = { state: getState(), slide, step, time: state.time, progress: step.duration ? Math.min(1, state.time / step.duration) : 1, motion: global.LessonMotion };
+      const output = slide.render(context);
+      // Rebuilding the scene would reset a scrollable diagram to 0 on every frame; keep the learner's position.
+      const scrolled = renderedSlide === state.slide ? [...$('scene').querySelectorAll('[data-qa-scroll]')].map(e => [e.scrollLeft, e.scrollTop]) : [];
+      $('scene').innerHTML = typeof output === 'string' ? output : output.html;
+      $('scene').querySelectorAll('[data-qa-scroll]').forEach((e, i) => { if (scrolled[i]) [e.scrollLeft, e.scrollTop] = scrolled[i]; });
+      renderedSlide = state.slide;
+      const caption = typeof output === 'string' ? step.label : output.caption ?? step.label;
+      // Do not announce animated numeric changes dozens of times per second.
+      if ($('caption').textContent !== caption) $('caption').textContent = caption;
+      $('steps').innerHTML = slide.steps.length > 1 ? slide.steps.map((_, i) => `<i class="${i < state.step ? 'done' : i === state.step ? 'now' : ''}"></i>`).join('') : '';
+      root.querySelectorAll('[data-output]').forEach(o => { const c = (slide.controls || []).find(c => c.key === o.dataset.output); o.textContent = c.format ? c.format(state.inputs[c.key]) : `${state.inputs[c.key]}${c.unit || ''}`; });
+      root.querySelectorAll('[data-choice]').forEach(b => b.setAttribute('aria-pressed', String(String(state.inputs[b.dataset.choice]) === b.dataset.value)));
+      updateBar();
+    }
+    function mountInputs() {
+      const controls = slides[state.slide].controls || [];
+      $('inputs').hidden = !controls.length;
+      $('inputs').innerHTML = controls.map(c => {
+        const id = `input-${state.slide}-${c.key}`, value = state.inputs[c.key];
+        if (c.type === 'choice') return `<div class="lp-choices" role="group" aria-label="${esc(c.label)}"><span class="lp-label">${esc(c.label)}</span>${c.options.map(o => `<button class="lp-choice" data-choice="${esc(c.key)}" data-value="${esc(o.value)}" aria-pressed="false">${esc(o.label)}</button>`).join('')}</div>`;
+        if (c.type === 'select') return `<label class="lp-label" for="${id}">${esc(c.label)}</label><select id="${id}" data-input="${esc(c.key)}">${c.options.map(o => `<option value="${esc(o.value)}" ${String(value) === String(o.value) ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select>`;
+        if (c.type === 'textarea') return `<label class="lp-label" for="${id}">${esc(c.label)}</label><textarea id="${id}" data-input="${esc(c.key)}">${esc(value)}</textarea>`;
+        const output = c.type === 'range' ? `<output for="${id}" class="lp-value" data-output="${esc(c.key)}"></output>` : '';
+        return `<label class="lp-label" for="${id}">${esc(c.label)}</label><input id="${id}" data-input="${esc(c.key)}" type="${c.type === 'range' ? 'range' : 'number'}" min="${c.min}" max="${c.max}" step="${c.step || 1}" value="${esc(value)}">${output}`;
+      }).join('');
+    }
+    function mountSources() {
+      const own = slides[state.slide].sources || [];
+      const item = s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>${s.note ? `<p>${esc(s.note)}</p>` : ''}</li>`;
+      $('sources').innerHTML = `<h3>${esc(slides[state.slide].title)}</h3>${own.length ? `<ul>${sources.filter(s => own.includes(s.id)).map(item).join('')}</ul>` : `<p>${t.none}</p>`}${sources.length ? `<h3>${t.sources}</h3><ul>${sources.map(item).join('')}</ul>` : ''}`;
+    }
+    function mountSlide() {
+      const slide = slides[state.slide];
+      root.querySelector('.lp').dataset.kind = slide.kind || '';
+      root.querySelector('.lp').dataset.layout = slide.layout || 'stage';
+      $('title').textContent = slide.title;
+      $('chapter').textContent = slide.kicker || slide.chapter || '';
+      $('index').querySelectorAll('button').forEach((b, i) => { b.className = i < state.slide ? 'done' : ''; i === state.slide ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); });
+      mountInputs(); mountSources();
+    }
+    function seek(query = {}) {
+      pause();
+      const i = query.slide ?? 0;
+      if (!Number.isInteger(i) || i < 0 || i >= slides.length) throw new Error('Slide index out of range');
+      const k = query.step ?? 0;
+      if (!Number.isInteger(k) || k < 0 || k >= slides[i].steps.length) throw new Error('Step index out of range');
+      const time = query.time ?? slides[i].steps[k].duration;
+      if (!Number.isFinite(time) || time < 0) throw new Error('Invalid local time');
+      state = { slide: i, step: k, time: Math.min(time, slides[i].steps[k].duration), inputs: normalize(i, query.inputs || {}) };
+      mountSlide(); render();
+      return getState();
+    }
+    function updateInputs(patch) {
+      pause(); state.inputs = normalize(state.slide, { ...state.inputs, ...patch });
+      render(); return getState();
+    }
+    function tick(now) {
+      if (!playing) return;
+      state.time = Math.min(duration(), (now - clock) / 1000);
+      render();
+      if (state.time >= duration()) {
+        if (sequence && !lastStep()) { state.step++; state.time = 0; clock = now; }
+        else { pause(); return; }
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    function start(wholeScene) {
+      sequence = wholeScene;
+      if (media.matches || duration() === 0) { state.time = duration(); pause(); render(); return; }
+      playing = true; $('caption').setAttribute('aria-live', 'off');
+      clock = performance.now() - state.time * 1000;
+      raf = requestAnimationFrame(tick);
+    }
+    function nextStep({ animate = true } = {}) {
+      pause();
+      if (lastStep()) return getState();
+      state.step++; state.time = animate && !media.matches ? 0 : duration();
+      render();
+      if (animate && !media.matches) start(false);
+      return getState();
+    }
+    function previousStep() { pause(); state.step = Math.max(0, state.step - 1); state.time = duration(); render(); return getState(); }
+    function reset() { pause(); state.step = 0; state.time = 0; render(); start(false); return getState(); }
+    function play() {
+      pause();
+      if (state.time >= duration()) {
+        if (lastStep()) { state.step = 0; state.time = 0; }
+        else { state.step++; state.time = 0; }
+      }
+      start(true);
+    }
+    function replay() { pause(); state.time = 0; render(); start(false); }
+    function goToSlide(i, { atEnd = false } = {}) {
+      i = Math.max(0, Math.min(slides.length - 1, i));
+      drafts.set(state.slide, state.inputs);
+      const step = atEnd ? slides[i].steps.length - 1 : 0;
+      seek({ slide: i, step, time: atEnd ? undefined : 0, inputs: drafts.get(i) || {} });
+      if (!atEnd) start(false); // entering a screen plays its first step, then waits
+    }
+    // The single forward action: finish a running step, else advance a step, else the next screen.
+    function proceed() {
+      if (playing) { pause(); state.time = duration(); render(); return getState(); }
+      if (blocked()) return getState();
+      if (!lastStep()) return nextStep();
+      if (!lastSlide()) goToSlide(state.slide + 1);
+      return getState();
+    }
+    function back() {
+      if (playing || state.step > 0) return previousStep();
+      if (state.slide > 0) goToSlide(state.slide - 1, { atEnd: true });
+      return getState();
+    }
+    function toggleSources(force) {
+      const drawer = $('drawer'), open = force ?? drawer.hidden;
+      drawer.hidden = !open;
+      root.querySelectorAll('[data-command="sources"]')[0].setAttribute('aria-expanded', String(open));
+    }
+    const commands = { continue: proceed, back, replay, sources: () => toggleSources(), nextStep, previousStep, reset, play, pause, previousSlide: () => goToSlide(state.slide - 1), nextSlide: () => goToSlide(state.slide + 1) };
+    root.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button || !root.contains(button) || button.disabled) return;
+      if (button.dataset.slide !== undefined) goToSlide(Number(button.dataset.slide));
+      else if (button.dataset.choice) updateInputs({ [button.dataset.choice]: button.dataset.value });
+      else if (commands[button.dataset.command]) commands[button.dataset.command]();
+    });
+    root.addEventListener('input', event => {
+      const key = event.target.dataset.input;
+      if (key) updateInputs({ [key]: event.target.type === 'range' || event.target.type === 'number' ? Number(event.target.value) : event.target.value });
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !$('drawer').hidden) { toggleSources(false); return; }
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]') || event.target.closest('input,textarea,select,[contenteditable="true"]')) return;
+      const action = { ArrowRight: proceed, ArrowLeft: back, PageDown: proceed, PageUp: back }[event.key];
+      if (action) { event.preventDefault(); action(); }
+      if (event.code === 'Space' && !event.target.closest('button,a,summary')) { event.preventDefault(); proceed(); }
+    });
+    const api = {
+      ready: false, seek, getState, updateInputs, nextStep, previousStep, reset, play, pause, replay, proceed, back,
+      get playing() { return playing; },
+      getManifest: () => ({ title, lang, sources: clone(sources), slides: slides.map(s => ({ id: s.id, kind: s.kind || '', kicker: s.kicker || s.chapter || '', title: s.title, sources: clone(s.sources || []), auditDefault: s.auditDefault !== false, steps: s.steps.map(step => ({ ...step })), initialInputs: clone(s.initialInputs || {}), auditCases: clone(s.auditCases || []) })) }),
+      getCaptureRoot: () => $('scene')
+    };
+    api.readyPromise = Promise.all([
+      document.fonts.ready,
+      ...resources.map(src => new Promise((resolve, reject) => { const image = new Image(); image.onload = resolve; image.onerror = () => reject(new Error(`Asset failed: ${src.slice(0, 100)}`)); image.src = src; }))
+    ]).then(() => { seek({ slide: 0, step: 0, time: 0 }); start(false); api.ready = true; return api; }).catch(error => { api.error = error.message; $('scene').textContent = `${t.failed}: ${error.message}`; throw error; });
+    return api;
+  }
+  global.LessonPlayer = Object.freeze({ create });
+})(window);
+
+</script><script>
+const M = LessonMotion, K = LessonKit, esc = M.escape;
+const lt = (s, t, k) => s.step > k ? 1e9 : (s.step === k ? t : -1);
+const R = (s, t, k, d = .08) => K.rise(M.enter(lt(s, t, k), d, .5, 10));
+const sv = (w, h, b) => `<svg viewBox="0 0 ${w} ${h}" role="img">${b}</svg>`;
+const nd = (x, y, w, h, { on = false, dash = false, rx = 14 } = {}) => `<rect class="nd${dash ? ' dash' : ''}${on ? ' on' : ''}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/>`;
+const tx = (x, y, s, c = 'tx') => `<text class="${c}" x="${x}" y="${y}" data-qa-text="t">${s}</text>`;
+const pill = (x, y, w, h, t, on = false, c = 'tn') => `<rect class="pl${on ? ' on' : ''}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}"/>${tx(x + w / 2, y + h / 2 + 1, t, on ? 'ta' : c)}`;
+const ar = (x1, y1, x2, y2, on = false, dash = false) => {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 12, p = d => `${(x2 - h * Math.cos(a + d)).toFixed(1)},${(y2 - h * Math.sin(a + d)).toFixed(1)}`;
+  return `<g class="ar${on ? ' on' : ''}"><line x1="${x1}" y1="${y1}" x2="${x2 - 6 * Math.cos(a)}" y2="${y2 - 6 * Math.sin(a)}" ${dash ? 'stroke-dasharray="6 9"' : ''}/><polygon points="${x2},${y2} ${p(.45)} ${p(-.45)}"/></g>`;
+};
+const cross = (x, y) => `<line class="xx" x1="${x - 11}" y1="${y - 11}" x2="${x + 11}" y2="${y + 11}"/><line class="xx" x1="${x + 11}" y1="${y - 11}" x2="${x - 11}" y2="${y + 11}"/>`;
+const link = (x1, y1, x2, y2, on, dash) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${on ? 'var(--accent)' : '#9b9fa6'}" stroke-width="${on ? 5 : 3}" stroke-linecap="round" ${dash ? 'stroke-dasharray="4 10"' : ''}/>`;
+const cap = (state, arr) => arr[state.step];
+const S = (n, d = 1.2) => Array.from({ length: n }, (_, i) => ({ id: 's' + i, label: '', duration: d }));
+const dim = (o, inner) => `<g opacity="${o}">${inner}</g>`;
+const term = t => `<span class="sc-term">${t}</span>`;
+
+function Q({ id, kicker, title, q, hint = '', opts, correct, fb, sources }) {
+  for (const [v] of opts) if (!fb[v]) throw new Error('feedback ausente: ' + id + ' ' + v);
+  return {
+    id, kind: 'pratica', kicker, title, sources, initialInputs: { a: '' }, auditDefault: false,
+    controls: [{ key: 'a', type: 'choice', label: 'Resposta', options: opts.map(([value, label]) => ({ value, label })) }],
+    auditCases: [{ id: 'certa', inputs: { a: correct } }, { id: 'errada', inputs: { a: opts.find(o => o[0] !== correct)[0] } }],
+    ready: s => s.step > 0 || s.inputs.a !== '', waitLabel: 'Escolha uma resposta',
+    steps: [{ id: 'pergunta', label: '', duration: .6 }, { id: 'resposta', label: '', duration: .6, cta: 'Conferir' }],
+    render({ state, time }) {
+      const a = state.inputs.a, e = M.enter(state.step === 0 ? time : 9, 0, .5), f = M.enter(state.step === 1 ? time : 0, .05, .5);
+      const longest = Object.values(fb).reduce((x, y) => y.length > x.length ? y : x, '');
+      const box = state.step === 1 && a ? `<p class="sc-feedback ${a === correct ? '' : 'wrong'}" style="${f.style}" data-qa-text="feedback">${fb[a]}</p>` : `<p class="sc-feedback" style="visibility:hidden" aria-hidden="true">${longest}</p>`;
+      return { html: `<div class="sc-center"><div class="sc-question" style="${e.style}"><p class="sc-say" data-qa-text="pergunta">${q}</p>${hint ? `<p class="sc-sub" data-qa-text="dica">${hint}</p>` : ''}${box}</div></div>`,
+        caption: state.step === 0 || !a ? (a ? 'Boa. Agora confira.' : 'Escolha uma resposta abaixo.') : a === correct ? 'Isso. Siga quando quiser.' : 'Leia a explicação: ela mostra a expressão que decide a resposta.' };
+    }
+  };
+}
+const kw = t => `<span class="kw">${t}</span>`;
+
+// ---------- 1 · abertura ----------
+const abertura = {
+  id: 'abertura', kind: 'abertura', kicker: 'Rede e entrega', title: 'A loja da Bia cresceu. Como todos chegam até ela?', sources: ['vpc'],
+  steps: [{ id: 'loja', label: '', duration: 1.4 }, { id: 'blocos', label: '', duration: 1.4 }],
+  render({ state, time }) {
+    const parts = [['EC2', 'servidor'], ['S3', 'arquivos'], ['RDS', 'banco']];
+    const store = `<g ${R(state, time, 0, .1)}>${nd(10, 20, 260, 310)}${tx(140, 62, 'Loja da Bia')}${parts.map(([a, b], i) => `${nd(30, 95 + i * 78, 220, 62, { rx: 10 })}${tx(92, 127 + i * 78, a)}${tx(188, 127 + i * 78, b, 'tn')}`).join('')}</g>`;
+    const blocks = ['VPC e saída para a internet', 'Acesso privado e VPCs', 'Route 53 e o domínio', 'Entrega de conteúdo', 'Escritório ligado à AWS'];
+    const list = blocks.map((b, i) => `<g ${K.rise(M.enter(lt(state, time, 1), .1 + i * .12, .5, 10))}>${pill(340, 14 + i * 66, 340, 54, `${i + 1} · ${b}`, false)}</g>`).join('');
+    const arrow = `<g ${R(state, time, 1, 0)}>${ar(280, 175, 332, 175, true)}</g>`;
+    const nStore = `<g ${R(state, time, 0, .1)}>${nd(50, 0, 300, 215)}${tx(200, 36, 'Loja da Bia')}${parts.map(([a, b], i) => `${nd(70, 60 + i * 50, 260, 42, { rx: 10 })}${tx(130, 81 + i * 50, a)}${tx(262, 81 + i * 50, b, 'tn')}`).join('')}</g>`;
+    const nList = blocks.map((b, i) => `<g ${K.rise(M.enter(lt(state, time, 1), .1 + i * .12, .5, 10))}>${pill(20, 262 + i * 52, 360, 44, `${i + 1} · ${b}`)}</g>`).join('');
+    const nArrow = `<g ${R(state, time, 1, 0)}>${ar(200, 222, 200, 256, true)}</g>`;
+    return { html: K.diagram(store + arrow + list, { w: 690, h: 350, narrow: { body: nStore + nArrow + nList, w: 400, h: 520 } }), caption: cap(state, ['A loja da Bia agora vende para o Brasil e o Japão. Site, arquivos e banco rodam na AWS, e o escritório dela fica em outra rede.', 'Cada bloco responde a perguntas de rede da prova e termina com uma checagem.']) };
+  }
+};
+
+// ---------- 2 · VPC ----------
+const vpc = {
+  id: 'vpc', kind: 'explicar', kicker: 'Bloco 1 · VPC', title: 'A VPC é a rede da Bia dentro da AWS', sources: ['vpc', 'sub', 'sgsrc'],
+  steps: S(3),
+  render({ state, time }) {
+    const s = state.step, e = (k, d) => R(state, time, k, d);
+    const az = (x, n, c) => `<g ${e(1, x > 100 ? .2 : .1)}>${nd(x, 62, 250, 170)}${tx(x + 22, 90, n, 'tn l')}${nd(x + 20, 112, 210, 96, { on: s === 1 })}${tx(x + 125, 152, c)}${tx(x + 125, 186, 'sub-rede', 'tn')}</g>`;
+    const body = `${nd(0, 0, 560, 400, { dash: true, on: s === 0 })}${tx(20, 34, 'VPC 10.0.0.0/16', 'tx l')}${tx(330, 34, 'Região São Paulo', 'tn l')}${az(20, 'AZ a', '10.0.1.0/24')}${az(290, 'AZ b', '10.0.2.0/24')}<g ${e(2)}>${pill(20, 262, 520, 54, 'Security group: filtra a instância', true)}${pill(20, 328, 520, 54, 'Network ACL: filtra a sub-rede', true)}</g>`;
+    return { html: K.split({ say: `A ${term('VPC')} é a rede virtual privada da Bia dentro da AWS.`, read: 'A VPC é regional e não tem custo: paga-se pelos recursos que se coloca nela, como o NAT gateway. Quanto menor o número depois da barra, maior a rede: a faixa /16 é maior que a /24. Cada sub-rede ocupa uma só AZ.', visual: sv(560, 400, body) }),
+      caption: cap(state, ['A Bia escolheu a faixa 10.0.0.0/16, em notação CIDR: o número depois da barra diz o tamanho da rede.', 'Sub-rede: um pedaço da faixa da VPC, em uma única Zona de Disponibilidade (AZ). A VPC atravessa as duas AZs.', 'Dois filtros atuam dentro da VPC: security group na instância e network ACL na sub-rede. O detalhe está na aula de Segurança.']) };
+  }
+};
+
+// ---------- 3 · pública x privada ----------
+const pubpriv = {
+  id: 'pubpriv', kind: 'diagrama', kicker: 'Bloco 1 · VPC', title: 'Pública ou privada: quem decide é a tabela de rotas', sources: ['rt', 'igw'],
+  steps: S(3),
+  render({ state, time }) {
+    const s = state.step, e = (k, d) => R(state, time, k, d);
+    const body = `${nd(190, 0, 530, 390, { dash: true })}${tx(210, 26, 'VPC', 'tn l')}
+      ${nd(270, 44, 430, 150, { on: s === 1 })}${tx(290, 72, 'sub-rede pública', 'tn l')}${nd(290, 96, 170, 76)}${tx(375, 120, 'Site')}${tx(375, 158, 'EC2', 'tn')}${pill(480, 108, 210, 48, s >= 1 ? '0.0.0.0/0 → IGW' : 'tabela de rotas', s === 1)}
+      ${nd(270, 216, 430, 150, { on: s === 2 })}${tx(290, 244, 'sub-rede privada', 'tn l')}${nd(290, 268, 170, 76)}${tx(375, 292, 'Pedidos')}${tx(375, 330, 'EC2', 'tn')}${pill(480, 280, 210, 48, s >= 2 ? 'só rota local' : 'tabela de rotas', s === 2)}
+      <g ${e(1)}>${nd(0, 120, 110, 80)}${tx(55, 160, 'internet', 'tn')}${ar(112, 160, 138, 160, true)}${pill(140, 136, 112, 48, 'IGW', true)}${ar(254, 150, 288, 130, true)}</g>
+      <g ${e(2)}>${ar(254, 178, 288, 262, false, true)}${cross(262, 205)}</g>`;
+    const nb = `${nd(0, 100, 400, 416, { dash: true })}${tx(20, 126, 'VPC', 'tn l')}
+      ${nd(16, 140, 368, 166, { on: s === 1 })}${tx(32, 162, 'sub-rede pública', 'tn l')}${nd(32, 176, 336, 50)}${tx(200, 201, 'Site · EC2')}${pill(32, 238, 336, 50, s >= 1 ? '0.0.0.0/0 → IGW' : 'tabela de rotas', s === 1)}
+      ${nd(16, 326, 368, 166, { on: s === 2 })}${tx(32, 348, 'sub-rede privada', 'tn l')}${nd(32, 362, 336, 50)}${tx(200, 387, 'Pedidos · EC2')}${pill(32, 424, 336, 50, s >= 2 ? 'só rota local' : 'tabela de rotas', s === 2)}
+      <g ${e(1)}>${nd(130, 0, 140, 50)}${tx(200, 25, 'internet', 'tn')}${ar(200, 52, 200, 76, true)}${pill(130, 78, 140, 44, 'IGW', true)}${ar(250, 124, 250, 174, true)}</g>
+      <g ${e(2)}>${ar(340, 292, 340, 358, false, true)}${cross(340, 316)}</g>`;
+    return { html: K.diagram(body, { w: 720, h: 390, narrow: { body: nb, w: 400, h: 516 } }), caption: cap(state, ['Toda sub-rede usa uma tabela de rotas: regras do tipo "para este destino, mande por aqui". É ela que decide se a sub-rede é pública ou privada.', 'Pública: a tabela tem uma rota para o internet gateway (IGW), a porta da VPC para a internet. O site da Bia fica aqui.', 'Privada: a tabela só tem a rota local, que liga as sub-redes da VPC. A internet não chega ao servidor de pedidos.']) };
+  }
+};
+
+// ---------- 4 · mock tabela de rotas ----------
+const rotasMock = (state, time) => {
+  const s = state.step, t = s > 0 ? 1e9 : time;
+  const L = [['rtb-publica  ·  sub-rede 10.0.1.0/24', -1], ['Destination      Target', -1], ['10.0.0.0/16      local', 0], ['0.0.0.0/0        igw-0a1b2c3d4e5f60718', 1], [' ', -1], ['rtb-privada  ·  sub-rede 10.0.2.0/24', -1], ['Destination      Target', -1], ['10.0.0.0/16      local', 0], ['0.0.0.0/0        nat-0c9d8e7f6a5b4c3d2', 2]];
+  const out = L.map((l, i) => { const e = M.enter(t, .1 + i * .08, .35, 6); return `<span class="${l[1] === s ? 'hl' : ''}" style="${e.style};display:block;white-space:pre">${esc(l[0])}</span>`; }).join('');
+  return `<div class="sc-center"><div class="mock" data-qa-text="rotas" data-qa-mock="1"><div class="mock-bar"><i></i><i></i><i></i><span>tabelas de rotas, valores ilustrativos</span><em>simulação</em></div><pre>${out}</pre></div></div>`;
+};
+const rotas = {
+  id: 'rotas', kind: 'mock', kicker: 'Na prática', title: 'A tabela de rotas, como o console a mostra', sources: ['rt', 'igw', 'nat'],
+  steps: S(3, 1.3),
+  render({ state, time }) {
+    return { html: rotasMock(state, time), caption: cap(state, ['Cada linha é uma regra: destino e alvo. A rota local liga as sub-redes da VPC entre si.', 'Na pública, todo o resto (0.0.0.0/0) segue para o internet gateway. É essa linha que a torna pública.', 'Na privada, o mesmo destino segue para um NAT gateway: a saída existe, a entrada não. A seguir, a diferença entre os dois.']) };
+  }
+};
+
+// ---------- 5 · IGW x NAT ----------
+const igwnat = {
+  id: 'igwnat', kind: 'diagrama', kicker: 'Bloco 1 · VPC', title: 'Internet gateway entra e sai. NAT gateway só sai', sources: ['igw', 'nat'],
+  steps: S(4, 1.2),
+  render({ state, time }) {
+    const s = state.step, e = (k, d) => R(state, time, k, d);
+    const igwLabel = s >= 3 ? 'IGW · sem custo' : 'IGW';
+    const body = `${nd(0, 114, 700, 316, { dash: true })}${tx(24, 150, 'VPC', 'tn l')}${nd(280, 0, 140, 56)}${tx(350, 29, 'internet', 'tn')}${ar(335, 60, 335, 88, s <= 2)}${ar(365, 88, 365, 60, s <= 2)}<rect x="250" y="90" width="200" height="46" rx="23" fill="#f3f3f0"/>${pill(250, 90, 200, 46, igwLabel, s === 0 || s === 3)}
+      ${nd(20, 166, 660, 110, { on: false })}${tx(40, 190, 'sub-rede pública', 'tn l')}
+      ${nd(40, 206, 200, 56, { on: s === 0 })}${tx(140, 234, 'Site · EC2')}${ar(300, 138, 238, 202, s === 0)}
+      <g ${e(1)}>${nd(450, 200, 200, 70, { on: s === 1 || s === 2 })}${tx(550, 222, 'NAT gateway')}${tx(550, 254, s >= 3 ? 'por hora e por GB' : 'só saída', 'tn')}</g>
+      ${nd(20, 306, 660, 110, {})}${tx(40, 330, 'sub-rede privada', 'tn l')}
+      <g ${e(1)}>${nd(450, 346, 200, 56, { on: s === 1 })}${tx(550, 374, 'Pedidos · EC2')}${ar(520, 344, 520, 274, s >= 1)}</g>
+      <g ${e(2)}>${ar(480, 200, 384, 138, true)}${ar(590, 272, 590, 344, false, true)}${cross(590, 290)}${tx(610, 290, 'de fora', 'tn l')}</g>`;
+    const nb = `${nd(0, 112, 400, 410, { dash: true })}${tx(20, 138, 'VPC', 'tn l')}${nd(130, 0, 140, 48)}${tx(200, 24, 'internet', 'tn')}${ar(185, 52, 185, 76, s <= 2)}${ar(215, 76, 215, 52, s <= 2)}<rect x="100" y="78" width="200" height="46" rx="23" fill="#f3f3f0"/>${pill(100, 78, 200, 46, igwLabel, s === 0 || s === 3)}
+      ${nd(14, 152, 372, 150)}${tx(30, 174, 'sub-rede pública', 'tn l')}
+      ${nd(30, 196, 150, 56, { on: s === 0 })}${tx(105, 224, 'Site · EC2', 'tn')}${ar(280, 126, 172, 194, s === 0)}
+      <g ${e(1)}>${nd(204, 192, 176, 70, { on: s === 1 || s === 2 })}${tx(292, 214, 'NAT gateway')}${tx(292, 246, s >= 3 ? 'hora e GB' : 'só saída', 'tn')}</g>
+      ${nd(14, 332, 372, 176)}${tx(30, 354, 'sub-rede privada', 'tn l')}
+      <g ${e(1)}>${nd(204, 380, 176, 70, { on: s === 1 })}${tx(292, 402, 'Pedidos')}${tx(292, 432, 'EC2', 'tn')}${ar(240, 378, 240, 266, s >= 1)}</g>
+      <g ${e(2)}>${ar(260, 192, 240, 128, true)}${ar(350, 266, 350, 378, false, true)}${cross(350, 322)}<text class="tn" style="text-anchor:end" x="332" y="322" data-qa-text="t">de fora</text></g>`;
+    return { html: K.diagram(body, { w: 700, h: 430, narrow: { body: nb, w: 400, h: 522 } }), caption: cap(state, ['Internet gateway: a porta da VPC com a internet, nos dois sentidos. O cliente entra por ele e chega ao site, na sub-rede pública.', 'NAT gateway: fica na sub-rede pública e dá saída à privada. O servidor de pedidos inicia a conexão e baixa as atualizações.', 'A resposta volta, mas a internet não consegue iniciar conexão com o servidor de pedidos. O NAT só deixa sair.', 'Na prova: entrada e saída é internet gateway. Só saída, a partir da sub-rede privada, é NAT gateway, cobrado por hora e por GB.']) };
+  }
+};
+
+// ---------- 6 · checagem VPC ----------
+const q1 = Q({
+  id: 'q-nat', kicker: 'Checagem · VPC', title: 'O servidor privado precisa de atualizações. Qual recurso?', sources: ['nat'],
+  q: `A Clínica Sol tem uma instância EC2 em ${kw('sub-rede privada')}. Ela precisa ${kw('iniciar uma conexão com a internet')} para baixar atualizações e, ao mesmo tempo, ${kw('impedir que o tráfego da internet acesse')} a instância. Qual serviço gerenciado atende?`, hint: 'Entrada e saída, ou só saída?',
+  opts: [['a', 'VPC endpoint'], ['b', 'AWS PrivateLink'], ['c', 'NAT gateway'], ['d', 'VPC peering']], correct: 'c',
+  fb: {
+    c: `Certo. O NAT gateway fica na sub-rede pública e dá só saída à privada: a instância inicia a conexão e a internet não consegue iniciar a dela. Gatilho: ${kw('iniciar conexão com a internet')} e ${kw('impedir tráfego da internet')}.`,
+    a: `O VPC endpoint evita a internet: leva a serviços da AWS, como o S3, por um caminho privado. Para sair para a internet, a resposta é NAT gateway. É o distrator mais comum.`,
+    b: `O PrivateLink dá acesso privado a um serviço, sem internet. Aqui a instância precisa chegar à internet, e só o NAT gateway permite isso com saída apenas.`,
+    d: `O VPC peering liga duas VPCs. Não leva a instância à internet.`
+  }
+});
+
+// ---------- 7 · endpoint e PrivateLink ----------
+const endpoint = {
+  id: 'endpoint', kind: 'diagrama', kicker: 'Bloco 2 · Acesso privado', title: 'Acesso privado a serviços, sem passar pela internet', sources: ['gwep', 'pl', 'nat'],
+  steps: S(3),
+  render({ state, time }) {
+    const s = state.step, e = (k, d) => R(state, time, k, d);
+    const chain = ['Pedidos', 'NAT', 'IGW', 'internet', 'S3'];
+    const rowA = `${tx(0, 18, 'Sem endpoint: sai pela internet', 'tn l')}${chain.map((c, i) => `${nd(i * 152, 40, 116, 58, { on: s === 0 })}${tx(i * 152 + 58, 69, c)}${i < 4 ? ar(i * 152 + 118, 69, i * 152 + 150, 69, s === 0) : ''}`).join('')}`;
+    const rowB = `<g ${e(1)}>${tx(0, 138, 'Gateway endpoint: rota até o S3', 'tn l')}${nd(0, 160, 116, 58)}${tx(58, 189, 'Pedidos')}${ar(118, 189, 168, 189, s === 1)}${nd(170, 160, 270, 58, { on: s === 1 })}${tx(305, 189, 'Gateway endpoint')}${ar(442, 189, 606, 189, s === 1)}${nd(608, 160, 116, 58)}${tx(666, 189, 'S3')}</g>`;
+    const rowC = `<g ${e(2)}>${tx(0, 258, 'Interface endpoint · PrivateLink', 'tn l')}${nd(0, 280, 116, 58)}${tx(58, 309, 'Pedidos')}${ar(118, 309, 168, 309, s === 2)}${nd(170, 280, 270, 58, { on: s === 2 })}${tx(305, 309, 'Interface endpoint')}${ar(442, 309, 558, 309, s === 2)}${nd(560, 280, 164, 58)}${tx(642, 309, 'Outra VPC')}</g>`;
+    const bx = (x, y, w, h, t, on, t2) => `${nd(x, y, w, h, { on })}${t2 ? tx(x + w / 2, y + h / 2 - 15, t) + tx(x + w / 2, y + h / 2 + 17, t2) : tx(x + w / 2, y + h / 2 + 1, t)}`;
+    const vr = (x, y1, y2, on) => ar(x, y1, x, y2, on);
+    const colA = `${tx(60, 14, 'Internet', 'tn')}${['Pedidos', 'NAT', 'IGW', 'internet', 'S3'].map((c, i) => bx(0, 40 + i * 86, 120, 56, c, s === 0) + (i < 4 ? vr(60, 98 + i * 86, 124 + i * 86, s === 0) : '')).join('')}`;
+    const colB = `<g ${e(1)}>${tx(200, 14, 'Gateway', 'tn')}${bx(140, 40, 120, 56, 'Pedidos', false)}${vr(200, 98, 150, s === 1)}${bx(140, 152, 120, 76, 'Gateway', s === 1, 'endpoint')}${vr(200, 230, 382, s === 1)}${bx(140, 384, 120, 56, 'S3', false)}</g>`;
+    const colC = `<g ${e(2)}>${tx(340, 14, 'Interface', 'tn')}${bx(280, 40, 120, 56, 'Pedidos', false)}${vr(340, 98, 150, s === 2)}${bx(280, 152, 120, 76, 'Interface', s === 2, 'endpoint')}${vr(340, 230, 382, s === 2)}${bx(280, 384, 120, 76, 'Outra', false, 'VPC')}</g>`;
+    const nbody = dim(s === 0 ? 1 : .4, colA) + colB + colC;
+    return { html: K.diagram(dim(s === 0 ? 1 : .4, rowA) + rowB + rowC, { w: 724, h: 350, narrow: { body: nbody, w: 400, h: 464 } }), caption: cap(state, ['Sem endpoint, o servidor privado chega ao S3 pela internet: passa pelo NAT gateway e pelo internet gateway, e o NAT cobra por hora e por GB.', 'VPC endpoint do tipo gateway: uma rota na tabela leva ao S3 pela rede da AWS, sem internet e sem custo. Serve a S3 e DynamoDB.', 'Interface endpoint, baseado no AWS PrivateLink: cria um IP privado na sub-rede e expõe um serviço de outra VPC ou conta, sem internet. É cobrado.']) };
+  }
+};
+
+// ---------- 8 · peering ----------
+const peering = {
+  id: 'peering', kind: 'diagrama', kicker: 'Bloco 2 · VPCs', title: 'VPC peering liga duas VPCs, uma conexão por par', sources: ['peer'],
+  steps: S(3),
+  render({ state, time }) {
+    const s = state.step, e = (k, d) => R(state, time, k, d);
+    const v = (x, n, c) => `${nd(x, 110, 170, 110)}${tx(x + 85, 150, n)}${tx(x + 85, 188, c, 'tn')}`;
+    const body = `${v(0, 'Loja', '10.0.0.0/16')}${v(275, 'Financeiro', '10.1.0.0/16')}${v(550, 'Testes', '10.2.0.0/16')}
+      ${link(172, 165, 273, 165, s >= 0, false)}${tx(222, 140, 'peering', 'ta')}
+      <g ${e(1)}>${link(447, 165, 548, 165, s >= 1, false)}${tx(497, 140, 'peering', 'ta')}</g>
+      <g ${e(2)}><path d="M85 108 C 85 0, 635 0, 635 108" fill="none" stroke="#9b9fa6" stroke-width="3" stroke-dasharray="6 9"/>${cross(360, 26)}${tx(360, 62, 'não transitivo', 'tn')}</g>
+      <g ${R(state, time, 0, .3)}>${pill(190, 270, 340, 48, 'faixas sem sobreposição', s === 0)}</g>`;
+    const nv = (y, n, c) => `${nd(100, y, 200, 90)}${tx(200, y + 30, n)}${tx(200, y + 64, c, 'tn')}`;
+    const nb = `${nv(0, 'Loja', '10.0.0.0/16')}${nv(200, 'Financeiro', '10.1.0.0/16')}${nv(400, 'Testes', '10.2.0.0/16')}
+      ${link(200, 92, 200, 198, true, false)}${tx(222, 146, 'peering', 'ta l')}
+      <g ${e(1)}>${link(200, 292, 200, 398, true, false)}${tx(222, 346, 'peering', 'ta l')}</g>
+      <g ${e(2)}><path d="M100 45 C -30 45, -30 445, 100 445" fill="none" stroke="#9b9fa6" stroke-width="3" stroke-dasharray="6 9"/>${cross(16, 245)}</g>
+      ${pill(60, 520, 280, 48, s === 2 ? 'não transitivo' : 'faixas sem sobreposição', s !== 1)}`;
+    return { html: K.diagram(body, { w: 720, h: 330, narrow: { body: nb, w: 400, h: 570 } }), caption: cap(state, ['VPC peering: conexão direta entre duas VPCs, na mesma conta ou em contas diferentes. As faixas de CIDR não podem se sobrepor.', 'Financeiro também se conecta a Testes. Cada par de VPCs precisa da própria conexão.', 'Loja e Testes continuam sem se alcançar: o peering não é transitivo. Para muitas VPCs, esse modelo não escala.']) };
+  }
+};
+
+// ---------- 9 · Transit Gateway ----------
+const transit = {
+  id: 'transit', kind: 'diagrama', kicker: 'Bloco 2 · VPCs', title: 'Transit Gateway: um hub no lugar de uma malha de peerings', sources: ['tgw', 'peer'],
+  steps: S(3),
+  render({ state, time }) {
+    const s = state.step, e = (k, d) => R(state, time, k, d);
+    const cx = 330, cy = 190, rx = 250, ry = 150, pts = [30, 90, 150, 210, 270, 330].map(a => [cx + rx * Math.cos(a * Math.PI / 180), cy + ry * Math.sin(a * Math.PI / 180)]);
+    let mesh = '';
+    for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) mesh += `<line x1="${pts[i][0].toFixed(1)}" y1="${pts[i][1].toFixed(1)}" x2="${pts[j][0].toFixed(1)}" y2="${pts[j][1].toFixed(1)}" stroke="#9b9fa6" stroke-width="2"/>`;
+    const meshOp = s === 0 ? 1 : s === 1 ? 1 - M.enter(time, 0, .5).opacity : 0;
+    const spokes = pts.map(p => `<line x1="${cx}" y1="${cy}" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" stroke="var(--accent)" stroke-width="4"/>`).join('');
+    const nodes = pts.map((p, i) => `${nd(p[0] - 44, p[1] - 22, 88, 44, { on: s >= 1 })}${tx(p[0], p[1] + 1, 'VPC ' + (i + 1), 'tn')}`).join('');
+    const hub = `<g ${e(1)}>${spokes.replace(/<line/g, '<line')}</g>`;
+    const body = `<g opacity="${meshOp.toFixed(3)}">${mesh}</g>${hub}${nodes}<g ${e(1)}>${nd(210, 160, 240, 60, { on: true })}${tx(330, 190, 'Transit Gateway')}</g>
+      <g ${e(2)}>${link(452, 190, 658, 190, true, false)}${nd(660, 150, 150, 80)}${tx(735, 178, 'Escritório')}${tx(735, 210, 'rede local', 'tn')}</g>
+      ${s === 0 ? tx(330, 380, '6 VPCs · 15 peerings', 'ta') : tx(330, 380, '6 VPCs · 6 anexos', 'ta')}`;
+    const ncx = 200, ncy = 215, nrx = 130, nry = 150, np = [0, 60, 120, 180, 240, 300].map(a => [ncx + nrx * Math.cos(a * Math.PI / 180), ncy + nry * Math.sin(a * Math.PI / 180)]);
+    let nmesh = '';
+    for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) nmesh += `<line x1="${np[i][0].toFixed(1)}" y1="${np[i][1].toFixed(1)}" x2="${np[j][0].toFixed(1)}" y2="${np[j][1].toFixed(1)}" stroke="#9b9fa6" stroke-width="2"/>`;
+    const nspokes = np.map(p => `<line x1="${ncx}" y1="${ncy}" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" stroke="var(--accent)" stroke-width="4"/>`).join('');
+    const nnodes = np.map((p, i) => `${nd(p[0] - 42, p[1] - 20, 84, 40, { on: s >= 1 })}${tx(p[0], p[1] + 1, 'VPC ' + (i + 1), 'tn')}`).join('');
+    const nb = `${tx(200, 16, s === 0 ? '6 VPCs · 15 peerings' : '6 VPCs · 6 anexos', 'ta')}<g opacity="${meshOp.toFixed(3)}">${nmesh}</g><g ${e(1)}>${nspokes}</g>${nnodes}<g ${e(1)}>${nd(130, 175, 140, 80, { on: true })}${tx(200, 198, 'Transit')}${tx(200, 234, 'Gateway')}</g>
+      <g ${e(2)}>${link(200, 252, 200, 418, true, false)}${nd(100, 420, 200, 76)}${tx(200, 446, 'Escritório')}${tx(200, 476, 'rede local', 'tn')}</g>`;
+    return { html: K.diagram(body, { w: 820, h: 395, narrow: { body: nb, w: 400, h: 500 } }), caption: cap(state, ['Seis VPCs ligadas por peering: são 15 conexões, uma por par, e o peering não é transitivo.', 'Transit Gateway: hub regional. Cada VPC se liga a ele uma vez, por um anexo: 6 anexos, não 15 conexões. As rotas do hub levam uma rede à outra.', 'O hub também recebe a rede do escritório da Bia. O bloco 5 mostra como ela chega à AWS.']) };
+  }
+};
+
+// ---------- 10-11 · checagem bloco 2 ----------
+const q2 = Q({
+  id: 'q-endpoint', kicker: 'Checagem · Acesso privado', title: 'Acessar o S3 sem internet. Qual recurso?', sources: ['gwep'],
+  q: `Uma aplicação em ${kw('sub-rede privada')} precisa ${kw('acessar o Amazon S3 sem passar pela internet')}. O que a empresa deve criar?`, hint: 'Pense em rota na tabela e em custo zero.',
+  opts: [['a', 'NAT gateway'], ['b', 'VPC endpoint do tipo gateway'], ['c', 'Internet gateway'], ['d', 'Site-to-Site VPN']], correct: 'b',
+  fb: {
+    b: `Certo. O VPC endpoint do tipo gateway leva ao S3 e ao DynamoDB pela rede da AWS, por uma rota na tabela, sem internet e sem custo. Gatilho: ${kw('acessar o S3 sem passar pela internet')}.`,
+    a: `O NAT gateway sai para a internet: o tráfego ao S3 passaria por ela e seria cobrado por GB. O gatilho "sem internet" pede VPC endpoint.`,
+    c: `O internet gateway liga a VPC à internet, nos dois sentidos. É o oposto do que o enunciado pede.`,
+    d: `A Site-to-Site VPN liga uma rede local à AWS. Não dá a uma sub-rede acesso privado ao S3.`
+  }
+});
+const q3 = Q({
+  id: 'q-tgw', kicker: 'Checagem · VPCs', title: 'Centenas de VPCs. Peering ou hub?', sources: ['tgw', 'peer'],
+  q: `Uma rede de farmácias quer conectar ${kw('centenas de VPCs')} e a rede do escritório por meio de um ${kw('hub central')}. Qual serviço deve usar?`, hint: 'Uma conexão por par não escala.',
+  opts: [['a', 'VPC peering'], ['b', 'AWS PrivateLink'], ['c', 'Amazon Route 53'], ['d', 'AWS Transit Gateway']], correct: 'd',
+  fb: {
+    d: `Certo. O Transit Gateway é o hub: cada VPC e o escritório se ligam uma vez a ele, que roteia entre todos. Gatilho: ${kw('centenas de VPCs')} e ${kw('hub central')}.`,
+    a: `O peering liga duas VPCs e não é transitivo: para centenas, seriam centenas de conexões, uma por par. Serve para poucas VPCs, não como hub.`,
+    b: `O PrivateLink expõe um serviço de forma privada a outras VPCs. Não interliga redes inteiras.`,
+    c: `O Route 53 é DNS: resolve nomes. Tem "roteamento" no nome, mas não transporta pacotes entre redes. É a pegadinha.`
+  }
+});
+
+// ---------- 12 · Route 53 DNS ----------
+const r53 = {
+  id: 'r53', kind: 'explicar', kicker: 'Bloco 3 · Route 53', title: 'Route 53: o nome vira número, e o domínio é registrado aqui', sources: ['r53'],
+  steps: S(3),
+  render({ state, time }) {
+    const s = state.step, e = (k, d) => R(state, time, k, d);
+    const body = `${nd(0, 110, 150, 90)}${tx(75, 155, 'Cliente')}${nd(360, 110, 200, 90, { on: s === 0 || s === 1 })}${tx(460, 155, 'Route 53')}
+      ${ar(152, 135, 358, 135, s === 0)}${tx(255, 106, 'lojadabia.com.br?', 'tn')}${ar(358, 178, 152, 178, s === 0)}${tx(255, 212, '203.0.113.10', 'ta')}
+      <g ${e(1)}>${pill(260, 24, 300, 48, 'domínio registrado aqui', s === 1)}</g>
+      <g ${e(2)}>${nd(0, 250, 560, 190, { on: true })}${tx(20, 280, 'Zona hospedada', 'tx l')}${pill(20, 300, 520, 40, 'A · nome para IPv4')}${pill(20, 348, 520, 40, 'CNAME · nome para outro nome')}${pill(20, 396, 520, 40, 'Alias · nome para recurso AWS', true)}</g>`;
+    return { html: K.split({ say: `O ${term('Route 53')} traduz o nome no IP e registra domínios.`, read: 'Antes de a loja abrir, o navegador precisa do número do servidor. O Route 53 responde a essa pergunta, e a Bia registrou o domínio nele. Além de responder, ele escolhe qual endereço devolver, segundo a política de roteamento. A seguir, as que a prova cobra.', visual: sv(560, 450, body) }),
+      caption: cap(state, ['O DNS traduz o nome que o cliente digita no número IP do servidor. O Route 53 é o DNS da AWS: o nome vem da porta 53.', 'O Route 53 também registra domínios: a Bia comprou lojadabia.com.br por ele.', 'Os registros do domínio ficam numa zona hospedada. O registro Alias, exclusivo da AWS, aponta o nome para um recurso da AWS, como um balanceador de carga.']) };
+  }
+};
+
+// ---------- 13 · políticas ----------
+const politicas = {
+  id: 'politicas', kind: 'diagrama', kicker: 'Bloco 3 · Route 53', title: 'O Route 53 escolhe a resposta pela política de roteamento', sources: ['r53pol'],
+  steps: S(5, 1.1),
+  render({ state, time }) {
+    const s = state.step;
+    const names = ['Política de roteamento', 'Latência', 'Failover', 'Geolocalização', 'Ponderada'];
+    const rules = ['', 'menor tempo de resposta', 'health check do principal falhou', 'pela localização do usuário', 'divide por peso: 90% e 10%'];
+    const place = ['', 'Japão', 'Brasil', 'Brasil', 'qualquer'];
+    const aOn = s === 3 || s === 4, bOn = s === 1 || s === 2 || s === 4;
+    const body = `${pill(220, 0, 320, 46, names[s], true)}${rules[s] ? tx(380, 76, rules[s], 'tn') : ''}
+      ${nd(0, 150, 150, 100)}${tx(75, 188, 'Cliente')}${place[s] ? tx(75, 222, place[s], 'tn') : ''}
+      ${nd(300, 150, 160, 100, { on: true })}${tx(380, 200, 'Route 53')}${ar(152, 200, 298, 200, true)}
+      ${nd(560, 110, 200, 90, { on: aOn })}${tx(660, 142, 'Servidor A')}${tx(660, 176, 'São Paulo', 'tn')}
+      ${nd(560, 260, 200, 90, { on: bOn })}${tx(660, 292, 'Servidor B')}${tx(660, 326, 'Tóquio', 'tn')}
+      ${ar(462, 185, 558, 155, aOn, !aOn)}${ar(462, 215, 558, 305, bOn, !bOn)}
+      ${s === 2 ? cross(740, 126) : ''}${s === 4 ? tx(510, 150, '90%', 'ta') + tx(510, 290, '10%', 'ta') : ''}`;
+    const nb = `${pill(40, 0, 320, 44, names[s], true)}${rules[s] ? tx(200, 68, rules[s], 'tn') : ''}
+      ${nd(125, 100, 150, 86)}${tx(200, 126, 'Cliente')}${place[s] ? tx(200, 160, place[s], 'tn') : ''}${ar(200, 188, 200, 228, true)}
+      ${nd(110, 230, 180, 80, { on: true })}${tx(200, 270, 'Route 53')}
+      ${nd(10, 380, 170, 86, { on: aOn })}${tx(95, 408, 'Servidor A')}${tx(95, 442, 'São Paulo', 'tn')}
+      ${nd(220, 380, 170, 86, { on: bOn })}${tx(305, 408, 'Servidor B')}${tx(305, 442, 'Tóquio', 'tn')}
+      ${ar(160, 312, 95, 378, aOn, !aOn)}${ar(240, 312, 305, 378, bOn, !bOn)}
+      ${s === 2 ? cross(168, 396) : ''}${s === 4 ? tx(92, 340, '90%', 'ta') + tx(318, 340, '10%', 'ta') : ''}`;
+    return { html: K.diagram(body, { w: 780, h: 360, narrow: { body: nb, w: 400, h: 470 } }), caption: cap(state, ['O Route 53 não entrega o site: ele escolhe a resposta. A política de roteamento decide qual destino devolver.', 'Latência: o tempo de resposta entre o usuário e o destino. O cliente do Japão recebe o servidor de Tóquio.', 'Failover: principal e secundário. O health check, a verificação de saúde, do principal falha e o Route 53 passa a devolver o secundário.', 'Geolocalização: escolhe pela localização do usuário, não pela distância de rede. Usuários do Brasil vão para o servidor brasileiro.', 'Ponderada: divide as respostas por peso, como 90% e 10%. Serve para testar uma versão nova.']) };
+  }
+};
+
+// ---------- 14 · checagem Route 53 ----------
+const q4 = Q({
+  id: 'q-failover', kicker: 'Checagem · Route 53', title: 'O site principal caiu. Qual política do Route 53?', sources: ['r53pol'],
+  q: `Uma editora quer que o Route 53 ${kw('direcione o tráfego para um site secundário em outra Região')} quando as ${kw('verificações de integridade')} indicarem que o site principal está indisponível. Qual política atende?`, hint: 'Quem usa health check para trocar de destino?',
+  opts: [['a', 'Roteamento simples'], ['b', 'Roteamento por geolocalização'], ['c', 'Roteamento por latência'], ['d', 'Roteamento de failover']], correct: 'd',
+  fb: {
+    d: `Certo. O failover usa o health check para enviar o tráfego ao recurso secundário quando o principal falha. Gatilho: ${kw('site secundário')} e ${kw('verificações de integridade')}.`,
+    a: `O roteamento simples responde com um recurso e não verifica a integridade. É a pegadinha: sem health check, não há troca para o secundário.`,
+    b: `A geolocalização escolhe pela localização do usuário, como o país. O gatilho dela é ${kw('por país')}, não a falha do principal.`,
+    c: `A latência escolhe o destino com menor tempo de resposta para o usuário. O gatilho dela é ${kw('menor latência')}.`
+  }
+});
+
+// ---------- 15 · CloudFront ----------
+const cloudfront = {
+  id: 'cloudfront', kind: 'diagrama', kicker: 'Bloco 4 · Entrega', title: 'CloudFront guarda cópias na edge location, perto do usuário', sources: ['cf'],
+  steps: S(4, 1.2),
+  render({ state, time }) {
+    const s = state.step, e = (k, d) => R(state, time, k, d);
+    const toOrigin = s === 1;
+    const body = `${nd(0, 110, 130, 90)}${tx(65, 143, 'Cliente')}${tx(65, 175, 'Tóquio', 'tn')}
+      ${nd(290, 90, 190, 130, { on: s === 0 || s === 2 || s === 3 })}${tx(385, 122, 'Edge location')}${tx(385, 156, 'cache', 'tn')}
+      ${nd(600, 110, 160, 90, { on: s === 0 })}${tx(680, 143, 'Origem')}${tx(680, 175, 'S3', 'tn')}
+      ${ar(132, 140, 288, 140, s === 1 || s === 2)}${tx(210, 112, 'pedido', 'tn')}${ar(288, 180, 132, 180, s === 2)}
+      ${ar(482, 140, 598, 140, toOrigin)}${tx(540, 112, 'busca', 'tn')}${ar(598, 180, 482, 180, toOrigin)}
+      <g ${R(state, time, 1, .9)}>${pill(310, 176, 150, 36, 'cópia', true)}</g>
+      ${s === 2 ? cross(540, 160) : ''}
+      ${s === 1 ? tx(380, 290, 'pedidos 1 · idas à origem 1', 'ta') : ''}${s === 2 ? tx(380, 290, 'pedidos 2 · idas à origem 1', 'ta') : ''}
+      <g ${e(3)}>${pill(120, 262, 250, 46, 'não é uma Região')}${pill(390, 262, 250, 46, 'não roda EC2')}</g>`;
+    const nb = `${nd(110, 0, 180, 84)}${tx(200, 26, 'Cliente')}${tx(200, 60, 'Tóquio', 'tn')}
+      ${nd(80, 150, 240, 124, { on: s === 0 || s === 2 || s === 3 })}${tx(200, 180, 'Edge location')}${tx(200, 212, 'cache', 'tn')}
+      ${nd(110, 340, 180, 84, { on: s === 0 })}${tx(200, 366, 'Origem')}${tx(200, 400, 'S3', 'tn')}
+      ${ar(160, 86, 160, 148, s === 1 || s === 2)}${tx(100, 118, 'pedido', 'tn')}${ar(240, 148, 240, 86, s === 2)}
+      ${ar(160, 276, 160, 338, toOrigin)}${tx(100, 308, 'busca', 'tn')}${ar(240, 338, 240, 276, toOrigin)}
+      <g ${R(state, time, 1, .9)}>${pill(110, 226, 180, 36, 'cópia', true)}</g>
+      ${s === 2 ? cross(200, 308) : ''}
+      ${s === 1 ? tx(200, 470, 'pedidos 1 · idas à origem 1', 'ta') : ''}${s === 2 ? tx(200, 470, 'pedidos 2 · idas à origem 1', 'ta') : ''}
+      <g ${e(3)}>${pill(60, 450, 280, 44, 'não é uma Região')}${pill(60, 504, 280, 44, 'não roda EC2')}</g>`;
+    return { html: K.diagram(body, { w: 760, h: 330, narrow: { body: nb, w: 400, h: 552 } }), caption: cap(state, [`CloudFront: a CDN da AWS. Guarda cópias do conteúdo em edge locations, perto do usuário. O original fica na origem, aqui o S3.`, 'Primeiro pedido do Japão: a edge location não tem a cópia, busca na origem, entrega e guarda.', 'Segundo pedido: a cópia está na borda e responde na hora. A origem não é consultada.', 'A edge location não é uma Região e não roda EC2. O Global Accelerator, a seguir, também usa as bordas, mas sem cache.']) };
+  }
+};
+
+// ---------- 16 · Global Accelerator ----------
+const ga = {
+  id: 'ga', kind: 'diagrama', kicker: 'Bloco 4 · Entrega', title: 'Global Accelerator: IPs fixos e caminho pela rede da AWS', sources: ['ga'],
+  steps: S(3, 1.2),
+  render({ state, time }) {
+    const s = state.step, e = (k, d) => R(state, time, k, d);
+    const body = `${nd(0, 150, 120, 90)}${tx(60, 183, 'Cliente')}${tx(60, 215, 'Japão', 'tn')}
+      <g ${R(state, time, 0, .1)}>${pill(0, 76, 210, 44, '2 IPs estáticos', s === 0)}</g>
+      ${nd(160, 150, 190, 90, { on: s === 1 })}${tx(255, 183, 'Edge location')}
+      ${ar(122, 195, 158, 195, s >= 1)}
+      ${nd(380, 8, 380, 372, { dash: true, on: s === 1 })}${tx(400, 38, 'rede global da AWS', 'tn l')}
+      ${nd(540, 70, 200, 90, { on: s === 2 })}${tx(640, 102, 'ALB')}${tx(640, 136, 'São Paulo', 'tn')}
+      ${nd(540, 240, 200, 90, { on: s === 1 })}${tx(640, 272, 'ALB')}${tx(640, 306, 'Tóquio', 'tn')}
+      ${ar(352, 185, 538, 115, s === 2)}${ar(352, 205, 538, 285, s === 1, s !== 1)}
+      ${s === 2 ? cross(722, 258) : ''}`;
+    const nb = `<g ${R(state, time, 0, .1)}>${pill(80, 0, 240, 44, '2 IPs estáticos', s === 0)}</g>
+      ${nd(110, 66, 180, 82)}${tx(200, 92, 'Cliente')}${tx(200, 126, 'Japão', 'tn')}${ar(200, 150, 200, 194, s >= 1)}
+      ${nd(80, 196, 240, 70, { on: s === 1 })}${tx(200, 231, 'Edge location')}
+      ${nd(0, 296, 400, 280, { dash: true, on: s === 1 })}${tx(20, 324, 'rede global da AWS', 'tn l')}
+      ${nd(20, 360, 170, 90, { on: s === 2 })}${tx(105, 392, 'ALB')}${tx(105, 426, 'São Paulo', 'tn')}
+      ${nd(210, 360, 170, 90, { on: s === 1 })}${tx(295, 392, 'ALB')}${tx(295, 426, 'Tóquio', 'tn')}
+      ${ar(150, 268, 105, 358, s === 2, s !== 2)}${ar(250, 268, 295, 358, s === 1, s !== 1)}
+      ${s === 2 ? cross(360, 376) : ''}`;
+    return { html: K.diagram(body, { w: 760, h: 390, narrow: { body: nb, w: 400, h: 580 } }), caption: cap(state, ['Global Accelerator: dá 2 IPs estáticos à aplicação e leva o tráfego aos endpoints, aqui dois balanceadores (ALB).', 'O tráfego entra na edge location mais próxima e segue pela rede global da AWS, em vez de atravessar a internet pública. Não há cache.', 'Se um endpoint deixa de responder, o tráfego segue para outro saudável, até em outra Região. Os IPs não mudam.']) };
+  }
+};
+
+// ---------- 17-18 · checagem bloco 4 ----------
+const q5 = Q({
+  id: 'q-cf', kicker: 'Checagem · Entrega', title: 'Imagens e PDFs para o mundo todo. Qual serviço?', sources: ['cf'],
+  q: `Uma loja de livros tem ${kw('usuários espalhados pelo mundo')} e quer entregar ${kw('conteúdo estático')} do site com ${kw('baixa latência')}. Qual serviço deve usar?`, hint: 'Há cópia perto do usuário?',
+  opts: [['a', 'AWS Global Accelerator'], ['b', 'Amazon Route 53'], ['c', 'Elastic Load Balancing'], ['d', 'Amazon CloudFront']], correct: 'd',
+  fb: {
+    d: `Certo. O CloudFront é a CDN: guarda cópias do conteúdo estático em edge locations perto dos usuários. Gatilho: ${kw('conteúdo estático')}, ${kw('usuários pelo mundo')} e ${kw('baixa latência')}.`,
+    a: `O Global Accelerator melhora o caminho e dá IPs fixos, mas não guarda cópias. Sem cache, ele não é a resposta para conteúdo estático.`,
+    b: `O Route 53 só resolve o nome e escolhe o destino. Não guarda nem entrega o conteúdo.`,
+    c: `O Elastic Load Balancing distribui o tráfego entre instâncias dentro de uma Região. Não leva cópias para perto do usuário.`
+  }
+});
+const q6 = Q({
+  id: 'q-ga', kicker: 'Checagem · Entrega', title: 'IPs fixos e failover entre Regiões. Qual serviço?', sources: ['ga'],
+  q: `Uma empresa de jogos online precisa de ${kw('endereços IP estáticos de entrada')} e de ${kw('redirecionamento rápido do tráfego TCP entre Regiões')}, usando a rede global da AWS. Qual serviço atende?`, hint: 'Cache ou só caminho?',
+  opts: [['a', 'Amazon CloudFront'], ['b', 'AWS Global Accelerator'], ['c', 'Amazon Route 53'], ['d', 'AWS Transit Gateway']], correct: 'b',
+  fb: {
+    b: `Certo. O Global Accelerator dá IPs estáticos anycast e leva o tráfego pela rede global da AWS ao endpoint saudável, em outra Região se preciso. Gatilho: ${kw('IPs estáticos')}, ${kw('TCP')} e ${kw('rede global da AWS')}.`,
+    a: `O CloudFront faz cache de conteúdo HTTP e usa nomes, não IPs fixos. É a pegadinha: os dois usam edge locations, mas só o Global Accelerator tem IPs estáticos.`,
+    c: `O Route 53 devolve nomes e IPs por DNS, e a resposta pode ficar em cache. Não dá IPs fixos nem leva o tráfego pela rede da AWS.`,
+    d: `O Transit Gateway interliga redes privadas. Não melhora o acesso de usuários da internet.`
+  }
+});
+
+// ---------- 19 · Direct Connect x VPN ----------
+const dxvpn = {
+  id: 'dxvpn', kind: 'diagrama', kicker: 'Bloco 5 · Escritório', title: 'Escritório e AWS: Direct Connect ou Site-to-Site VPN', sources: ['dx', 'vpn', 'cvpn'],
+  steps: S(4, 1.2),
+  render({ state, time }) {
+    const s = state.step, e = (k, d) => R(state, time, k, d);
+    const dxOn = s === 1, vpnOn = s === 2;
+    const pills = s === 1 ? ['sem internet', 'banda previsível', 'semanas para ligar'] : s === 2 ? ['pela internet', 'criptografada', 'minutos ou horas'] : [];
+    const pw = [[0, 230], [255, 250], [530, 230]];
+    const body = `${nd(0, 100, 150, 130)}${tx(75, 150, 'Escritório')}${tx(75, 188, 'rede local', 'tn')}${nd(610, 100, 150, 130, { on: s === 3 })}${tx(685, 150, 'VPC')}${tx(685, 188, 'da Bia', 'tn')}
+      ${link(152, 140, 608, 140, dxOn, false)}${tx(380, 116, 'Direct Connect', dxOn ? 'ta' : 'tn')}
+      ${link(152, 205, 608, 205, vpnOn, true)}${tx(380, 181, 'Site-to-Site VPN', vpnOn ? 'ta' : 'tn')}
+      ${pills.map((p, i) => `<g ${K.rise(M.enter(time, .1 + i * .12, .5, 10))}>${pill(pw[i][0], 290, pw[i][1], 46, p, false)}</g>`).join('')}
+      <g ${e(3)}>${nd(260, 290, 240, 80, { on: true })}${tx(380, 314, 'Funcionário')}${tx(380, 352, 'remoto', 'tn')}${ar(500, 312, 640, 234, true)}${tx(610, 296, 'Client VPN', 'ta')}</g>`;
+    const rot = (x, y, t, c) => `<text class="${c}" transform="translate(${x} ${y}) rotate(-90)" data-qa-text="t">${t}</text>`;
+    const nb = `${nd(60, 0, 280, 84)}${tx(200, 28, 'Escritório')}${tx(200, 62, 'rede local', 'tn')}${nd(60, 340, 280, 84, { on: s === 3 })}${tx(200, 368, 'VPC')}${tx(200, 402, 'da Bia', 'tn')}
+      ${link(150, 86, 150, 338, dxOn, false)}${rot(124, 212, 'Direct Connect', dxOn ? 'ta' : 'tn')}
+      ${link(250, 86, 250, 338, vpnOn, true)}${rot(278, 212, 'Site-to-Site VPN', vpnOn ? 'ta' : 'tn')}
+      ${pills.map((p, i) => `<g ${K.rise(M.enter(time, .1 + i * .12, .5, 10))}>${pill(40, 450 + i * 56, 320, 46, p, false)}</g>`).join('')}
+      <g ${e(3)}>${nd(100, 480, 200, 84, { on: true })}${tx(200, 508, 'Funcionário')}${tx(200, 542, 'remoto', 'tn')}${ar(200, 478, 200, 428, true)}${tx(222, 454, 'Client VPN', 'ta l')}</g>`;
+    return { html: K.diagram(body, { w: 760, h: 390, narrow: { body: nb, w: 400, h: 620 } }), caption: cap(state, ['O escritório da Bia precisa falar com a VPC. Há dois caminhos: um link dedicado e um túnel pela internet.', 'Direct Connect: link físico dedicado entre o escritório e a AWS. Não passa pela internet e tem banda previsível, mas leva semanas para ligar. Não vem criptografado por padrão.', 'Site-to-Site VPN: túnel criptografado pela internet. Fica pronta em minutos ou horas, e o desempenho depende da internet.', 'Client VPN liga pessoas, não redes: o funcionário remoto entra na rede da AWS pelo notebook. O Transit Gateway distribui qualquer conexão às VPCs.']) };
+  }
+};
+
+// ---------- 20 · checagem escritório ----------
+const q7 = Q({
+  id: 'q-vpn', kicker: 'Checagem · Escritório', title: 'Ligar o escritório à AWS em 1 semana. Qual serviço?', sources: ['dx', 'vpn'],
+  q: `Uma construtora precisa conectar a rede do escritório à AWS de forma ${kw('segura')} em ${kw('1 semana')}. Qual serviço atende?`, hint: 'Prazo curto e criptografia.',
+  opts: [['a', 'AWS Direct Connect'], ['b', 'AWS Client VPN'], ['c', 'AWS Site-to-Site VPN'], ['d', 'VPC peering']], correct: 'c',
+  fb: {
+    c: `Certo. A Site-to-Site VPN é um túnel criptografado pela internet, pronto em minutos ou horas. Gatilho: ${kw('segura em 1 semana')}.`,
+    a: `O Direct Connect é dedicado e privado, mas exige cabos físicos e leva semanas. Quem lê "dedicada" marca Direct Connect; quem lê "1 semana" marca VPN.`,
+    b: `A Client VPN liga pessoas, uma a uma. O enunciado pede a rede inteira do escritório: Site-to-Site VPN.`,
+    d: `O VPC peering liga duas VPCs. Não conecta uma rede local à AWS.`
+  }
+});
+
+// ---------- 21 · como escolher ----------
+const escolher = {
+  id: 'escolher', kind: 'explicar', kicker: 'Como escolher', title: 'O problema decide o serviço de rede', sources: ['tgw', 'cf', 'ga', 'r53', 'gwep', 'nat'],
+  steps: S(5, 1),
+  render({ state, time }) {
+    const R5 = [
+      ['Ligar redes privadas entre si', '<b>Peering</b> para duas VPCs. <b>Transit Gateway</b> para muitas, ou com o escritório. <b>VPN</b> ou <b>Direct Connect</b> do escritório à AWS.'],
+      ['Levar o usuário da internet mais rápido à aplicação', '<b>CloudFront</b> se o conteúdo cabe em cache. <b>Global Accelerator</b> se precisa de IP fixo, TCP ou UDP, ou failover rápido.'],
+      ['Traduzir um nome ou escolher o destino por regra', '<b>Route 53</b>: latência, failover, geolocalização ou ponderada.'],
+      ['Acessar um serviço sem passar pela internet', '<b>VPC endpoint</b> para S3 e DynamoDB. <b>PrivateLink</b> para um serviço de outra VPC.'],
+      ['Sub-rede privada precisa sair para a internet', '<b>NAT gateway</b>. A entrada vinda da internet é do <b>internet gateway</b>.']
+    ];
+    const html = R5.map((r, i) => { const g = M.enter(lt(state, time, i), .05, .45, 8); const vis = state.step >= i; return `<div class="tr ${state.step === i ? 'on' : ''}" style="opacity:${vis ? (.35 + .65 * g.p).toFixed(3) : .12}"><span class="q">${r[0]}</span><span class="a">${r[1]}</span></div>`; }).join('');
+    return { html: `<div class="tree" data-qa-text="tree">${html}</div>`, caption: cap(state, ['Primeiro: o objetivo é ligar redes privadas? Duas VPCs, peering. Muitas, Transit Gateway.', 'Segundo: é fazer o usuário da internet chegar mais rápido? Com cache, CloudFront. Sem cache, com IP fixo, Global Accelerator.', 'Terceiro: é traduzir o nome ou escolher o destino por regra? Route 53.', 'Quarto: é acessar um serviço sem internet? Endpoint ou PrivateLink.', 'Quinto: a sub-rede privada precisa sair? NAT gateway.']) };
+  }
+};
+
+// ---------- 22 · cola ----------
+const cola = {
+  id: 'cola', kind: 'explicar', kicker: 'Revisão de véspera', title: 'Cola: as cinco pegadinhas lado a lado', sources: ['igw', 'nat', 'gwep', 'peer', 'tgw', 'dx', 'vpn', 'cf', 'ga'],
+  steps: S(5, 1),
+  render({ state, time }) {
+    const B = [
+      ['Internet gateway x NAT gateway', [['IGW', 'entrada e saída; sub-rede pública; sem custo'], ['NAT', 'só saída; sub-rede privada; por hora e por GB']]],
+      ['VPC endpoint x NAT gateway', [['Endpoint', 'serviço AWS por caminho privado, sem internet'], ['NAT', 'sai para a internet']]],
+      ['Transit Gateway x VPC peering', [['Peering', 'duas VPCs; não é transitivo'], ['Transit', 'hub: centenas de VPCs e o escritório']]],
+      ['Direct Connect x VPN', [['Direct Connect', 'dedicado, sem internet, semanas'], ['VPN', 'criptografada, pela internet, minutos']]],
+      ['CloudFront x Global Accelerator', [['CloudFront', 'cache em edge locations, conteúdo HTTP'], ['Global Accel.', 'IPs fixos, rede da AWS, sem cache, TCP e UDP']]]
+    ];
+    const html = B.map((b, i) => { const g = M.enter(lt(state, time, i), .05, .45, 8); return `<div class="cb ${state.step === i ? 'on' : ''}" style="opacity:${(.3 + .7 * g.p).toFixed(3)}"><h4>${b[0]}</h4><div class="r">${b[1].map(r => `<b>${r[0]}</b><span>${r[1]}</span>`).join('')}</div></div>`; }).join('');
+    return { html: `<div class="cola" data-qa-text="cola">${html}</div>`, caption: cap(state, ['IGW: entrada e saída. NAT: só saída, a partir da sub-rede privada.', 'Endpoint: caminho privado a serviços da AWS. NAT: sai pela internet.', 'Peering: duas VPCs. Transit Gateway: hub para muitas.', 'Dedicada e sem internet é Direct Connect. Segura, rápida de montar, é VPN.', 'Cache é CloudFront. IP estático e rede global da AWS é Global Accelerator.']) };
+  }
+};
+
+// ---------- 23-25 · recuperação ----------
+const r1 = Q({
+  id: 'r-igw', kicker: 'Recuperação 1 de 3', title: 'O que ficou: entrada da internet', sources: ['igw'],
+  q: `Qual componente deve ser anexado a uma VPC para habilitar o ${kw('acesso de entrada da internet')} ao site em sub-rede pública?`, hint: 'Entrada e saída.',
+  opts: [['a', 'NAT gateway'], ['b', 'VPC endpoint'], ['c', 'Conexão VPN'], ['d', 'Internet gateway']], correct: 'd',
+  fb: {
+    d: `Certo. O internet gateway liga a VPC à internet nos dois sentidos, e a sub-rede pública tem rota para ele. Gatilho: ${kw('acesso de entrada da internet')}.`,
+    a: `O NAT gateway só deixa sair: a internet não inicia conexão por ele. Entrada é com o internet gateway.`,
+    b: `O VPC endpoint dá acesso privado a serviços da AWS, sem internet. Não abre a VPC para a internet.`,
+    c: `A VPN liga uma rede local à AWS por um túnel. Não dá acesso de entrada da internet pública.`
+  }
+});
+const r2 = Q({
+  id: 'r-pl', kicker: 'Recuperação 2 de 3', title: 'O que ficou: expor um serviço', sources: ['pl'],
+  q: `Uma empresa quer ${kw('expor um serviço de sua VPC a outras VPCs e contas')} por meio de um ${kw('endpoint privado')}, sem usar a internet pública. Qual serviço atende?`, hint: 'Um serviço, não a rede inteira.',
+  opts: [['a', 'AWS Transit Gateway'], ['b', 'AWS PrivateLink'], ['c', 'VPC peering'], ['d', 'Internet gateway']], correct: 'b',
+  fb: {
+    b: `Certo. O PrivateLink dá acesso privado a um serviço entre VPCs e contas, por um endpoint, sem internet. Gatilho: ${kw('expor um serviço')} por ${kw('endpoint privado')}.`,
+    a: `O Transit Gateway interliga muitas redes, não expõe um serviço específico.`,
+    c: `O peering liga duas VPCs inteiras, e as faixas de CIDR não podem se sobrepor. Não expõe só um serviço.`,
+    d: `O internet gateway usa a internet pública, o oposto do que o enunciado pede.`
+  }
+});
+const r3 = Q({
+  id: 'r-dx', kicker: 'Recuperação 3 de 3', title: 'O que ficou: conexão dedicada', sources: ['dx'],
+  q: `Uma empresa quer uma ${kw('conexão de rede dedicada')} entre o data center e a AWS, ${kw('sem passar pela internet')} e com banda previsível. Qual serviço atende?`, hint: 'Dedicada e privada.',
+  opts: [['a', 'AWS Site-to-Site VPN'], ['b', 'VPC peering'], ['c', 'Amazon Route 53'], ['d', 'AWS Direct Connect']], correct: 'd',
+  fb: {
+    d: `Certo. O Direct Connect é uma conexão física dedicada e privada, sem internet, com banda previsível. Gatilho: ${kw('dedicada')} e ${kw('sem passar pela internet')}.`,
+    a: `A Site-to-Site VPN passa pela internet, criptografada. Não é dedicada, e o desempenho varia.`,
+    b: `O peering liga VPC com VPC, não um data center à AWS.`,
+    c: `O Route 53 é DNS: traduz nomes em endereços IP e não conecta o data center à AWS. Aqui o enunciado pede uma conexão de rede dedicada.`
+  }
+});
+
+// ---------- 26 · resumo ----------
+const resumo = {
+  id: 'resumo', kind: 'resumo', kicker: 'Resumo', title: 'A loja da Bia, do cliente ao escritório', sources: ['vpc'],
+  steps: [{ id: 'cards', label: '', duration: 1.2 }],
+  render({ time }) {
+    return { html: K.cards([
+      { icon: '1', text: 'Sub-rede pública tem rota para o IGW. A privada sai pelo NAT.', sub: 'Entrada e saída x só saída.' },
+      { icon: '2', text: 'Endpoint e PrivateLink evitam a internet. Peering liga duas VPCs; Transit Gateway, muitas.', sub: 'Caminho privado e hub.' },
+      { icon: '3', text: 'Route 53 resolve o nome. CloudFront guarda cópias. Global Accelerator dá IP fixo.', sub: 'Nome, cache e caminho.' },
+      { icon: '4', text: 'Escritório: VPN em minutos, criptografada. Direct Connect dedicado, em semanas.', sub: 'Internet x link dedicado.' }], time), caption: 'A loja da Bia agora chega ao cliente do Japão e ao escritório. Na prova, a expressão do enunciado aponta o serviço.' };
+  }
+};
+
+const sources = [
+  { id: 'vpc', title: 'O que é a Amazon VPC', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html', note: 'VPC isolada logicamente, regional; sub-redes, tabelas de rotas, gateways. A VPC em si não tem custo' },
+  { id: 'sub', title: 'Sub-redes da VPC', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html', note: 'Cada sub-rede fica em uma única Zona de Disponibilidade; faixas CIDR de /16 a /28' },
+  { id: 'sgsrc', title: 'Grupos de segurança e network ACLs da VPC', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html', note: 'Aqui só como lembrete; o detalhe está na aula de Segurança' },
+  { id: 'rt', title: 'Tabelas de rotas da VPC', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html', note: 'Colunas Destination e Target; rota local. IDs e valores do mock são ilustrativos' },
+  { id: 'igw', title: 'Internet gateway', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Internet_Gateway.html', note: 'Sub-rede pública = rota para o IGW; entrada e saída; sem cobrança pelo gateway (a AWS passou a cobrar endereços IPv4 públicos, o que não muda a resposta da prova)' },
+  { id: 'nat', title: 'NAT gateways', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html', note: 'NAT público fica em sub-rede pública e usa Elastic IP; conexões só partem de dentro. Hoje também existem NAT privado e NAT regional, fora do escopo da prova; cobrança por hora e por GB' },
+  { id: 'gwep', title: 'Gateway endpoints para o Amazon S3', url: 'https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html', note: 'Sem custo adicional; rota na tabela; sem IGW nem NAT. S3 e DynamoDB usam gateway endpoint' },
+  { id: 'pl', title: 'O que é o AWS PrivateLink', url: 'https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html', note: 'Interface endpoints e serviços de endpoint; acesso privado entre VPCs e contas; cobrado por hora e por GB' },
+  { id: 'peer', title: 'O que é o VPC peering', url: 'https://docs.aws.amazon.com/vpc/latest/peering/what-is-vpc-peering.html', note: 'Conexão entre duas VPCs, mesma conta, contas ou Regiões diferentes. Não transitivo e sem CIDR sobreposto, conforme o guia de peering e o material da prova' },
+  { id: 'tgw', title: 'O que é o AWS Transit Gateway', url: 'https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html', note: 'Hub entre VPCs e redes locais; anexos de VPC, VPN e Direct Connect gateway; cobrança por hora de anexo e por GB. A conta 6 VPCs = 15 pares é matemática de malha completa, n(n-1)/2' },
+  { id: 'r53', title: 'O que é o Amazon Route 53', url: 'https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/Welcome.html', note: 'DNS, registro de domínios, zonas hospedadas, health checks; registro Alias. O IP 203.0.113.10 é de documentação (RFC 5737)' },
+  { id: 'r53pol', title: 'Escolhendo uma política de roteamento', url: 'https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html', note: 'Simples, failover, geolocalização, geoproximidade, latência, baseada em IP, multivalor, ponderada. Hoje há também AZ-affinity; a prova cobra as clássicas' },
+  { id: 'cf', title: 'O que é o Amazon CloudFront', url: 'https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html', note: 'Edge locations, cache, origem (S3 ou servidor HTTP). Edge location como ponto de presença fora das Regiões, conforme a prova' },
+  { id: 'ga', title: 'O que é o AWS Global Accelerator', url: 'https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html', note: 'Dois IPs estáticos anycast (IPv4); rede global da AWS; endpoints ALB, NLB, EC2 e Elastic IP em uma ou várias Regiões; health checks. Não há cache' },
+  { id: 'dx', title: 'O que é o AWS Direct Connect', url: 'https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html', note: 'Cabo de fibra até uma localização Direct Connect, sem passar pelos provedores de internet. A AWS não fixa prazo: "semanas" e a falta de criptografia padrão vêm do material da prova' },
+  { id: 'vpn', title: 'O que é o AWS Site-to-Site VPN', url: 'https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html', note: 'Conexão IPsec; dois túneis por conexão; pelo internet. "Minutos ou horas" resume o contraste usado na prova' },
+  { id: 'cvpn', title: 'O que é o AWS Client VPN', url: 'https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/what-is.html', note: 'VPN gerenciada para usuários individuais acessarem recursos da AWS e da rede local' }
+];
+window.lesson = LessonPlayer.create({ root: '#lesson', title: 'Rede e entrega de conteúdo · CLF-C02', lang: 'pt-BR', sources,
+  slides: [abertura, vpc, pubpriv, rotas, igwnat, q1, endpoint, peering, transit, q2, q3, r53, politicas, q4, cloudfront, ga, q5, q6, dxvpn, q7, escolher, cola, r1, r2, r3, resumo] });
+</script></body></html>

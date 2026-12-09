@@ -13,6 +13,9 @@ const CSP_LOGIN = "default-src 'none'; script-src 'self'; style-src 'self'; img-
 // O app usa Tailwind pelo CDN e scripts inline; por isso essas exceções só valem para a página do app.
 const CSP_APP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
+// As aulas do curso são páginas completas, sem nada externo: scripts e estilos inline, fontes e imagens embutidas.
+const CSP_AULA = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+
 export function criarApp(config) {
   const usuarios = criarUsuarios(config.pastaDados);
   const sessoes = criarSessoes(config.sessaoHoras);
@@ -171,13 +174,25 @@ export function criarApp(config) {
     }
     if (!s) return redireciona(res, '/login');
     if (url.pathname === '/' || url.pathname === '/index.html') return arquivo(res, path.join(pastaApp, 'index.html'), CSP_APP) || json(res, 500, { erro: 'App não encontrado.' });
+    const img = url.pathname.match(/^\/imagens\/([A-Za-z0-9._-]+\.svg)$/);
+    if (img) {
+      const alvo = noDiretorio(path.join(pastaApp, 'imagens'), img[1]);
+      if (alvo && arquivo(res, alvo, CSP_APP)) return;
+      return json(res, 404, { erro: 'Imagem não encontrada.' });
+    }
+    const g = url.pathname.match(/^\/guia\/([a-z0-9-]+\.html)$/);
+    if (g) {
+      const alvo = noDiretorio(path.join(pastaPrivado, 'guia'), g[1]);
+      if (alvo && arquivo(res, alvo, CSP_AULA)) return;
+      return json(res, 404, { erro: 'Aula não encontrada.' });
+    }
     const m = url.pathname.match(/^\/dados\/([A-Za-z0-9._-]+\.js)$/);
     if (m) {
       // dados privados (seus simulados) ficam fora do git, em /privado; se não existirem, o app roda só com os públicos
       const privado = noDiretorio(pastaPrivado, m[1]), publico = noDiretorio(path.join(pastaApp, 'dados'), m[1]);
       if (privado && arquivo(res, privado, CSP_APP)) return;
       if (publico && arquivo(res, publico, CSP_APP)) return;
-      if (m[1] === 'simulados-meus.js' || m[1] === 'aulas.js' || m[1] === 'painel.js' || m[1] === 'palavras.js') { cabecalhos(res, CSP_APP); res.writeHead(200, { 'Content-Type': TIPOS['.js'] }); return res.end('/* sem material privado neste servidor */'); }
+      if (m[1] === 'simulados-meus.js' || m[1] === 'aulas.js' || m[1] === 'painel.js' || m[1] === 'palavras.js' || m[1] === 'curso.js') { cabecalhos(res, CSP_APP); res.writeHead(200, { 'Content-Type': TIPOS['.js'] }); return res.end('/* sem material privado neste servidor */'); }
     }
     return json(res, 404, { erro: 'Não encontrado.' });
   }
